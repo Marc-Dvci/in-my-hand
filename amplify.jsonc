@@ -1,0 +1,46 @@
+{
+  "name": "in-my-hand",
+  "env": {
+    "production": {
+      "backend": {
+        "auth": {
+          "appName": "In My Hand",
+          "emailAndPassword": { "enabled": true, "minPasswordLength": 10 }
+        }
+      }
+    },
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    // Builds the site and the API, then packages both with the Amplify Node.js adapter.
+    "build": "npm run build && node scripts/package-amplify.mjs",
+    "output_directory": ".amplify"
+  },
+  "spa_fallback": "/index.html",
+  // Client-side routes of the single-page app, served by index.html on a direct visit.
+  "routes": {
+    "/home": { "to": "/index.html" },
+    "/bank": { "to": "/index.html" },
+    "/write": { "to": "/index.html" },
+    "/family": { "to": "/index.html" },
+    "/practice": { "to": "/index.html" },
+    "/start": { "to": "/index.html" },
+    "/how": { "to": "/index.html" },
+    "/credits": { "to": "/index.html" },
+    "/about": { "to": "/index.html" },
+    "/cards/*": { "to": "/index.html" },
+    "/letters/*": { "to": "/index.html" },
+    "/check/*": { "to": "/index.html" },
+    "/card/*": { "to": "/index.html" },
+    "/join/*": { "to": "/index.html" }
+  },
+  "backend": {
+    "auth": {
+      "appName": "In My Hand",
+      "emailAndPassword": { "enabled": true, "minPasswordLength": 10 },
+      // The Vite dev server on this machine, which runs against the preview backend.
+      "trustedOrigins": ["http://localhost:5173"]
+    }
+  }
+}
