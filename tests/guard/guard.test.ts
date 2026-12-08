@@ -146,7 +146,7 @@ describe('a helper drafts, only the owner approves', () => {
     const { error } = await lea.db.from('card_content').update({ render }).eq('card_id', card.data.id).select();
     expect(error).not.toBeNull();
     const { data } = await owner.db.from('card_content').select('render').eq('card_id', card.data.id).single();
-    expect(data.render).toBeNull();
+    expect(data!.render).toBeNull();
   });
 
   it('refuses approval from the helper who drafted it', async () => {
@@ -154,7 +154,7 @@ describe('a helper drafts, only the owner approves', () => {
     const res = await lea.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id).select();
     expect(res.error !== null || (res.data ?? []).length === 0).toBe(true);
     const { data } = await owner.db.from('cards').select('status').eq('id', card.data.id).single();
-    expect(data.status).toBe('draft');
+    expect(data!.status).toBe('draft');
   });
 
   it('refuses approval of a card with no ink, even from the owner', async () => {
@@ -182,7 +182,7 @@ describe('a helper drafts, only the owner approves', () => {
     const words = await owner.db.from('card_content').update({ plain_text: 'Changed' }).eq('card_id', card.data.id).select();
     expect(words.error !== null || (words.data ?? []).length === 0).toBe(true);
     const { data } = await owner.db.from('card_content').select('plain_text').eq('card_id', card.data.id).single();
-    expect(data.plain_text).toBe('Dear Emma');
+    expect(data!.plain_text).toBe('Dear Emma');
   });
 
   it('lets only the owner and the author edit a draft', async () => {
@@ -196,8 +196,8 @@ describe('a helper drafts, only the owner approves', () => {
     await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
     await lea.db.from('card_content').update({ plain_text: 'Other words' }).eq('card_id', card.data.id);
     const { data } = await owner.db.from('card_content').select('render, plain_text').eq('card_id', card.data.id).single();
-    expect(data.plain_text).toBe('Other words');
-    expect(data.render).toBeNull();
+    expect(data!.plain_text).toBe('Other words');
+    expect(data!.render).toBeNull();
   });
 });
 

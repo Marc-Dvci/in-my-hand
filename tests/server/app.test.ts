@@ -128,7 +128,7 @@ describe('GET /api/health and unknown routes', () => {
 describe('parseReading', () => {
   it('takes the JSON object out of a reply with prose around it', () => {
     const r = parseReading('Here it is:\n{"lines":[{"text":"a b","words":[{"text":"a"},{"text":"b","crossed":true}],"confidence":0.7}]}\nDone.');
-    expect(r.lines[0].words[1]).toEqual({ text: 'b', crossed: true, underlined: false });
+    expect(r.lines[0].words[1]).toEqual({ text: 'b', crossed: true, underlined: false, doubt: false });
   });
 
   it('rebuilds each line from its words, and splits a line given only as text', () => {

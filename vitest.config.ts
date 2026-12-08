@@ -8,7 +8,7 @@ export default defineConfig({
     sequence: { shuffle: true },
     coverage: {
       provider: 'v8',
-      include: ['src/core/**/*.ts', 'server/app.ts', 'server/reading.ts', 'scripts/build-sample-hands.ts'],
+      include: ['src/core/**/*.ts', 'server/app.ts', 'server/reading.ts', 'server/mantle.ts'],
       exclude: ['src/core/index.ts', 'src/core/types.ts'],
       reporter: ['text', 'json-summary'],
       thresholds: { lines: 90, branches: 80 },
