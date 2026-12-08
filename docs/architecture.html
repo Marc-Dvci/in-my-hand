@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>In My Hand architecture</title>
+<style>
+  body { margin: 0; background: #fff; font-family: 'Segoe UI', system-ui, sans-serif; color: #18202e; }
+  .wrap { width: 840px; padding: 28px 24px; }
+  h1 { font: 600 24px Georgia, serif; color: #1b2f6b; margin: 0 0 18px; }
+  .row { display: flex; gap: 16px; align-items: stretch; }
+  .col { flex: 1; }
+  .node { border: 2px solid #1b2f6b; border-radius: 12px; padding: 12px 14px; background: #fff; }
+  .node h2 { font-size: 17px; margin: 0 0 6px; color: #1b2f6b; }
+  .node p, .node li { font-size: 14px; margin: 0; line-height: 1.45; }
+  .node ul { margin: 6px 0 0; padding-left: 18px; }
+  .aws { border-color: #c45500; }
+  .aws h2 { color: #8a3b00; }
+  .guard { border-color: #b1325a; background: #fdf3f6; }
+  .guard h2 { color: #8f2448; }
+  .arrow { text-align: center; font-size: 14px; color: #536077; margin: 8px 0; }
+  .arrow b { color: #1b2f6b; font-size: 18px; }
+  .group { border: 2px dashed #c45500; border-radius: 16px; padding: 14px; }
+  .group > .label { font-size: 13px; font-weight: 700; color: #8a3b00; margin-bottom: 10px; letter-spacing: .02em; }
+  .boundary { font-size: 13px; color: #536077; margin-top: 14px; border-top: 1px solid #c3d2ea; padding-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>In My Hand on AWS Amplify</h1>
+  <div class="row">
+    <div class="node col">
+      <h2>Browser (React, Vite)</h2>
+      <ul>
+        <li>Pen capture: every point, coalesced events</li>
+        <li>Handwriting engine: layout from banked strokes, own-stroke share</li>
+        <li>True-size PDF and pen plotter SVG</li>
+      </ul>
+    </div>
+  </div>
+  <div class="arrow"><b>↓</b> Data API with the user's own session &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>↓</b> /api/read with the user's token</div>
+  <div class="group">
+    <div class="label">AWS AMPLIFY (BASIC PLAN): HOSTING, BACKEND, COMPUTE</div>
+    <div class="row">
+      <div class="node guard col">
+        <h2>PostgreSQL + Data API: the guard</h2>
+        <ul>
+          <li>Row level security on 11 tables</li>
+          <li>Triggers: owner-only ink and approval, frozen approved cards, no name or initials, traces enter the bank on acceptance</li>
+          <li>Functions: check_card, open_card (sealed until a date), bank_coverage, accept_invite</li>
+          <li>Two family confirmations close the hand</li>
+        </ul>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:12px">
+        <div class="node">
+          <h2>Sign-in</h2>
+          <p>Email and password, one session per family member</p>
+        </div>
+        <div class="node">
+          <h2>Node.js API route (Hono)</h2>
+          <p>Records the call as the user (RLS), checks the daily allowance, sends the image to two readers in parallel, compares them word by word</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="arrow"><b>↓</b> Bedrock API key from an Amplify secret</div>
+  <div class="row">
+    <div class="node aws col">
+      <h2>Amazon Bedrock</h2>
+      <p>Kimi K2.5 reads, Qwen3-VL 235B checks. Words they read differently are highlighted for the writer.</p>
+    </div>
+  </div>
+  <div class="boundary">Models read handwriting. Code decides everything else: which letters go on a card, where they go, the own-stroke share, and every access rule.</div>
+</div>
+</body>
+</html>

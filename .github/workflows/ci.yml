@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Unit and API tests with coverage
+        run: npx vitest run --coverage --coverage.reporter=text --coverage.reporter=json-summary
+      - name: Job summary
+        if: always()
+        run: |
+          node -e "
+          const s = require('./coverage/coverage-summary.json').total;
+          const row = (k) => '| ' + k + ' | ' + s[k].pct + '% | ' + s[k].covered + ' / ' + s[k].total + ' |';
+          console.log(['## Engine and reading code coverage', '', '| | Covered | |', '|---|---|---|', row('lines'), row('branches'), row('functions'), row('statements')].join('\n'));
+          " >> "$GITHUB_STEP_SUMMARY"
+      - name: Build the site and the API
+        run: npm run build
+        env:
+          AMPLIFY_BACKEND_URL: https://in-my-hand.backend.amplify.app
+          AMPLIFY_BACKEND_PUBLISHABLE_KEY: build-check
+      - name: Package for Amplify
+        run: node scripts/package-amplify.mjs
