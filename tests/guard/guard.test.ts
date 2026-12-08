@@ -1,0 +1,367 @@
+/**
+ * The guard, tested where it lives: a real Amplify Gen 3 backend, through its Data API, as five
+ * real signed-in users. Nothing here talks to the database as an administrator.
+ *
+ *   AMPLIFY_BACKEND_URL=... AMPLIFY_BACKEND_PUBLISHABLE_KEY=... npm run test:guard
+ */
+import { appendFileSync } from 'node:fs';
+import { createClient } from '@aws-amplifygen3/backend-client-js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const url = process.env.AMPLIFY_BACKEND_URL ?? '';
+const key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? '';
+const tag = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const password = `guard-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+
+type Client = ReturnType<typeof createClient<any>>;
+interface User {
+  db: Client;
+  id: string;
+  email: string;
+}
+
+async function user(name: string): Promise<User> {
+  const db = createClient(url, key);
+  const email = `guard-${name}-${tag}@example.org`;
+  const up = await db.auth.signUp.email({ email, password, name });
+  if (up.error) throw new Error(`sign-up ${name}: ${up.error.message}`);
+  const inn = await db.auth.signIn.email({ email, password });
+  if (inn.error) throw new Error(`sign-in ${name}: ${inn.error.message}`);
+  const { data } = await db.auth.getSession();
+  if (process.env.GUARD_USERS_FILE) appendFileSync(process.env.GUARD_USERS_FILE, `${email}\n`);
+  return { db, id: data.session!.user.id, email };
+}
+
+const glyphRow = (ch: string) => ({
+  ch,
+  strokes: [[[0, 0], [0.5, -1], [1, 0]]],
+  width: 1,
+  top: -1,
+  bottom: 0,
+  ink_length: 2.24,
+  source: 'written',
+});
+const render = { realShare: 0.97, paths: [{ kind: 'glyph', points: [[10, 20], [11, 21]] }], widthMm: 148, heightMm: 105 };
+const future = () => new Date(Date.now() + 3 * 86400000).toISOString();
+
+let owner: User; // Jean
+let lea: User; // family
+let paul: User; // family
+let carer: User; // carer
+let stranger: User;
+const anon = () => createClient(url, key);
+
+async function draft(by: User, text = 'Dear Tom, happy birthday') {
+  const card = await by.db.from('cards').insert({ owner_id: owner.id, recipient: 'Tom' }).select().single();
+  if (card.error) return { card, content: null };
+  const content = await by.db.from('card_content').insert({ card_id: card.data.id, owner_id: owner.id, body: { lines: [] }, plain_text: text });
+  return { card, content };
+}
+
+beforeAll(async () => {
+  if (!url || !key) throw new Error('Set AMPLIFY_BACKEND_URL and AMPLIFY_BACKEND_PUBLISHABLE_KEY');
+  [owner, lea, paul, carer, stranger] = await Promise.all(['owner', 'lea', 'paul', 'carer', 'stranger'].map(user));
+  const hand = await owner.db.from('hands').insert({ display_name: 'Jean', signature_words: ['Jean', 'Jean Martin', 'J.M.'] });
+  expect(hand.error).toBeNull();
+  const g = await owner.db.from('glyphs').insert(['a', 'b', 'c'].map(glyphRow));
+  expect(g.error).toBeNull();
+  for (const [who, role] of [
+    [lea, 'family'],
+    [paul, 'family'],
+    [carer, 'carer'],
+  ] as const) {
+    const inv = await owner.db.from('invites').insert({ role, label: role }).select().single();
+    expect(inv.error).toBeNull();
+    const ok = await who.db.rpc('accept_invite', { p_token: inv.data.token, p_name: role });
+    expect(ok.error).toBeNull();
+    expect(ok.data).toBe('Jean');
+  }
+});
+
+afterAll(async () => {
+  if (owner) await owner.db.from('hands').delete().eq('owner_id', owner.id);
+  for (const u of [owner, lea, paul, carer, stranger].filter(Boolean)) await u.db.from('writing_sessions').delete().eq('user_id', u.id);
+});
+
+describe('only the owner can use the hand', () => {
+  it('lets the owner read their letters', async () => {
+    const { data } = await owner.db.from('glyphs').select('id, ch');
+    expect(data?.map((r: { ch: string }) => r.ch).sort()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('returns no letter to family, carer or stranger', async () => {
+    for (const u of [lea, paul, carer, stranger]) {
+      const { data } = await u.db.from('glyphs').select('id').eq('owner_id', owner.id);
+      expect(data).toEqual([]);
+    }
+  });
+
+  it('refuses a signed-out read of the letters', async () => {
+    const { data, error } = await anon().from('glyphs').select('id');
+    expect(data ?? []).toEqual([]);
+    expect(error).not.toBeNull();
+  });
+
+  it('refuses letters added to someone else\'s hand', async () => {
+    const { error } = await lea.db.from('glyphs').insert({ ...glyphRow('z'), owner_id: owner.id });
+    expect(error).not.toBeNull();
+    const { data } = await owner.db.from('glyphs').select('id').eq('ch', 'z');
+    expect(data).toEqual([]);
+  });
+
+  it('tells the family how many of each letter exist, never the strokes', async () => {
+    const { data } = await lea.db.rpc('bank_coverage', { p_owner: owner.id });
+    expect((data as { ch: string; n: number }[]).map((r) => [r.ch, Number(r.n)]).sort()).toEqual([
+      ['a', 1],
+      ['b', 1],
+      ['c', 1],
+    ]);
+    const outsider = await stranger.db.rpc('bank_coverage', { p_owner: owner.id });
+    expect(outsider.data).toEqual([]);
+  });
+});
+
+describe('a helper drafts, only the owner approves', () => {
+  it('lets family and carers draft cards in the owner\'s hand', async () => {
+    for (const u of [lea, carer]) {
+      const { card, content } = await draft(u);
+      expect(card.error).toBeNull();
+      expect(content?.error).toBeNull();
+      expect(card.data.status).toBe('draft');
+    }
+  });
+
+  it('refuses a draft from someone outside the family', async () => {
+    const { card } = await draft(stranger);
+    expect(card.error).not.toBeNull();
+  });
+
+  it('refuses a card inserted as already approved', async () => {
+    const { error } = await lea.db.from('cards').insert({ owner_id: owner.id, status: 'approved' });
+    expect(error).not.toBeNull();
+  });
+
+  it('refuses ink from any session but the owner\'s', async () => {
+    const { card } = await draft(lea);
+    const { error } = await lea.db.from('card_content').update({ render }).eq('card_id', card.data.id).select();
+    expect(error).not.toBeNull();
+    const { data } = await owner.db.from('card_content').select('render').eq('card_id', card.data.id).single();
+    expect(data.render).toBeNull();
+  });
+
+  it('refuses approval from the helper who drafted it', async () => {
+    const { card } = await draft(lea);
+    const res = await lea.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id).select();
+    expect(res.error !== null || (res.data ?? []).length === 0).toBe(true);
+    const { data } = await owner.db.from('cards').select('status').eq('id', card.data.id).single();
+    expect(data.status).toBe('draft');
+  });
+
+  it('refuses approval of a card with no ink, even from the owner', async () => {
+    const { card } = await draft(lea);
+    const res = await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id).select();
+    expect(res.error).not.toBeNull();
+  });
+
+  it('approves when the owner inks and approves, and stamps the date and the own-stroke share', async () => {
+    const { card } = await draft(lea);
+    expect((await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id).select()).error).toBeNull();
+    const res = await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id).select().single();
+    expect(res.error).toBeNull();
+    expect(res.data.status).toBe('approved');
+    expect(res.data.approved_at).not.toBeNull();
+    expect(res.data.real_share).toBeCloseTo(0.97, 5);
+  });
+
+  it('never changes an approved card', async () => {
+    const { card } = await draft(owner, 'Dear Emma');
+    await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
+    await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id);
+    const meta = await owner.db.from('cards').update({ recipient: 'Someone else' }).eq('id', card.data.id).select();
+    expect(meta.error).not.toBeNull();
+    const words = await owner.db.from('card_content').update({ plain_text: 'Changed' }).eq('card_id', card.data.id).select();
+    expect(words.error !== null || (words.data ?? []).length === 0).toBe(true);
+    const { data } = await owner.db.from('card_content').select('plain_text').eq('card_id', card.data.id).single();
+    expect(data.plain_text).toBe('Dear Emma');
+  });
+
+  it('lets only the owner and the author edit a draft', async () => {
+    const { card } = await draft(owner, 'Owner words');
+    const res = await lea.db.from('card_content').update({ plain_text: 'Not hers' }).eq('card_id', card.data.id).select();
+    expect(res.error !== null || (res.data ?? []).length === 0).toBe(true);
+  });
+
+  it('clears the ink when a draft\'s words change after inking', async () => {
+    const { card } = await draft(lea, 'First words');
+    await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
+    await lea.db.from('card_content').update({ plain_text: 'Other words' }).eq('card_id', card.data.id);
+    const { data } = await owner.db.from('card_content').select('render, plain_text').eq('card_id', card.data.id).single();
+    expect(data.plain_text).toBe('Other words');
+    expect(data.render).toBeNull();
+  });
+});
+
+describe('never a signature', () => {
+  it('refuses a card holding the owner\'s name or initials, from anyone', async () => {
+    for (const [u, text] of [
+      [lea, 'Love, Jean'],
+      [owner, 'Bises, J.M.'],
+      [carer, 'jean martin'],
+    ] as const) {
+      const { content } = await draft(u, text);
+      expect(content?.error).not.toBeNull();
+    }
+  });
+
+  it('accepts words that only contain the name', async () => {
+    const { content } = await draft(lea, 'Say hello to Jeanne');
+    expect(content?.error).toBeNull();
+  });
+});
+
+describe('every card has a check link', () => {
+  it('tells anyone whose hand and when it was approved, never the words', async () => {
+    const { card } = await draft(owner, 'Checked card');
+    await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
+    await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id);
+    const { data } = await anon().rpc('check_card', { p_code: card.data.code });
+    expect(data).toHaveLength(1);
+    expect(data[0]).toMatchObject({ owner_name: 'Jean', status: 'approved', sealed_until: null, hand_closed: false });
+    expect(Object.keys(data[0]).sort()).toEqual(['approved_at', 'code', 'hand_closed', 'owner_name', 'real_share', 'sealed_until', 'status']);
+    const opened = await anon().rpc('open_card', { p_code: card.data.code });
+    expect(opened.data[0].body).toBeDefined();
+  });
+
+  it('answers nothing for an unknown code and opens no draft', async () => {
+    expect((await anon().rpc('check_card', { p_code: 'not-a-code' })).data).toEqual([]);
+    const { card } = await draft(lea, 'A draft');
+    expect((await anon().rpc('open_card', { p_code: card.data.code })).data).toEqual([]);
+    expect((await anon().rpc('check_card', { p_code: card.data.code })).data[0].status).toBe('draft');
+  });
+
+  it('gives signed-out visitors no table at all', async () => {
+    for (const t of ['cards', 'card_content', 'hands', 'members']) {
+      const { data } = await anon().from(t).select('*').limit(1);
+      expect(data ?? []).toEqual([]);
+    }
+  });
+});
+
+describe('cards for later', () => {
+  it('hides a sealed card from everyone, the owner included, until its date', async () => {
+    const { card } = await draft(owner, 'For your eighteenth birthday');
+    await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
+    const sealed = await owner.db.from('cards').update({ status: 'approved', open_at: future() }).eq('id', card.data.id).select().single();
+    expect(sealed.error).toBeNull();
+    for (const u of [owner, lea, paul]) {
+      const { data } = await u.db.from('card_content').select('plain_text').eq('card_id', card.data.id);
+      expect(data).toEqual([]);
+    }
+    expect((await anon().rpc('open_card', { p_code: card.data.code })).data).toEqual([]);
+    const check = await anon().rpc('check_card', { p_code: card.data.code });
+    expect(check.data[0].sealed_until).not.toBeNull();
+  });
+
+  it('refuses a seal date in the past', async () => {
+    const { card } = await draft(owner, 'Too late');
+    await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
+    const res = await owner.db.from('cards').update({ status: 'approved', open_at: new Date(Date.now() - 86400000).toISOString() }).eq('id', card.data.id).select();
+    expect(res.error).not.toBeNull();
+  });
+});
+
+describe('family membership', () => {
+  it('lets only the owner see invitations', async () => {
+    const { data } = await lea.db.from('invites').select('*');
+    expect(data).toEqual([]);
+  });
+
+  it('refuses a used invitation and the owner joining their own family', async () => {
+    const inv = await owner.db.from('invites').insert({ role: 'family' }).select().single();
+    expect((await owner.db.rpc('accept_invite', { p_token: inv.data.token, p_name: 'me' })).error).not.toBeNull();
+    expect((await stranger.db.rpc('accept_invite', { p_token: inv.data.token, p_name: 'Sam' })).error).toBeNull();
+    expect((await carer.db.rpc('accept_invite', { p_token: inv.data.token, p_name: 'again' })).error).not.toBeNull();
+    await owner.db.from('members').delete().eq('member_id', stranger.id);
+  });
+
+  it('hides a family from people outside it', async () => {
+    const { data } = await stranger.db.from('members').select('*').eq('owner_id', owner.id);
+    expect(data).toEqual([]);
+  });
+});
+
+describe('rebuilding a hand from old letters', () => {
+  const trace = (ch: string) => ({ ...glyphRow(ch), source: undefined, owner_id: owner.id, page_id: null });
+  const traceRow = (ch: string) => {
+    const { source: _s, ...rest } = trace(ch);
+    return rest;
+  };
+
+  it('lets family add a photo of an old letter, and not a carer or a stranger', async () => {
+    const page = { owner_id: owner.id, title: 'Postcard', image: 'data:image/jpeg;base64,AAAA', width: 1, height: 1 };
+    expect((await lea.db.from('letter_pages').insert(page)).error).toBeNull();
+    expect((await carer.db.from('letter_pages').insert(page)).error).not.toBeNull();
+    expect((await stranger.db.from('letter_pages').insert(page)).error).not.toBeNull();
+    expect((await stranger.db.from('letter_pages').select('id').eq('owner_id', owner.id)).data).toEqual([]);
+  });
+
+  it('puts a traced letter in the bank only when the owner accepts it', async () => {
+    const t = await lea.db.from('traces').insert(traceRow('q')).select().single();
+    expect(t.error).toBeNull();
+    expect(t.data.status).toBe('pending');
+    expect((await carer.db.from('traces').insert(traceRow('q'))).error).not.toBeNull();
+    const self = await lea.db.from('traces').update({ status: 'accepted' }).eq('id', t.data.id).select();
+    expect(self.error !== null || (self.data ?? []).length === 0).toBe(true);
+    expect((await owner.db.from('glyphs').select('id').eq('ch', 'q')).data).toEqual([]);
+    expect((await owner.db.from('traces').update({ status: 'accepted' }).eq('id', t.data.id).select()).error).toBeNull();
+    const { data } = await owner.db.from('glyphs').select('ch, source, source_note').eq('ch', 'q');
+    expect(data).toEqual([{ ch: 'q', source: 'traced', source_note: `trace ${t.data.id}` }]);
+  });
+
+  it('decides a trace only once', async () => {
+    const t = await lea.db.from('traces').insert(traceRow('k')).select().single();
+    await owner.db.from('traces').update({ status: 'declined' }).eq('id', t.data.id);
+    expect((await owner.db.from('traces').update({ status: 'accepted' }).eq('id', t.data.id).select()).error).not.toBeNull();
+  });
+});
+
+describe('private records', () => {
+  it('keeps reading calls and practice sessions to their own user', async () => {
+    expect((await lea.db.from('ai_calls').insert({ kind: 'read_note' })).error).toBeNull();
+    expect((await owner.db.from('ai_calls').select('id')).data).toEqual([]);
+    expect((await lea.db.from('ai_calls').select('id')).data).toHaveLength(1);
+    expect((await anon().rpc('ai_calls_today')).error).not.toBeNull();
+    expect(Number((await lea.db.rpc('ai_calls_today')).data)).toBeGreaterThanOrEqual(1);
+    expect((await owner.db.from('writing_sessions').insert({ x_height_mm: 2.1, steadiness: 0.8, guides: true, stroke_count: 30 })).error).toBeNull();
+    expect((await lea.db.from('writing_sessions').select('id').eq('user_id', owner.id)).data).toEqual([]);
+  });
+});
+
+describe('the hand closes', () => {
+  it('ignores a closure vote from the owner, a carer or a stranger', async () => {
+    for (const u of [owner, carer, stranger]) expect((await u.db.from('closure_votes').insert({ owner_id: owner.id })).error).not.toBeNull();
+  });
+
+  it('stays open after one family confirmation', async () => {
+    expect((await lea.db.from('closure_votes').insert({ owner_id: owner.id })).error).toBeNull();
+    expect((await owner.db.from('glyphs').select('id')).data).toHaveLength(4);
+  });
+
+  it('closes for good after a second family confirmation, while approved cards stay valid', async () => {
+    const { card } = await draft(owner, 'Approved before');
+    await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
+    await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id);
+    const { card: pending } = await draft(lea, 'Drafted before');
+
+    expect((await paul.db.from('closure_votes').insert({ owner_id: owner.id })).error).toBeNull();
+
+    expect((await owner.db.from('glyphs').select('id')).data).toEqual([]);
+    expect((await owner.db.from('glyphs').insert(glyphRow('d'))).error).not.toBeNull();
+    expect((await draft(lea, 'A new card')).card.error).not.toBeNull();
+    await owner.db.from('card_content').update({ render }).eq('card_id', pending.data.id);
+    expect((await owner.db.from('cards').update({ status: 'approved' }).eq('id', pending.data.id).select()).error).not.toBeNull();
+    const check = await anon().rpc('check_card', { p_code: card.data.code });
+    expect(check.data[0]).toMatchObject({ status: 'approved', hand_closed: true });
+    expect((await anon().rpc('open_card', { p_code: card.data.code })).data).toHaveLength(1);
+  });
+});
