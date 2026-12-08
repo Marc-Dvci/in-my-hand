@@ -5,6 +5,8 @@ export const WordSchema = z.object({
   text: z.string().min(1).max(80),
   crossed: z.boolean().default(false),
   underlined: z.boolean().default(false),
+  /** Set when a second reader read this word differently: the writer should check it. */
+  doubt: z.boolean().default(false),
 });
 
 export const LineSchema = z.object({
@@ -52,7 +54,7 @@ export function parseReading(reply: string): Reading {
   // The words are the source of truth: a line's text is always its words joined by spaces.
   const lines = parsed.data.lines
     .map((l) => {
-      const words = l.words.length > 0 ? l.words : l.text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, crossed: false, underlined: false }));
+      const words = l.words.length > 0 ? l.words : l.text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, crossed: false, underlined: false, doubt: false }));
       return { ...l, words, text: words.map((w) => w.text).join(' ') };
     })
     .filter((l) => l.words.length > 0);
@@ -76,4 +78,58 @@ export function decodeImage(dataUrl: unknown, maxBytes: number): { bytes: Uint8A
   const bytes = Uint8Array.from(Buffer.from(m[2], 'base64'));
   if (bytes.length === 0 || bytes.length > maxBytes) return null;
   return { bytes, mediaType: m[1] };
+}
+
+/** A word in a comparable form: composed, lower case, without surrounding punctuation. */
+export function wordKey(w: string): string {
+  return w
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/^[\s"'«»(\[]+|[\s"'«».,;:!?)\]–—-]+$/g, '');
+}
+
+/** Indexes of `a` that a longest common subsequence with `b` keeps (word by word). */
+export function matchedIndexes(a: string[], b: string[]): Set<number> {
+  const n = a.length;
+  const m = b.length;
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i -= 1) {
+    for (let j = m - 1; j >= 0; j -= 1) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const keep = new Set<number>();
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) {
+      keep.add(i);
+      i += 1;
+      j += 1;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) i += 1;
+    else j += 1;
+  }
+  return keep;
+}
+
+/**
+ * Marks the words of the first reading that the second reading did not read the same way.
+ * Two models rarely make the same mistake, so their disagreement points the writer at the
+ * words most likely to be wrong. The comparison is plain code: no model decides it.
+ */
+export function markDoubts(primary: Reading, secondary: Reading): Reading {
+  const flat = primary.lines.flatMap((l, li) => l.words.map((w, wi) => ({ li, wi, key: wordKey(w.text) })));
+  const other = secondary.lines.flatMap((l) => l.words.map((w) => wordKey(w.text)));
+  const keep = matchedIndexes(
+    flat.map((f) => f.key),
+    other,
+  );
+  const doubtful = new Set(flat.filter((_, k) => !keep.has(k)).map((f) => `${f.li}:${f.wi}`));
+  return {
+    lines: primary.lines.map((l, li) => ({
+      ...l,
+      words: l.words.map((w, wi) => ({ ...w, doubt: doubtful.has(`${li}:${wi}`) })),
+    })),
+  };
 }

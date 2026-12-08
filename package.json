@@ -17,16 +17,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@ai-sdk/amazon-bedrock": "^5.0.156",
     "@aws-amplifygen3/auth-js": "^1.0.0",
     "@aws-amplifygen3/backend-client-js": "^1.0.0",
     "@aws-amplifygen3/db-js": "^1.0.0",
     "@aws-amplifygen3/postgrest-js": "^1.0.0",
     "@aws-sdk/credential-providers": "^3.1187.0",
+    "@aws/bedrock-token-generator": "^1.1.0",
     "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
     "@hono/node-server": "^2.1.11",
-    "ai": "^7.1.2",
     "hono": "^5.0.0",
     "jspdf": "^4.2.1",
     "react": "^19.3.1",

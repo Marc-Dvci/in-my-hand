@@ -1,10 +1,9 @@
-import { createAmazonBedrock } from '@ai-sdk/amazon-bedrock';
 import { createClient } from '@aws-amplifygen3/backend-client-js';
+import { getTokenProvider } from '@aws/bedrock-token-generator';
 import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
 import { serve } from '@hono/node-server';
-import { generateText } from 'ai';
-import { createApp, type Reader, type UserLedger } from './app';
-import { LETTER_PROMPT, NOTE_PROMPT, parseReading, ReadingError } from './reading';
+import { createApp, type UserLedger } from './app';
+import { chatReader, mantleUrl, pairedReader } from './mantle';
 
 const backendUrl = process.env.AMPLIFY_BACKEND_URL ?? '';
 const publishableKey = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? '';
@@ -29,45 +28,25 @@ function ledgerFor(jwt: string): UserLedger {
   };
 }
 
-function bedrockReader(): Reader | null {
-  const modelId = process.env.BEDROCK_MODEL_ID ?? process.env.AI_MODEL_ID;
-  if (!modelId) return null;
-  const bedrock = createAmazonBedrock({
-    region: process.env.BEDROCK_REGION ?? process.env.AWS_REGION ?? 'us-east-1',
-    credentialProvider: fromNodeProviderChain(),
-  });
-  const model = bedrock(modelId);
-  return {
-    model: modelId,
-    async read({ bytes, mediaType, mode }) {
-      let text: string;
-      try {
-        ({ text } = await generateText({
-          model,
-          temperature: 0,
-          maxOutputTokens: 2000,
-          messages: [
-            {
-              role: 'user',
-              content: [
-                { type: 'image', image: bytes, mediaType },
-                { type: 'text', text: mode === 'letter' ? LETTER_PROMPT : NOTE_PROMPT },
-              ],
-            },
-          ],
-        }));
-      } catch (e) {
-        console.error('bedrock', (e as Error).name, (e as Error).message);
-        throw new ReadingError('READING_UNAVAILABLE', 'The model call failed');
-      }
-      return parseReading(text);
-    },
-  };
-}
+// The Bedrock integration sets BEDROCK_REGION; the model is the app's choice.
+const region = process.env.BEDROCK_REGION ?? process.env.AWS_REGION ?? 'us-east-1';
+// Chosen by evaluation/reading-benchmark.ts on handwriting by people with Parkinson's disease
+// or essential tremor: the best reader on Bedrock, checked by the second best.
+const model = process.env.READER_MODEL ?? 'moonshotai.kimi-k2.5';
+const checker = process.env.CHECKER_MODEL ?? 'qwen.qwen3-vl-235b-a22b-instruct';
+const apiKey = process.env.BEDROCK_API_KEY;
+const mint = getTokenProvider({ credentials: fromNodeProviderChain(), region, expiresInSeconds: 900 });
+const token = apiKey ? async () => apiKey : mint;
 
 const app = createApp({
   ledgerFor,
-  reader: bedrockReader(),
+  reader:
+    process.env.READER_OFF === '1'
+      ? null
+      : pairedReader(
+          chatReader({ url: mantleUrl(region), model, token }),
+          chatReader({ url: mantleUrl(region), model: checker, token }),
+        ),
   limits: {
     perUser: Number(process.env.READS_PER_USER_PER_DAY ?? 40),
     service: Number(process.env.READS_PER_DAY ?? 600),
