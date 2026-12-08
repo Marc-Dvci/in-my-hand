@@ -1,0 +1,3304 @@
+{
+  "date": "2026-12-08",
+  "repeats": 3,
+  "summary": [
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "cer": 0.03163033547648932,
+      "cerRange": [
+        0.019105894105894108,
+        0.05280584799815569
+      ],
+      "exactPerRun": 8.333333333333334,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 6060
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "cer": 0.06220158047081123,
+      "cerRange": [
+        0.06220158047081123,
+        0.06220158047081123
+      ],
+      "exactPerRun": 6,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 3017
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "cer": 0.06242528838682685,
+      "cerRange": [
+        0.0456002331002331,
+        0.0809238838084992
+      ],
+      "exactPerRun": 9,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 1433
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "cer": 0.1780114116652578,
+      "cerRange": [
+        0.17168440533825147,
+        0.18833442198826814
+      ],
+      "exactPerRun": 5,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 2315
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "cer": 0.1924447217851244,
+      "cerRange": [
+        0.18870132084546173,
+        0.19524773393393094
+      ],
+      "exactPerRun": 3,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 1348
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "cer": 0.3128360955284032,
+      "cerRange": [
+        0.31099349368580137,
+        0.31375739644970413
+      ],
+      "exactPerRun": 4,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 2960
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "cer": 0.33593233689387536,
+      "cerRange": [
+        0.33593233689387536,
+        0.3359323368938754
+      ],
+      "exactPerRun": 0,
+      "samples": 13,
+      "runs": 3,
+      "errors": 3,
+      "medianMs": 1555
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "cer": 0.3521664233202695,
+      "cerRange": [
+        0.34494479879095263,
+        0.3630392043853583
+      ],
+      "exactPerRun": 2.3333333333333335,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 1483
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "cer": 0.3717631727247112,
+      "cerRange": [
+        0.36536956633110484,
+        0.3819529829145214
+      ],
+      "exactPerRun": 1,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 1513
+    }
+  ],
+  "pair": {
+    "primary": "moonshotai.kimi-k2.5",
+    "checker": "qwen.qwen3-vl-235b-a22b-instruct",
+    "wrongWords": 28,
+    "wrongFlagged": 20,
+    "rightWords": 179,
+    "rightFlagged": 19
+  },
+  "rows": [
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1417
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1721
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1815
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1332
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1139
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1393
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 995
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tinián or kamm's pána",
+      "cer": 0.5,
+      "ms": 1229
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 997
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 1587
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "La Démocratie est aussi gênée La Démocratie",
+      "cer": 0.3076923076923077,
+      "ms": 2179
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0,
+      "ms": 2795
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Montagu 13 Octobre 1859",
+      "cer": 0.18181818181818182,
+      "ms": 1613
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2672
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2754
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3529
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3225
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Tämä on kaunis päivä",
+      "cer": 0.13636363636363635,
+      "ms": 2453
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3271
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2613
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Tänään on kiausis päivä",
+      "cer": 0.09090909090909091,
+      "ms": 2580
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tänään on Kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 3116
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 2399
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "Ludemuche est aussi gêné Le Demuche",
+      "cer": 0.28205128205128205,
+      "ms": 5011
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Montgomer 13 Octbre 1869",
+      "cer": 0.18181818181818182,
+      "ms": 3864
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelque mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0.009523809523809525,
+      "ms": 10315
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1332
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tandan on Kaunas failed",
+      "cer": 0.45454545454545453,
+      "ms": 2269
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tâchons de kaunis paive.",
+      "cer": 0.4090909090909091,
+      "ms": 1404
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2775
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Pain noir ou mauvais pain.",
+      "cer": 0.6818181818181818,
+      "ms": 1005
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tania or Karen pave",
+      "cer": 0.5909090909090909,
+      "ms": 1260
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Täinä on hauskaa",
+      "cer": 0.5454545454545454,
+      "ms": 836
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "fānāān on kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 2571
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tân - on Kaurapairi",
+      "cer": 0.5454545454545454,
+      "ms": 2961
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "Luderzusammenkunft muss geben Le Domino",
+      "cer": 0.7435897435897436,
+      "ms": 3063
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "Que voulez-vous ?",
+      "cer": 0,
+      "ms": 2858
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois, au point qu'il m'est devenu très pénible d'écrire m. lettro.",
+      "cer": 0.02857142857142857,
+      "ms": 6306
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "L'hermine. October 13 Octbre 1869",
+      "cer": 0.30303030303030304,
+      "ms": 4258
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1738
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1886
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2430
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tanaïn on launis geive",
+      "cer": 0.3181818181818182,
+      "ms": 3013
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3145
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "λήψη 2 να καυμί μαίκα",
+      "cer": 0.8636363636363636,
+      "ms": 3365
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Dision or kamis pãmí",
+      "cer": 0.5454545454545454,
+      "ms": 1547
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Türküler okumak için patiklar",
+      "cer": 0.9545454545454546,
+      "ms": 2865
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tânăn on Kawng himiâ",
+      "cer": 0.5454545454545454,
+      "ms": 4220
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "L'indemnité est aussi géné Les Demandes.",
+      "cer": 0.48717948717948717,
+      "ms": 3357
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "que voulez- vous ?",
+      "cer": 0.125,
+      "ms": 1501
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai chang ma écriture depuis quelques mois, on peut dire qu'il est devenu très pénible d'écrire ma lettre.",
+      "cer": 0.14285714285714285,
+      "ms": 7744
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Montzger 13 Octobre 1869",
+      "cer": 0.06060606060606061,
+      "ms": 4040
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 912
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Täällä on kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1546
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1726
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 913
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Tâton ou hauris paîtis",
+      "cer": 0.5454545454545454,
+      "ms": 913
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "tänään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 1405
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tāniān on kaunis pāriē",
+      "cer": 0.3181818181818182,
+      "ms": 1348
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Tänään on Maunis Päivä",
+      "cer": 0.09090909090909091,
+      "ms": 1204
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tāna on Kaunispiiri",
+      "cer": 0.4090909090909091,
+      "ms": 991
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "Que voulez vous ?",
+      "cer": 0.0625,
+      "ms": 1262
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "La Demure est aussi zélé",
+      "cer": 0.5128205128205128,
+      "ms": 1746
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois pour que il me soit toujours très pénible d'écrire mes lettres à",
+      "cer": 0.19626168224299065,
+      "ms": 2417
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Mottez 73 Octobre 1869",
+      "cer": 0.15151515151515152,
+      "ms": 1825
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1327
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Гавайя on Kauai's raiwa",
+      "cer": 0.5909090909090909,
+      "ms": 1328
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tānaā̄n on cainis rāi'vā",
+      "cer": 0.45454545454545453,
+      "ms": 1429
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "Tânân an kaini paira",
+      "cer": 0.4090909090909091,
+      "ms": 1352
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tainian on kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1425
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Tân nàl ol hàu nìs nàl",
+      "cer": 0.6818181818181818,
+      "ms": 2044
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tania on kami rama",
+      "cer": 0.5454545454545454,
+      "ms": 1427
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Täin nä on Gauis päivä",
+      "cer": 0.2727272727272727,
+      "ms": 1815
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tân nân on Kài mội phân lù",
+      "cer": 0.7727272727272727,
+      "ms": 2066
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "La Démence est une dégueu La Démence",
+      "cer": 0.4358974358974359,
+      "ms": 1813
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "une vouvez-vous ?",
+      "cer": 0.1875,
+      "ms": 1193
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai chang , mon écritur) depuis quelques mois en paix qu'il m'est devenu très périodic d'cœur ma lattin.",
+      "cer": 0.19047619047619047,
+      "ms": 3044
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Matzger 13 Octobre 1859",
+      "cer": 0.06060606060606061,
+      "ms": 1716
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3751
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 10693
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3127
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 16440
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3665
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3288
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3402
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 17934
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 4246
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 3395
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "La Démarche est aussi gêne La Démarche",
+      "cer": 0.07692307692307693,
+      "ms": 8822
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Mugger 13 Octbre 1869",
+      "cer": 0.12121212121212122,
+      "ms": 14317
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois à ce point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0.0380952380952381,
+      "ms": 70080
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1821
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2293
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Ταπάαν ον χωρις ραϊσα",
+      "cer": 0.8636363636363636,
+      "ms": 2700
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1855
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "tänään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 1812
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Tàmâr ou kaunis pâin",
+      "cer": 0.4090909090909091,
+      "ms": 1918
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2277
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2026
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Tunis on hausse pétrola",
+      "cer": 0.6363636363636364,
+      "ms": 2698
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 1819
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "La Demuche est aussi gène La Demuche",
+      "cer": 0.2564102564102564,
+      "ms": 2592
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Mützger 13 Octobre 1859",
+      "cer": 0.06060606060606061,
+      "ms": 2351
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture) depuis quelque mois ou peut- être il m'est devenu très pénible d'écrire ma lettre. —",
+      "cer": 0.11428571428571428,
+      "ms": 8720
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "",
+      "cer": 1,
+      "ms": 1250,
+      "error": "The reply did not match the reading schema"
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tanán on Kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1670
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tanán on kaunis päivä",
+      "cer": 0.13636363636363635,
+      "ms": 2060
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tanazn on Kaunis p\"iivk\"",
+      "cer": 0.36363636363636365,
+      "ms": 1770
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Tannen on haunis päikä",
+      "cer": 0.22727272727272727,
+      "ms": 1042
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "Tànààn on Kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1753
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tanán ou kanis pana",
+      "cer": 0.4090909090909091,
+      "ms": 870
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Tänään on hauhis päivä",
+      "cer": 0.09090909090909091,
+      "ms": 1106
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tannan on Kaunis jännä",
+      "cer": 0.3181818181818182,
+      "ms": 1550
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "La Deimuche",
+      "cer": 0.7692307692307693,
+      "ms": 935
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "que voulez vous",
+      "cer": 0.1875,
+      "ms": 793
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "fai chang non énitun depuis qualyo mois ourpair qu'il n'est devenu trai possible d'écrire ma lettre -",
+      "cer": 0.22857142857142856,
+      "ms": 2148
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Moray 13 October 1859",
+      "cer": 0.2727272727272727,
+      "ms": 944
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1561
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1571
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1706
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1435
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1397
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1645
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1064
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tämään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 1499
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1325
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 1297
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "La Démocratie est aussi gêne La Démocratie",
+      "cer": 0.3333333333333333,
+      "ms": 1652
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0,
+      "ms": 2904
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Nartiger 13 Octobre 1859",
+      "cer": 0.15151515151515152,
+      "ms": 1341
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2322
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2853
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3017
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3071
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Tämä on kaunis päivä",
+      "cer": 0.13636363636363635,
+      "ms": 2642
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3483
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Tänään on kiausis päivä",
+      "cer": 0.09090909090909091,
+      "ms": 2680
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3248
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tänään on Kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 2927
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 2006
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "Ludemuche est aussi gêne Le Demuche",
+      "cer": 0.28205128205128205,
+      "ms": 4251
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Montgomer 13 Octbre 1869",
+      "cer": 0.18181818181818182,
+      "ms": 4317
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelque mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0.009523809523809525,
+      "ms": 7752
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tandan on Kaunis joita",
+      "cer": 0.36363636363636365,
+      "ms": 1289
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1341
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tâchons de kaunis paive.",
+      "cer": 0.4090909090909091,
+      "ms": 1201
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "fānāān on kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1242
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2745
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Täinä on hauskaa",
+      "cer": 0.5454545454545454,
+      "ms": 1041
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tamian or kamas pari.",
+      "cer": 0.5454545454545454,
+      "ms": 1204
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Pain noir ou chanvre pâle.",
+      "cer": 0.8636363636363636,
+      "ms": 1556
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tân - on Kaurapairi",
+      "cer": 0.5454545454545454,
+      "ms": 1307
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "Luderstrumpfe mit russi genä Leimineke",
+      "cer": 0.6153846153846154,
+      "ms": 1523
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois, en prenant et qu'il m'est devenu très pénible d'écrire ma lettre.",
+      "cer": 0.09523809523809523,
+      "ms": 2005
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "Que voulez-vous",
+      "cer": 0.0625,
+      "ms": 842
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "L'hermine. October 13 Octbre 1869",
+      "cer": 0.30303030303030304,
+      "ms": 1863
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1655
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1662
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2877
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tanaïn on launis geive",
+      "cer": 0.3181818181818182,
+      "ms": 2140
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3315
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "λήψη 2 να καυμί μαίκα",
+      "cer": 0.8636363636363636,
+      "ms": 3160
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Türküler okumalar patlak",
+      "cer": 0.8636363636363636,
+      "ms": 2276
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Diction ou lameis pâmé",
+      "cer": 0.6363636363636364,
+      "ms": 4364
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tâman on Kawnnj himiâ",
+      "cer": 0.5909090909090909,
+      "ms": 2836
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "que voulez- vous ?",
+      "cer": 0.125,
+      "ms": 1764
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "L'etéminence est aussi géna Les Demandes.",
+      "cer": 0.48717948717948717,
+      "ms": 3403
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Montzger 13 Octobre 1869",
+      "cer": 0.06060606060606061,
+      "ms": 4508
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "J'ai chang ma écriture depuis quelques mois ou peutê que il est devenue très pénible d' écrire ma lettre.",
+      "cer": 0.13333333333333333,
+      "ms": 9845
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 977
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Täällä on kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1426
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1860
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 900
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "tänään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 1167
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Tâchons en chaque point",
+      "cer": 0.6818181818181818,
+      "ms": 1491
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tāniān on kaunis pāriē",
+      "cer": 0.3181818181818182,
+      "ms": 1518
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Tänään on Maunis Päivä",
+      "cer": 0.09090909090909091,
+      "ms": 1490
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tāna on Kaunispiiri",
+      "cer": 0.4090909090909091,
+      "ms": 805
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "La Demure est aussi zélé",
+      "cer": 0.5128205128205128,
+      "ms": 1062
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "Que voulez vous ?",
+      "cer": 0.0625,
+      "ms": 1653
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Mottez 73 Octobre 1869",
+      "cer": 0.15151515151515152,
+      "ms": 2289
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "j'ai changé mon écriture depuis quelques mois pour que il m'est devenu très pénible d'écrire mes lettres",
+      "cer": 0.08411214953271028,
+      "ms": 4183
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1354
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Гавайя on Kauai's раiва",
+      "cer": 0.5909090909090909,
+      "ms": 1362
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tānaā̄n on cainis rāi'vā",
+      "cer": 0.45454545454545453,
+      "ms": 1417
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tainian on kaunis paive",
+      "cer": 0.2727272727272727,
+      "ms": 1408
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Tân nàn ol houis raïl",
+      "cer": 0.5909090909090909,
+      "ms": 1513
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "Tânân an kaini páiá",
+      "cer": 0.4090909090909091,
+      "ms": 1663
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tania on kami rama",
+      "cer": 0.5454545454545454,
+      "ms": 1544
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Täin nä on Iain is räälä",
+      "cer": 0.45454545454545453,
+      "ms": 1734
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tân nân on Kài mội phân lù",
+      "cer": 0.7727272727272727,
+      "ms": 2950
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "La Démence est une dégueu La Démence",
+      "cer": 0.4358974358974359,
+      "ms": 2280
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "une vouvez-vous ?",
+      "cer": 0.1875,
+      "ms": 1143
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "J'ai chang , mon écritur) depuis quelques mois en paix qu'il m'est devenu très périodic d'cœur ma lattin.",
+      "cer": 0.19047619047619047,
+      "ms": 3725
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Matzger 13 Octobre 1859",
+      "cer": 0.06060606060606061,
+      "ms": 1708
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3372
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3804
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 5279
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "tänään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 2752
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 4063
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 8377
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3049
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 6588
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "La démarche est aussi gênée La démarche",
+      "cer": 0,
+      "ms": 6060
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "que voulez- vous ?",
+      "cer": 0.125,
+      "ms": 3649
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 21723
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Metzger 13 Octbre 1869",
+      "cer": 0.030303030303030304,
+      "ms": 6447
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois ou plutôt qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0.047619047619047616,
+      "ms": 17661
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2035
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2586
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Ταπάαν ον χαμης ραϊσα",
+      "cer": 0.8636363636363636,
+      "ms": 2874
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2351
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "tänään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 2164
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Tàmâr ou kaunis pâin",
+      "cer": 0.4090909090909091,
+      "ms": 2138
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2238
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2047
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Tunis on hausse pécile",
+      "cer": 0.5454545454545454,
+      "ms": 2315
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 1875
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "La Demuche est aussi gène La Demuche",
+      "cer": 0.2564102564102564,
+      "ms": 2874
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Mützger 13 Octobre 1869",
+      "cer": 0.030303030303030304,
+      "ms": 2967
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture) depuis quelque mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0.01904761904761905,
+      "ms": 10601
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tanán on kaunis päivä",
+      "cer": 0.13636363636363635,
+      "ms": 1392
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tanán on Kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1555
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "",
+      "cer": 1,
+      "ms": 1769,
+      "error": "The reply did not match the reading schema"
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tanazn on Kaunis p\"iivk\"",
+      "cer": 0.36363636363636365,
+      "ms": 510
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Tannen on haunis päikä",
+      "cer": 0.22727272727272727,
+      "ms": 1050
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "Tànààn on Kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1858
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tanán ou kanis pana",
+      "cer": 0.4090909090909091,
+      "ms": 1510
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Tänään on hauhis päivä",
+      "cer": 0.09090909090909091,
+      "ms": 894
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tannan on Kaunis jännä",
+      "cer": 0.3181818181818182,
+      "ms": 727
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "La Deimuche",
+      "cer": 0.7692307692307693,
+      "ms": 1493
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "fai chang non énitun depuis qualyo mois ourpair qu'il n'est devenu trai possible d'écrire ma lettre -",
+      "cer": 0.22857142857142856,
+      "ms": 2021
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "que voulez vous",
+      "cer": 0.1875,
+      "ms": 2095
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Moray 13 October 1859",
+      "cer": 0.2727272727272727,
+      "ms": 1767
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1433
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1580
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1708
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1296
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1200
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1549
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tämän on kannis päästä",
+      "cer": 0.2727272727272727,
+      "ms": 1206
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1187
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1392
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "La Démocratie est aussi gêne La Démocratie",
+      "cer": 0.3333333333333333,
+      "ms": 1444
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 1358
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Nottger 13 Octobre 1859",
+      "cer": 0.12121212121212122,
+      "ms": 1409
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0,
+      "ms": 3462
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2537
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2926
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2946
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2365
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Tämä on kaunis päivä",
+      "cer": 0.13636363636363635,
+      "ms": 2434
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3478
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2572
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Tänään on kiausis päivä",
+      "cer": 0.09090909090909091,
+      "ms": 3312
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tänään on Kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 3187
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 1619
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "Ludemuche est aussi gêne Le Demuche",
+      "cer": 0.28205128205128205,
+      "ms": 4369
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Montgomer 13 Octbre 1869",
+      "cer": 0.18181818181818182,
+      "ms": 3352
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelque mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0.009523809523809525,
+      "ms": 8265
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1360
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tâinain un kaunis päivä.",
+      "cer": 0.22727272727272727,
+      "ms": 873
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2802
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tandan on Kaunis jaita",
+      "cer": 0.36363636363636365,
+      "ms": 2839
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "fānāān on kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1215
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tamian or kamas pari.",
+      "cer": 0.5454545454545454,
+      "ms": 861
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "T'aider à ma façon",
+      "cer": 0.8181818181818182,
+      "ms": 786
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Pain and happiness.",
+      "cer": 0.7727272727272727,
+      "ms": 1967
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "Luderzusammenkunft muss geben Le Domino",
+      "cer": 0.7435897435897436,
+      "ms": 1015
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois, en prenant et qu'il m'est devenu très pénible d'écrire ma lettre.",
+      "cer": 0.09523809523809523,
+      "ms": 1844
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine. Octbre 1869",
+      "cer": 0.36363636363636365,
+      "ms": 1483
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "Que voulez-vous",
+      "cer": 0.0625,
+      "ms": 1897
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.mistral-large-3-675b-instruct",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tân - on Kaurapairi",
+      "cer": 0.5454545454545454,
+      "ms": 6312
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1639
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1654
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2353
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tanaïn on launis geive",
+      "cer": 0.3181818181818182,
+      "ms": 3121
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "λήψη 2 να καυμί μαίκα",
+      "cer": 0.8636363636363636,
+      "ms": 2960
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 4409
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Dision or kamis pãmí",
+      "cer": 0.5454545454545454,
+      "ms": 1585
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Türküler okumak için patiklar",
+      "cer": 0.9545454545454546,
+      "ms": 3272
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tâman on Kawnnj himiâ",
+      "cer": 0.5909090909090909,
+      "ms": 2949
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "que voulez- vous ?",
+      "cer": 0.125,
+      "ms": 1489
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "L'etéminence est aussi géna Les Demandes.",
+      "cer": 0.48717948717948717,
+      "ms": 4059
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Montzger 13 Octobre 1869",
+      "cer": 0.06060606060606061,
+      "ms": 3680
+    },
+    {
+      "provider": "bedrock",
+      "model": "google.gemma-3-27b-it",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai chang ma écriture depuis quelques mois ou peutê que il est devenue très pénible d' écrire ma lettre.",
+      "cer": 0.13333333333333333,
+      "ms": 9753
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 994
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1325
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Täällä on kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1688
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "tänään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 925
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Tâchons en hacuis paît",
+      "cer": 0.5909090909090909,
+      "ms": 882
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2341
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tāniān on kaunis pāriē",
+      "cer": 0.3181818181818182,
+      "ms": 1331
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Tänään on Maunis Päivä",
+      "cer": 0.09090909090909091,
+      "ms": 1442
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tāna on Kaunisrāni",
+      "cer": 0.45454545454545453,
+      "ms": 1266
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "Que voulez vous ?",
+      "cer": 0.0625,
+      "ms": 871
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "La Demure est aussi zélé",
+      "cer": 0.5128205128205128,
+      "ms": 1654
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois pour que il m'est devenu très pénible d'écrire mes lettres",
+      "cer": 0.07476635514018691,
+      "ms": 2335
+    },
+    {
+      "provider": "bedrock",
+      "model": "mistral.ministral-3-14b-instruct",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Motzgor 73 Octbre 1869",
+      "cer": 0.12121212121212122,
+      "ms": 1147
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1338
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Гавайя on Kauai's раiва",
+      "cer": 0.5909090909090909,
+      "ms": 1416
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tānaā̄n on cāinnis rāi'vā",
+      "cer": 0.5454545454545454,
+      "ms": 1457
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tainian on kaunis paive",
+      "cer": 0.2727272727272727,
+      "ms": 1474
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "Tânân an kaini páiá",
+      "cer": 0.4090909090909091,
+      "ms": 1412
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Tân lân ol hauis râi lâ",
+      "cer": 0.5454545454545454,
+      "ms": 1967
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tania on kami rama",
+      "cer": 0.5454545454545454,
+      "ms": 1397
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Täin nä on Gauis päivä",
+      "cer": 0.2727272727272727,
+      "ms": 2119
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tân nân on Kaimín rái hư",
+      "cer": 0.6363636363636364,
+      "ms": 2047
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "une vouvez-vous ?",
+      "cer": 0.1875,
+      "ms": 1165
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "La Démence est une dégueu La Démence",
+      "cer": 0.4358974358974359,
+      "ms": 2256
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai chang , mon écritur ) depuis quelques mois en paix qu'il m'est Jerome tri périod d'eirira ma latten. -",
+      "cer": 0.24761904761904763,
+      "ms": 3946
+    },
+    {
+      "provider": "bedrock",
+      "model": "nvidia.nemotron-nano-12b-v2",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Matzger 13 Octobre 1859",
+      "cer": 0.06060606060606061,
+      "ms": 2186
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 4689
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 12443
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 10849
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3329
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tānāān on kaunis pāivā",
+      "cer": 0.22727272727272727,
+      "ms": 22126
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 4058
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3732
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "tänään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 16560
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 6085
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 3295
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelque mois au parais que il m'est devenu très pénible d'écrire ma lettre.",
+      "cer": 0.0761904761904762,
+      "ms": 14766
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Mugger 13 Octobre 1865",
+      "cer": 0.12121212121212122,
+      "ms": 50841
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.8-flash",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "La démence est aussi gênée La démence",
+      "cer": 0.15384615384615385,
+      "ms": 88112
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1833
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2469
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Ταπάαν ον χωρις ραϊσα",
+      "cer": 0.8636363636363636,
+      "ms": 3034
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2110
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "tänään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 2084
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Tàmâr ou kaunis pâin",
+      "cer": 0.4090909090909091,
+      "ms": 2019
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2340
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Tunis on hausse pâle",
+      "cer": 0.5454545454545454,
+      "ms": 2040
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2347
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "La Demuche est aussi gène La Demuche",
+      "cer": 0.2564102564102564,
+      "ms": 2923
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 2787
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Mützger 13 Octobre 1859",
+      "cer": 0.06060606060606061,
+      "ms": 2768
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3-vl-plus",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture) depuis quelque mois au point qu'il m'est devenu très pénible d'écrire ma lettre. —",
+      "cer": 0.01904761904761905,
+      "ms": 9726
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "",
+      "cer": 1,
+      "ms": 1274,
+      "error": "The reply did not match the reading schema"
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tanán on Kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1559
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tanán on kaunis päivä",
+      "cer": 0.13636363636363635,
+      "ms": 2054
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tanazn on Kaunis p\"iivk\"",
+      "cer": 0.36363636363636365,
+      "ms": 1758
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Tannen on haunis päikä",
+      "cer": 0.22727272727272727,
+      "ms": 1060
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "Tànààn on Kaunis päivä",
+      "cer": 0.18181818181818182,
+      "ms": 1848
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tanán ou kanis pana",
+      "cer": 0.4090909090909091,
+      "ms": 856
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Tänään on hauhis päivä",
+      "cer": 0.09090909090909091,
+      "ms": 889
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tannan on Kaunis jännä",
+      "cer": 0.3181818181818182,
+      "ms": 698
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "La Deimuche",
+      "cer": 0.7692307692307693,
+      "ms": 1559
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "fai chang non énitun depuis qualyo mois ourpair qu'il n'est devenu trai possible d'écrire ma lettre -",
+      "cer": 0.22857142857142856,
+      "ms": 1997
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "que voulez vous",
+      "cer": 0.1875,
+      "ms": 1784
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-vl-ocr-2025-11-20",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Moray 13 October 1859",
+      "cer": 0.2727272727272727,
+      "ms": 1858
+    }
+  ]
+}

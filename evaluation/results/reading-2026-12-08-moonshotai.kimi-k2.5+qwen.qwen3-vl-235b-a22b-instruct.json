@@ -1,0 +1,4074 @@
+{
+  "date": "2026-12-08",
+  "repeats": 3,
+  "summary": [
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "cer": 0.061544118274887503,
+      "cerRange": [
+        0.06022919388304004,
+        0.06220158047081123
+      ],
+      "exactPerRun": 6,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 2960
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "cer": 0.06541375291375291,
+      "cerRange": [
+        0.047931235431235425,
+        0.0828962703962704
+      ],
+      "exactPerRun": 9,
+      "samples": 13,
+      "runs": 3,
+      "errors": 0,
+      "medianMs": 1446
+    }
+  ],
+  "pairs": [
+    {
+      "first": "moonshotai.kimi-k2.5",
+      "second": "qwen.qwen3-vl-235b-a22b-instruct",
+      "wrongWords": 29,
+      "wrongFlagged": 21,
+      "rightWords": 178,
+      "rightFlagged": 18
+    },
+    {
+      "first": "qwen.qwen3-vl-235b-a22b-instruct",
+      "second": "moonshotai.kimi-k2.5",
+      "wrongWords": 33,
+      "wrongFlagged": 25,
+      "rightWords": 171,
+      "rightFlagged": 11
+    }
+  ],
+  "rows": [
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1370,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1640,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1935,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1328,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1605,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1049,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1105,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1139,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tämän on kannis päästä",
+      "cer": 0.2727272727272727,
+      "ms": 1195,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tämän on kannis päästä",
+            "words": [
+              {
+                "text": "Tämän",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kannis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päästä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 1466,
+      "reading": {
+        "lines": [
+          {
+            "text": "que voulez-vous ?",
+            "words": [
+              {
+                "text": "que",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "voulez-vous",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "?",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "La Démocratie est aussi gêne La Démocratie",
+      "cer": 0.3333333333333333,
+      "ms": 1692,
+      "reading": {
+        "lines": [
+          {
+            "text": "La Démocratie est aussi gêne La Démocratie",
+            "words": [
+              {
+                "text": "La",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Démocratie",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "aussi",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "gêne",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "La",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Démocratie",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Montagu 13 Octobre 1859",
+      "cer": 0.18181818181818182,
+      "ms": 1927,
+      "reading": {
+        "lines": [
+          {
+            "text": "Catherine Montagu",
+            "words": [
+              {
+                "text": "Catherine",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Montagu",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          },
+          {
+            "text": "13 Octobre 1859",
+            "words": [
+              {
+                "text": "13",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Octobre",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "1859",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0,
+      "ms": 3868,
+      "reading": {
+        "lines": [
+          {
+            "text": "J'ai changé mon écriture depuis quelques mois au point",
+            "words": [
+              {
+                "text": "J'ai",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "changé",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mon",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "écriture",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "depuis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "quelques",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mois",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "au",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "point",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          },
+          {
+            "text": "qu'il m'est devenu très pénible d'écrire ma lettre. -",
+            "words": [
+              {
+                "text": "qu'il",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "m'est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "devenu",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "très",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "pénible",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "d'écrire",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "ma",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "lettre.",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "-",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2481,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2487,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 4884,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2672,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3924,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_b3.png",
+      "read": "Tämä on kaunis päivä",
+      "cer": 0.13636363636363635,
+      "ms": 2104,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tämä on kaunis päivä",
+            "words": [
+              {
+                "text": "Tämä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2372,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_c2.png",
+      "read": "Tänään on kiausis päivä",
+      "cer": 0.09090909090909091,
+      "ms": 2012,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kiausis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kiausis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fin_c3.png",
+      "read": "Tänään on Kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 3475,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on Kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fig31.png",
+      "read": "Ludemuche est aussi gêne Le Demuche",
+      "cer": 0.28205128205128205,
+      "ms": 3457,
+      "reading": {
+        "lines": [
+          {
+            "text": "Ludemuche est aussi gêne Le Demuche",
+            "words": [
+              {
+                "text": "Ludemuche",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "aussi",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "gêne",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Le",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Demuche",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 2960,
+      "reading": {
+        "lines": [
+          {
+            "text": "que voulez-vous ?",
+            "words": [
+              {
+                "text": "que",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "voulez-vous",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "?",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "metzger.png",
+      "read": "Catherine Montgomer 13 Octbre 1869",
+      "cer": 0.18181818181818182,
+      "ms": 3508,
+      "reading": {
+        "lines": [
+          {
+            "text": "Catherine Montgomer",
+            "words": [
+              {
+                "text": "Catherine",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Montgomer",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          },
+          {
+            "text": "13 Octbre 1869",
+            "words": [
+              {
+                "text": "13",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Octbre",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "1869",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 1,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelque mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0.009523809523809525,
+      "ms": 8239,
+      "reading": {
+        "lines": [
+          {
+            "text": "J'ai changé mon écriture depuis quelque mois au point",
+            "words": [
+              {
+                "text": "J'ai",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "changé",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mon",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "écriture",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "depuis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "quelque",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mois",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "au",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "point",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          },
+          {
+            "text": "qu'il m'est devenu très pénible d'écrire ma lettre. -",
+            "words": [
+              {
+                "text": "qu'il",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "m'est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "devenu",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "très",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "pénible",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "d'écrire",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "ma",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "lettre.",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "-",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1358,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1371,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1381,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1379,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1413,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1632,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1086,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tinián or kamm's pána",
+      "cer": 0.5,
+      "ms": 1403,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tinián or kamm's pána",
+            "words": [
+              {
+                "text": "Tinián",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "or",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kamm's",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "pána",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1205,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 1018,
+      "reading": {
+        "lines": [
+          {
+            "text": "que voulez-vous ?",
+            "words": [
+              {
+                "text": "que",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "voulez-vous",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "?",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "La Démocratie est aussi gêne La Démocratie",
+      "cer": 0.3333333333333333,
+      "ms": 1882,
+      "reading": {
+        "lines": [
+          {
+            "text": "La Démocratie est aussi gêne La Démocratie",
+            "words": [
+              {
+                "text": "La",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Démocratie",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "aussi",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "gêne",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "La",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Démocratie",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Montaguen 13 Octobre 1859",
+      "cer": 0.18181818181818182,
+      "ms": 1318,
+      "reading": {
+        "lines": [
+          {
+            "text": "Catherine Montaguen",
+            "words": [
+              {
+                "text": "Catherine",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Montaguen",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.7
+          },
+          {
+            "text": "13 Octobre 1859",
+            "words": [
+              {
+                "text": "13",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Octobre",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "1859",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0,
+      "ms": 3894,
+      "reading": {
+        "lines": [
+          {
+            "text": "J'ai changé mon écriture depuis quelques mois au point",
+            "words": [
+              {
+                "text": "J'ai",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "changé",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mon",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "écriture",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "depuis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "quelques",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mois",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "au",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "point",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          },
+          {
+            "text": "qu'il m'est devenu très pénible d'écrire ma lettre. -",
+            "words": [
+              {
+                "text": "qu'il",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "m'est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "devenu",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "très",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "pénible",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "d'écrire",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "ma",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "lettre.",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "-",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2874,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2998,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3028,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3491,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_b3.png",
+      "read": "Tämä on kaunis päivä",
+      "cer": 0.13636363636363635,
+      "ms": 3341,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tämä on kaunis päivä",
+            "words": [
+              {
+                "text": "Tämä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 5045,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_c2.png",
+      "read": "Tänään on kiausis päivä",
+      "cer": 0.09090909090909091,
+      "ms": 2377,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kiausis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kiausis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2647,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fin_c3.png",
+      "read": "Tänään on Kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 2287,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on Kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 2037,
+      "reading": {
+        "lines": [
+          {
+            "text": "que voulez-vous ?",
+            "words": [
+              {
+                "text": "que",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "voulez-vous",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "?",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fig31.png",
+      "read": "Ludemuche est aussi gêne Le Demuche",
+      "cer": 0.28205128205128205,
+      "ms": 3394,
+      "reading": {
+        "lines": [
+          {
+            "text": "Ludemuche est aussi gêne Le Demuche",
+            "words": [
+              {
+                "text": "Ludemuche",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "aussi",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "gêne",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Le",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Demuche",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "metzger.png",
+      "read": "Catherine Montgomer 13 Octbre 1869",
+      "cer": 0.18181818181818182,
+      "ms": 3811,
+      "reading": {
+        "lines": [
+          {
+            "text": "Catherine Montgomer",
+            "words": [
+              {
+                "text": "Catherine",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Montgomer",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          },
+          {
+            "text": "13 Octbre 1869",
+            "words": [
+              {
+                "text": "13",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Octbre",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "1869",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 2,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelque mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0.009523809523809525,
+      "ms": 7827,
+      "reading": {
+        "lines": [
+          {
+            "text": "J'ai changé mon écriture depuis quelque mois au point",
+            "words": [
+              {
+                "text": "J'ai",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "changé",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mon",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "écriture",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "depuis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "quelque",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mois",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "au",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "point",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          },
+          {
+            "text": "qu'il m'est devenu très pénible d'écrire ma lettre. -",
+            "words": [
+              {
+                "text": "qu'il",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "m'est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "devenu",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "très",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "pénible",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "d'écrire",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "ma",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "lettre.",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "-",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1968,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2167,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1247,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1053,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1329,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tämään on kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 2436,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tämään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tämään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2492,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 1589,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 9050,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "La Démocratie est aussi gêne La Démocratie",
+      "cer": 0.3333333333333333,
+      "ms": 2051,
+      "reading": {
+        "lines": [
+          {
+            "text": "La Démocratie est aussi gêne La Démocratie",
+            "words": [
+              {
+                "text": "La",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Démocratie",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "aussi",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "gêne",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "La",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Démocratie",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Montagu 13 Octobre 1859",
+      "cer": 0.18181818181818182,
+      "ms": 1446,
+      "reading": {
+        "lines": [
+          {
+            "text": "Catherine Montagu",
+            "words": [
+              {
+                "text": "Catherine",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Montagu",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          },
+          {
+            "text": "13 Octobre 1859",
+            "words": [
+              {
+                "text": "13",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Octobre",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "1859",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 1808,
+      "reading": {
+        "lines": [
+          {
+            "text": "que voulez-vous ?",
+            "words": [
+              {
+                "text": "que",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "voulez-vous",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "?",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "moonshotai.kimi-k2.5",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelques mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0,
+      "ms": 3895,
+      "reading": {
+        "lines": [
+          {
+            "text": "J'ai changé mon écriture depuis quelques mois au point",
+            "words": [
+              {
+                "text": "J'ai",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "changé",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mon",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "écriture",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "depuis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "quelques",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mois",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "au",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "point",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          },
+          {
+            "text": "qu'il m'est devenu très pénible d'écrire ma lettre. -",
+            "words": [
+              {
+                "text": "qu'il",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "m'est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "devenu",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "très",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "pénible",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "d'écrire",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "ma",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "lettre.",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "-",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_a2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2116,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_a3.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2661,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_a1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2853,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_b3.png",
+      "read": "Tämä on kaunis päivä",
+      "cer": 0.13636363636363635,
+      "ms": 2105,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tämä on kaunis päivä",
+            "words": [
+              {
+                "text": "Tämä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_b1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3102,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_b2.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 2579,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_c3.png",
+      "read": "Tänään on Kaunis päivä",
+      "cer": 0.045454545454545456,
+      "ms": 2608,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on Kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_c2.png",
+      "read": "Tänään on kiausis päivä",
+      "cer": 0.09090909090909091,
+      "ms": 2849,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kiausis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kiausis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fin_c1.png",
+      "read": "Tänään on kaunis päivä",
+      "cer": 0,
+      "ms": 3841,
+      "reading": {
+        "lines": [
+          {
+            "text": "Tänään on kaunis päivä",
+            "words": [
+              {
+                "text": "Tänään",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "on",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "kaunis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "päivä",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fig32.png",
+      "read": "que voulez-vous ?",
+      "cer": 0.0625,
+      "ms": 2665,
+      "reading": {
+        "lines": [
+          {
+            "text": "que voulez-vous ?",
+            "words": [
+              {
+                "text": "que",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "voulez-vous",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "?",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fig31.png",
+      "read": "Ludemuche est aussi gêné Le Démuche",
+      "cer": 0.2564102564102564,
+      "ms": 3403,
+      "reading": {
+        "lines": [
+          {
+            "text": "Ludemuche est aussi gêné Le Démuche",
+            "words": [
+              {
+                "text": "Ludemuche",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "aussi",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "gêné",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Le",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Démuche",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "fig30.png",
+      "read": "J'ai changé mon écriture depuis quelque mois au point qu'il m'est devenu très pénible d'écrire ma lettre. -",
+      "cer": 0.009523809523809525,
+      "ms": 6038,
+      "reading": {
+        "lines": [
+          {
+            "text": "J'ai changé mon écriture depuis quelque mois au point",
+            "words": [
+              {
+                "text": "J'ai",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "changé",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mon",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "écriture",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "depuis",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "quelque",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "mois",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "au",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "point",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          },
+          {
+            "text": "qu'il m'est devenu très pénible d'écrire ma lettre. -",
+            "words": [
+              {
+                "text": "qu'il",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "m'est",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "devenu",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "très",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "pénible",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "d'écrire",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "ma",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "lettre.",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "-",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "provider": "bedrock",
+      "model": "qwen.qwen3-vl-235b-a22b-instruct",
+      "rep": 3,
+      "file": "metzger.png",
+      "read": "Catherine Montgomer 13 Octbre 1869",
+      "cer": 0.18181818181818182,
+      "ms": 3441,
+      "reading": {
+        "lines": [
+          {
+            "text": "Catherine Montgomer",
+            "words": [
+              {
+                "text": "Catherine",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Montgomer",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.85
+          },
+          {
+            "text": "13 Octbre 1869",
+            "words": [
+              {
+                "text": "13",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "Octbre",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              },
+              {
+                "text": "1869",
+                "crossed": false,
+                "underlined": false,
+                "doubt": false
+              }
+            ],
+            "confidence": 0.9
+          }
+        ]
+      }
+    }
+  ]
+}
