@@ -4,6 +4,8 @@ export interface ReadWord {
   text: string;
   crossed: boolean;
   underlined: boolean;
+  /** A second model read this word differently. */
+  doubt?: boolean;
 }
 
 export interface ReadLine {

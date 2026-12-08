@@ -13,21 +13,26 @@ import { useSession } from '../lib/session';
 import { useLoad } from '../lib/useLoad';
 
 interface EditLine {
-  words: { text: string; crossed: boolean; underlined: boolean }[];
+  words: { text: string; crossed: boolean; underlined: boolean; doubt?: boolean }[];
   image?: string;
 }
 
 const GUIDE_SIZES = { small: 22, medium: 34, large: 50 } as const;
 
 function toEdit(r: ReadLine, image?: string): EditLine {
-  return { words: r.words.map((w) => ({ text: w.text, crossed: !!w.crossed, underlined: !!w.underlined })), image };
+  return { words: r.words.map((w) => ({ text: w.text, crossed: !!w.crossed, underlined: !!w.underlined, doubt: !!w.doubt })), image };
 }
 
 function wordsOf(text: string, prev: EditLine['words']): EditLine['words'] {
   return text
     .split(/\s+/)
     .filter(Boolean)
-    .map((t, i) => ({ text: t, crossed: prev[i]?.text === t ? prev[i].crossed : false, underlined: prev[i]?.text === t ? prev[i].underlined : false }));
+    .map((t, i) => ({
+      text: t,
+      crossed: prev[i]?.text === t ? prev[i].crossed : false,
+      underlined: prev[i]?.text === t ? prev[i].underlined : false,
+      doubt: prev[i]?.text === t ? prev[i].doubt : false,
+    }));
 }
 
 export function Write() {
@@ -110,7 +115,10 @@ export function Write() {
       if (res.ok && res.lines.length > 0) {
         setLines(res.lines.map((l, i) => toEdit(l, lineImages.length === res.lines.length ? lineImages[i] : undefined)));
         if (lineImages.length !== res.lines.length) setLines((ls) => ls.map((l, i) => ({ ...l, image: lineImages[i] })));
-        setReadInfo(`Read by ${res.model} in ${(res.ms / 1000).toFixed(1)} s. Check each line.`);
+        const doubts = res.lines.reduce((n, l) => n + l.words.filter((w) => w.doubt).length, 0);
+        setReadInfo(
+          `Read on Amazon Bedrock in ${(res.ms / 1000).toFixed(1)} s. ${doubts > 0 ? `Two readers disagreed on ${doubts} word${doubts > 1 ? 's' : ''}, marked in yellow: check ${doubts > 1 ? 'them' : 'it'} first.` : 'Check each line.'}`,
+        );
       } else {
         setNote(res.ok ? 'No writing was found. Type the lines instead.' : res.message);
         const n = Math.max(1, lineImages.length || (photo ? photo.text.split(' / ').length : 1));
@@ -295,7 +303,7 @@ export function Write() {
                       {l.words.map((w, wi) => (
                         <button
                           key={wi}
-                          className={w.crossed ? 'crossed' : ''}
+                          className={`${w.crossed ? 'crossed' : ''} ${w.doubt ? 'doubt' : ''}`}
                           aria-pressed={w.crossed}
                           onClick={() =>
                             setLines(lines.map((x, k) => (k === i ? { ...x, words: x.words.map((ww, kk) => (kk === wi ? { ...ww, crossed: !ww.crossed } : ww)) } : x)))

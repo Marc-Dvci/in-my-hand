@@ -1,0 +1,10 @@
+# Not needed to build the app in Amplify
+.env*
+.secrets/
+amplify.local.json
+coverage/
+test-results/
+playwright-report/
+evaluation/
+tests/
+.stage/

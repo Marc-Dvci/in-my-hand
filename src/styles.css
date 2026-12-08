@@ -172,6 +172,7 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; box-shado
 @media (max-width: 760px) { .confirm-line { grid-template-columns: 1fr; } }
 .word-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .word-chips button { font: inherit; font-size: 0.9rem; border-radius: 8px; padding: 2px 10px; border: 1px solid var(--rule-strong); background: #fff; cursor: pointer; color: var(--text); }
+.word-chips button.doubt { background: #fff1c2; border-color: #d9a400; }
 .word-chips button.crossed { text-decoration: line-through; text-decoration-color: var(--margin); text-decoration-thickness: 2px; background: #fbe6ec; }
 
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
