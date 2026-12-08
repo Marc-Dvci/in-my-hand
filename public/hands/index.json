@@ -1,0 +1,26 @@
+[
+  {
+    "id": "uji-w02",
+    "name": "Writer UJI-W02",
+    "credit": "UJI Pen Characters v2, writer UJI-W02 (Llorens et al., UCI Machine Learning Repository)",
+    "glyphs": 200
+  },
+  {
+    "id": "uji-w11",
+    "name": "Writer UJI-W11",
+    "credit": "UJI Pen Characters v2, writer UJI-W11 (Llorens et al., UCI Machine Learning Repository)",
+    "glyphs": 200
+  },
+  {
+    "id": "upv-w18",
+    "name": "Writer UPV-W18",
+    "credit": "UJI Pen Characters v2, writer UPV-W18 (Llorens et al., UCI Machine Learning Repository)",
+    "glyphs": 200
+  },
+  {
+    "id": "upv-w21",
+    "name": "Writer UPV-W21",
+    "credit": "UJI Pen Characters v2, writer UPV-W21 (Llorens et al., UCI Machine Learning Repository)",
+    "glyphs": 200
+  }
+]
