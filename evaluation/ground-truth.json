@@ -1,0 +1,32 @@
+{
+  "about": "Real handwriting by people with Parkinson's disease (PD) or essential tremor (ET). Each entry gives the text the person wrote; where the 1877 writing allows two readings, both are accepted.",
+  "samples": [
+    { "file": "fin_a1.png", "truth": ["Tänään on kaunis päivä"], "who": "F, 61, PD", "grade": "no micrographia", "source": "eklund2022" },
+    { "file": "fin_a2.png", "truth": ["Tänään on kaunis päivä"], "who": "F, 57, ET", "grade": "no micrographia", "source": "eklund2022" },
+    { "file": "fin_a3.png", "truth": ["Tänään on kaunis päivä"], "who": "F, 80, ET", "grade": "no micrographia", "source": "eklund2022" },
+    { "file": "fin_b1.png", "truth": ["Tänään on kaunis päivä"], "who": "F, 73, PD", "grade": "consistent micrographia", "source": "eklund2022" },
+    { "file": "fin_b2.png", "truth": ["Tänään on kaunis päivä"], "who": "F, 67, PD", "grade": "consistent micrographia", "source": "eklund2022" },
+    { "file": "fin_b3.png", "truth": ["Tänään on kaunis päivä"], "who": "F, 57, PD", "grade": "consistent micrographia", "source": "eklund2022" },
+    { "file": "fin_c1.png", "truth": ["Tänään on kaunis päivä"], "who": "F, 70, PD", "grade": "progressive micrographia", "source": "eklund2022" },
+    { "file": "fin_c2.png", "truth": ["Tänään on kaunis päivä"], "who": "M, 76, PD", "grade": "progressive micrographia", "source": "eklund2022" },
+    { "file": "fin_c3.png", "truth": ["Tänään on kaunis päivä"], "who": "M, 73, PD", "grade": "progressive micrographia", "source": "eklund2022" },
+    {
+      "file": "fig30.png",
+      "truth": [
+        "J'ai changé mon écriture depuis quelques mois au point qu'il m'est devenu très pénible d'écrire ma lettre",
+        "J'ai changé mon écriture depuis quelques mois au point qu'il m'est devenu très pénible d'écrire mes lettres"
+      ],
+      "who": "PD, 1877",
+      "grade": "tremor, shrinking",
+      "source": "charcot1884"
+    },
+    { "file": "fig31.png", "truth": ["La démarche est aussi gênée La démarche"], "who": "PD", "grade": "small, tremor", "source": "charcot1884" },
+    { "file": "fig32.png", "truth": ["Que voulez-vous ?"], "who": "PD", "grade": "tremor", "source": "charcot1884" },
+    { "file": "metzger.png", "truth": ["Catherine Metzger 13 Octobre 1869"], "who": "PD, 1869", "grade": "tremor", "source": "charcot1879" }
+  ],
+  "sources": {
+    "eklund2022": "Eklund M et al., Diagnostic value of micrographia in Parkinson's disease: a study with [123I]FP-CIT SPECT. J Neural Transm 2022, Figure 1. CC BY 4.0. https://doi.org/10.1007/s00702-022-02517-1",
+    "charcot1884": "Jean-Martin Charcot, Leçons sur les maladies du système nerveux, tome 1 (1884), Appendix III, p. 421, Figs. 30 to 32. Public domain.",
+    "charcot1879": "Jean-Martin Charcot, Lectures on the Diseases of the Nervous System (1879), Lecture V, Fig. 7. Public domain."
+  }
+}
