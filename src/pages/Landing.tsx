@@ -115,8 +115,9 @@ export function Landing() {
           <div>
             <h3>Write with the hand you have</h3>
             <p>
-              Write the card as you can. Amazon Bedrock reads it, and you confirm each line. Your words, your line
-              breaks and your crossings-out stay yours. Only the hand is restored.
+              Write the card as you can. Two models on Amazon Bedrock read it, and any word they read differently is
+              highlighted for you to check. Your words, line breaks and crossings-out stay yours. Only the hand is
+              restored.
             </p>
           </div>
           <div>

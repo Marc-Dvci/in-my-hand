@@ -170,9 +170,10 @@ export function Bank() {
                 {s.chars.map((c) => {
                   const n = byChar.get(c)?.length ?? 0;
                   return (
-                    <button key={c} className={`${n >= 3 ? 'has3' : n === 2 ? 'has2' : n === 1 ? 'has1' : ''} ${c === current ? 'current' : ''}`} onClick={() => setCurrent(c)} aria-label={`${c}, ${n} banked`}>
+                    <button key={c} className={`${n >= 3 ? 'has3' : n === 2 ? 'has2' : n === 1 ? 'has1' : ''} ${c === current ? 'current' : ''}`} onClick={() => setCurrent(c)}>
                       {c}
-                      {n > 0 && <small>{n}</small>}
+                      {n > 0 && <small aria-hidden="true">{n}</small>}
+                      <span className="visually-hidden">, {n} banked</span>
                     </button>
                   );
                 })}

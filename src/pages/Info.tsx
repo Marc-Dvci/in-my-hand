@@ -28,8 +28,10 @@ export function How() {
       <section>
         <h2>The card</h2>
         <p>
-          The writer writes as they can. Amazon Bedrock reads the writing, and the writer confirms each line, so the
-          words, line breaks and crossings-out are theirs. The layout then places one banked letter after another,
+          The writer writes as they can. Two vision models on Amazon Bedrock read the writing at the same time: Kimi
+          K2.5 gives the reading, and Qwen3-VL checks it. Code compares the two word by word and highlights every word
+          they read differently, and the writer confirms each line, so the words, line breaks and crossings-out are
+          theirs. The layout then places one banked letter after another,
           chooses among the versions so no two neighbours repeat, and lets the baseline wander a little, as a hand
           does. Letters are moved and scaled whole: no point of a stroke is redrawn, and no model draws anything.
         </p>
@@ -37,6 +39,16 @@ export function How() {
           Every card reports its <strong>own-stroke share</strong>: the length of ink that comes from the person's
           strokes, divided by all the ink on the card. Joins between letters of a joined hand and crossing-out lines are
           the only other ink.
+        </p>
+      </section>
+
+      <section>
+        <h2>How well it reads</h2>
+        <p>
+          Nine vision models read 13 samples of real handwriting by people with Parkinson's disease or essential tremor,
+          three times each. On Amazon Bedrock, Kimi K2.5 read 9 of the 13 samples exactly, with a character error rate
+          of 6.2%. With Qwen3-VL checking it, 21 of its 29 wrong words were highlighted for the writer, against 18 of
+          178 right words.
         </p>
       </section>
 
@@ -56,7 +68,7 @@ export function How() {
         <ul>
           <li>AWS Amplify hosting, with a managed PostgreSQL database, sign-in and the Data API</li>
           <li>Row level security policies, triggers and functions for every rule of the guard</li>
-          <li>Amazon Bedrock, connected as an Amplify integration, to read handwriting and old letters</li>
+          <li>Amazon Bedrock (Kimi K2.5 and Qwen3-VL) to read handwriting and old letters, with its API key in an Amplify secret</li>
           <li>A Node.js API route on Amplify compute for the reading calls</li>
         </ul>
         <p>

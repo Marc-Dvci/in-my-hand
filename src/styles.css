@@ -10,6 +10,8 @@
   --rule: #c3d2ea;
   --rule-strong: #9db4dc;
   --margin: #de5d7c;
+  /* The margin colour, dark enough for text. */
+  --margin-text: #b1325a;
   --text: #18202e;
   --muted: #536077;
   --ok: #1d7448;
@@ -119,13 +121,13 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; box-shado
 .hero-art { display: grid; gap: 14px; }
 .hero-art figure { margin: 0; }
 .hero-art figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
-.arrow-down { text-align: center; color: var(--margin); font-family: var(--display); font-size: 1.1rem; }
+.arrow-down { text-align: center; color: var(--margin-text); font-family: var(--display); font-size: 1.1rem; }
 @media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 28px; } }
 
 /* Steps and lists, without boxes */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; counter-reset: step; }
 .steps > div { border-top: 3px solid var(--ink); padding-top: 14px; }
-.steps > div::before { counter-increment: step; content: counter(step); font-family: var(--display); font-size: 2.2rem; color: var(--margin); display: block; line-height: 1; margin-bottom: 8px; }
+.steps > div::before { counter-increment: step; content: counter(step); font-family: var(--display); font-size: 2.2rem; color: var(--margin-text); display: block; line-height: 1; margin-bottom: 8px; }
 @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
 
 .lines-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }

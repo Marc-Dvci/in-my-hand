@@ -39,7 +39,8 @@ async function cropLine(page: LetterPage, box?: number[]): Promise<{ src: string
   const W = img.naturalWidth;
   const H = img.naturalHeight;
   const [x0, y0, x1, y1] = box ?? [0, 0, 1, 1];
-  const padY = (y1 - y0) * 1.2 + 0.02;
+  // Generous context: a model's line box can be off by a line.
+  const padY = (y1 - y0) * 2 + 0.06;
   const sx = Math.max(0, (x0 - 0.03) * W);
   const sy = Math.max(0, (y0 - padY) * H);
   const sw = Math.min(W - sx, (x1 - x0 + 0.06) * W);
