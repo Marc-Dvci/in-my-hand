@@ -1,0 +1,371 @@
+import { chars, COMPOSE, handChar, isJoinable } from './charset';
+import { cubic, endTangent, strokeLength } from './geometry';
+import { withoutDot } from './glyph';
+import { mulberry32 } from './rng';
+import type {
+  CardLayout,
+  CardLine,
+  Glyph,
+  InkKind,
+  InkPath,
+  LayoutOptions,
+  PlacedGlyph,
+  Point,
+  Stroke,
+} from './types';
+
+export const DEFAULT_OPTIONS: LayoutOptions = {
+  seed: 1,
+  widthMm: 148,
+  heightMm: 105,
+  marginMm: 12,
+  maxXHeightMm: 4,
+  minXHeightMm: 1.5,
+  letterGap: 0.16,
+  wordGap: 0.95,
+  lineSpacing: 3.3,
+  joined: false,
+  driftAmp: 0.06,
+  penMm: 0.42,
+  accentFallback: false,
+};
+
+/** Space above the first baseline and below the last one, in x-height units. */
+const ASCENT = 1.9;
+const DESCENT = 0.9;
+
+/** The bank, grouped by character, in a stable order. */
+export class Bank {
+  private readonly byChar = new Map<string, Glyph[]>();
+
+  constructor(glyphs: Glyph[]) {
+    for (const g of glyphs) {
+      const list = this.byChar.get(g.ch) ?? [];
+      list.push(g);
+      this.byChar.set(g.ch, list);
+    }
+    for (const list of this.byChar.values()) {
+      list.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+    }
+  }
+
+  variants(ch: string): Glyph[] {
+    return this.byChar.get(ch) ?? [];
+  }
+
+  /** Whether the layout can write ch, directly or from a base letter and a mark. */
+  canWrite(ch: string): boolean {
+    if (ch === ' ' || this.variants(ch).length > 0) return true;
+    const c = COMPOSE[ch];
+    if (c) return this.variants(c[0]).length > 0 && this.variants(c[1]).length > 0;
+    if (ch === 'œ') return this.canWrite('o') && this.canWrite('e');
+    return false;
+  }
+
+  get size(): number {
+    let n = 0;
+    for (const list of this.byChar.values()) n += list.length;
+    return n;
+  }
+
+  get characters(): string[] {
+    return [...this.byChar.keys()];
+  }
+}
+
+interface Part {
+  g: Glyph;
+  dx: number;
+  dy: number;
+}
+
+interface Piece {
+  ch: string;
+  parts: Part[];
+  width: number;
+  /** The part joins attach to. */
+  base: Part;
+}
+
+type Picker = (key: string, list: Glyph[]) => Glyph;
+
+function makePicker(rng: () => number): Picker {
+  const last = new Map<string, number>();
+  return (key, list) => {
+    let i = Math.floor(rng() * list.length);
+    const prev = last.get(key);
+    if (list.length > 1 && i === prev) i = (i + 1 + Math.floor(rng() * (list.length - 1))) % list.length;
+    last.set(key, i);
+    return list[i];
+  };
+}
+
+function single(ch: string, g: Glyph): Piece {
+  const part = { g, dx: 0, dy: 0 };
+  return { ch, parts: [part], width: g.width, base: part };
+}
+
+function resolve(ch: string, bank: Bank, pick: Picker, fallback?: (ch: string) => void): Piece | null {
+  const direct = bank.variants(ch);
+  if (direct.length > 0) return single(ch, pick(ch, direct));
+
+  const comp = COMPOSE[ch];
+  if (comp) {
+    const bases = bank.variants(comp[0]);
+    const marks = bank.variants(comp[1]);
+    if (bases.length > 0 && marks.length === 0 && fallback) {
+      fallback(ch);
+      return single(ch, pick(comp[0], bases));
+    }
+    if (bases.length === 0 || marks.length === 0) return null;
+    let base = pick(comp[0], bases);
+    if (comp[0] === 'i') base = withoutDot(base) ?? base;
+    const mark = pick(comp[1], marks);
+    const centre = base.width / 2 + 0.06;
+    const dx = Math.max(0, centre - mark.width / 2);
+    const dy = comp[1] === '¸' ? 0.04 - mark.top : base.top - 0.14 - mark.bottom;
+    const basePart = { g: base, dx: 0, dy: 0 };
+    return {
+      ch,
+      parts: [basePart, { g: mark, dx, dy }],
+      width: Math.max(base.width, dx + mark.width),
+      base: basePart,
+    };
+  }
+
+  if (ch === 'œ') {
+    const o = resolve('o', bank, pick);
+    const e = resolve('e', bank, pick);
+    if (!o || !e) return null;
+    const shift = o.width - 0.05;
+    return {
+      ch,
+      parts: [...o.parts, ...e.parts.map((p) => ({ ...p, dx: p.dx + shift }))],
+      width: shift + e.width,
+      base: o.base,
+    };
+  }
+  return null;
+}
+
+/** The point where the pen leaves a letter to the right, if it leaves from the writing zone. */
+function exitOf(g: Glyph): { p: Point; t: Point } | null {
+  let best: Stroke | null = null;
+  for (const s of g.strokes) {
+    if (s.length < 2 || strokeLength(s) < 0.3) continue;
+    if (!best || s[s.length - 1][0] > best[best.length - 1][0]) best = s;
+  }
+  if (!best) return null;
+  const p = best[best.length - 1];
+  if (p[1] < -1.45 || p[1] > 0.3) return null;
+  return { p, t: endTangent(best, true) };
+}
+
+/** The point where the pen enters a letter from the left. */
+function entryOf(g: Glyph): { p: Point; t: Point } | null {
+  let best: Stroke | null = null;
+  for (const s of g.strokes) {
+    if (s.length < 2 || strokeLength(s) < 0.3) continue;
+    if (!best || s[0][0] < best[0][0]) best = s;
+  }
+  if (!best) return null;
+  const p = best[0];
+  if (p[1] < -1.45 || p[1] > 0.3) return null;
+  return { p, t: endTangent(best, false) };
+}
+
+/** A short connecting stroke between two placed letters, in line units, or null. */
+function joinPath(a: Part, ax: number, b: Part, bx: number): Stroke | null {
+  const ex = exitOf(a.g);
+  const en = entryOf(b.g);
+  if (!ex || !en) return null;
+  const p0: Point = [ax + a.dx + ex.p[0], a.dy + ex.p[1]];
+  const p1: Point = [bx + b.dx + en.p[0], b.dy + en.p[1]];
+  const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+  if (d < 0.03 || d > 1.3 || p1[0] < p0[0] - 0.05) return null;
+  const k = d * 0.4;
+  return cubic(p0, [p0[0] + ex.t[0] * k, p0[1] + ex.t[1] * k], [p1[0] - en.t[0] * k, p1[1] - en.t[1] * k], p1, 8);
+}
+
+interface UnitItem {
+  part: Part;
+  x: number;
+  ch: string;
+  dy: number;
+}
+
+interface UnitPath {
+  kind: InkKind;
+  points: Stroke;
+}
+
+interface UnitLine {
+  items: UnitItem[];
+  paths: UnitPath[];
+  width: number;
+  indent: number;
+  gapBefore: number;
+}
+
+/**
+ * Lays out the writer's lines in their banked hand.
+ *
+ * Every letter is a glyph from the bank, moved and scaled as a whole: no point of a stroke
+ * is redrawn. The writer's line breaks, word order, crossings-out and underlines are kept.
+ * Joins (in a joined hand) and crossing-out marks are the only ink that is not from the bank,
+ * and the layout reports their share.
+ */
+export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<LayoutOptions> = {}): CardLayout {
+  const o: LayoutOptions = { ...DEFAULT_OPTIONS, ...options };
+  const rng = mulberry32(o.seed);
+  const pick = makePicker(rng);
+  const missing = new Set<string>();
+  const fallbacks = new Set<string>();
+  const onFallback = o.accentFallback ? (ch: string) => fallbacks.add(ch) : undefined;
+
+  const unitLines: UnitLine[] = lines.map((line) => {
+    const items: UnitItem[] = [];
+    const paths: UnitPath[] = [];
+    let x = 0;
+    line.words.forEach((word, wi) => {
+      if (wi > 0) x += o.wordGap;
+      const wordStart = x;
+      const wordDy = (rng() - 0.5) * 2 * o.driftAmp;
+      const firstItem = items.length;
+      const firstPath = paths.length;
+      let prev: { piece: Piece; x: number } | null = null;
+      for (const raw of chars(word.text)) {
+        const ch = handChar(raw);
+        if (ch === ' ') {
+          x += o.wordGap;
+          prev = null;
+          continue;
+        }
+        const piece = resolve(ch, bank, pick, onFallback);
+        if (!piece) {
+          missing.add(ch);
+          x += prev ? o.letterGap + 0.6 : 0.6;
+          prev = null;
+          continue;
+        }
+        const joins = o.joined && prev !== null && isJoinable(prev.piece.ch) && isJoinable(ch);
+        if (prev) x += joins ? o.letterGap * 0.5 : o.letterGap;
+        for (const part of piece.parts) items.push({ part, x, ch, dy: wordDy });
+        if (joins && prev) {
+          const j = joinPath(prev.piece.base, prev.x, piece.base, x);
+          if (j) paths.push({ kind: 'join', points: j.map((p) => [p[0], p[1] + wordDy]) });
+        }
+        prev = { piece, x };
+        x += piece.width;
+      }
+      const wordEnd = x;
+      for (let i = firstItem; i < items.length; i += 1) items[i].dy = wordDy;
+      for (let i = firstPath; i < paths.length; i += 1) {
+        paths[i].points = paths[i].points.map((p) => [p[0], p[1]]);
+      }
+      if (word.crossed && wordEnd > wordStart) {
+        const tilt = (rng() - 0.5) * 0.12;
+        paths.push({
+          kind: 'mark',
+          points: [
+            [wordStart - 0.12, -0.45 + wordDy + tilt],
+            [wordEnd + 0.12, -0.5 + wordDy - tilt],
+          ],
+        });
+      }
+      if (word.underlined && wordEnd > wordStart) {
+        paths.push({
+          kind: 'mark',
+          points: [
+            [wordStart - 0.05, 0.35 + wordDy],
+            [(wordStart + wordEnd) / 2, 0.38 + wordDy],
+            [wordEnd + 0.05, 0.34 + wordDy],
+          ],
+        });
+      }
+    });
+    return {
+      items,
+      paths,
+      width: x,
+      indent: Math.min(0.6, Math.max(0, line.indent ?? 0)),
+      gapBefore: Math.max(0, Math.min(3, line.gapBefore ?? 0)),
+    };
+  });
+
+  const contentW = o.widthMm - 2 * o.marginMm;
+  const contentH = o.heightMm - 2 * o.marginMm;
+  let s = o.maxXHeightMm;
+  for (const l of unitLines) {
+    if (l.width > 0) s = Math.min(s, (contentW * (1 - l.indent)) / l.width);
+  }
+  const extraGaps = unitLines.reduce((sum, l, i) => sum + (i === 0 ? 0 : l.gapBefore), 0);
+  const unitsHigh = ASCENT + Math.max(0, unitLines.length - 1 + extraGaps) * o.lineSpacing + DESCENT;
+  s = Math.min(s, contentH / unitsHigh);
+  const overflow = s < o.minXHeightMm;
+
+  const placed: PlacedGlyph[] = [];
+  const paths: InkPath[] = [];
+  let realLength = 0;
+  let otherLength = 0;
+  // Short texts sit a little above the middle of the card, as people place them.
+  const spare = Math.max(0, contentH - unitsHigh * s);
+  let baseline = o.marginMm + spare * 0.3 + ASCENT * s;
+
+  unitLines.forEach((l, li) => {
+    if (li > 0) baseline += o.lineSpacing * (1 + l.gapBefore) * s;
+    const left = o.marginMm + l.indent * contentW;
+    const slope = (rng() - 0.5) * 0.012;
+    const place = (ux: number, uy: number): number[] => [left + ux * s, baseline + (uy + slope * ux) * s];
+    for (const it of l.items) {
+      const gx = it.x + it.part.dx;
+      const gy = it.part.dy + it.dy;
+      const shiftY = slope * gx;
+      placed.push({ glyphId: it.part.g.id, ch: it.ch, x: left + gx * s, y: baseline + (gy + shiftY) * s, s });
+      for (const stroke of it.part.g.strokes) {
+        paths.push({
+          kind: 'glyph',
+          points: stroke.map((p) => [left + (gx + p[0]) * s, baseline + (gy + shiftY + p[1]) * s]),
+        });
+      }
+      realLength += it.part.g.inkLength * s;
+    }
+    for (const p of l.paths) {
+      const pts = p.points.map((q) => place(q[0], q[1]));
+      paths.push({ kind: p.kind, points: pts });
+      otherLength += strokeLength(pts);
+    }
+  });
+
+  const totalLength = realLength + otherLength;
+  return {
+    widthMm: o.widthMm,
+    heightMm: o.heightMm,
+    xHeightMm: s,
+    penMm: o.penMm,
+    placed,
+    paths,
+    missing: [...missing],
+    fallbacks: [...fallbacks],
+    overflow,
+    realLength,
+    totalLength,
+    realShare: totalLength > 0 ? realLength / totalLength : 1,
+    text: lines.map((l) => l.words.map((w) => w.text).join(' ')).join('\n'),
+  };
+}
+
+/** Rounds a layout's numbers so it stores compactly (used when a card is approved). */
+export function compactLayout(layout: CardLayout, decimals = 2): CardLayout {
+  const f = 10 ** decimals;
+  const r = (v: number) => Math.round(v * f) / f;
+  return {
+    ...layout,
+    xHeightMm: r(layout.xHeightMm),
+    realLength: r(layout.realLength),
+    totalLength: r(layout.totalLength),
+    realShare: Math.round(layout.realShare * 10000) / 10000,
+    placed: layout.placed.map((p) => ({ ...p, x: r(p.x), y: r(p.y), s: Math.round(p.s * 1000) / 1000 })),
+    paths: layout.paths.map((p) => ({ kind: p.kind, points: p.points.map((q) => [r(q[0]), r(q[1])]) })),
+  };
+}
