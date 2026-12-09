@@ -24,17 +24,18 @@ $ aws agent-toolkit list-installed-skills --query "skills[].name"
 
 ## A production deploy
 
-The last lines of `node scripts/deploy.mjs production`, 9 December 2026:
+The last lines of `node scripts/deploy.mjs production`, 9 December 2026: the deploy that applied the ink check
+([migration](../migrations/20261209115257_the_database_checks_the_ink.sql)) to the production database:
 
 ```console
-DeploymentID dkvqnjdzqa created in Environment production!
+DeploymentID 412upyt5ee created in Environment production!
   Visit:    https://in-my-hand.amplify.app
   -> Queued...
   -> In progress...
-  OK Migrations applied in 24s (0 applied, 2 skipped)
+  OK Migrations applied in 10s (1 applied, 2 skipped)
   OK Built in 0.8s
-  OK Deployed in 8.8s
-  OK Deployment succeeded! (37s)
-OK Backend READY on branch production: no new migrations, 2 already applied; /health answers 200
+  OK Deployed in 6.8s
+  OK Deployment succeeded! (20s)
+OK Backend READY on branch production: 1 migration applied (20261209115257_the_database_checks_the_ink), 2 already applied; /health answers 200
 OK https://in-my-hand.amplify.app answers 200 after 1s
 ```

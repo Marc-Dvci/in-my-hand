@@ -52,7 +52,8 @@ In My Hand is for the person who still wants to write the Christmas card to thei
 - **They keep writing**, shaky, small, slow, or with the other hand. The input is their writing, not a keyboard.
 - **The card comes out in the hand they had**: their own banked letters, chosen so no two neighbours repeat, placed
   with a little natural drift. Each card reports its **own-stroke share**: the ink that is their real strokes,
-  divided by all the ink on the card.
+  divided by all the ink on the card. The database checks every stroke and measures that share when the card is
+  approved.
 - **A family can rebuild a hand** from old letters and postcards: Bedrock reads each letter, so it becomes
   searchable, and points at words holding the characters the hand lacks; a relative traces them over the photo, and
   the owner decides what enters the hand.
