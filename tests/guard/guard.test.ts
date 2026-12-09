@@ -42,7 +42,11 @@ const glyphRow = (ch: string) => ({
   ink_length: 2.24,
   source: 'written',
 });
-// A card's ink as the app makes it: the engine lays the owner's banked letters out (set in beforeAll).
+// A card's ink as the app makes it: the engine lays the owner's banked letters (a, b and c) out.
+let bank: Bank;
+const inkFor = (text: string): CardLayout => compactLayout(layoutCard(linesFromTyped(text), bank, { seed: 3 }));
+// The words of the cards the owner approves in these tests, and their ink (set in beforeAll).
+const WORDS = 'abc cab\nbac';
 let render: CardLayout;
 const pathMm = (pts: number[][]) => pts.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0);
 const future = () => new Date(Date.now() + 3 * 86400000).toISOString();
@@ -69,7 +73,8 @@ beforeAll(async () => {
   const g = await owner.db.from('glyphs').insert(['a', 'b', 'c'].map(glyphRow));
   expect(g.error).toBeNull();
   const rows = await owner.db.from('glyphs').select('id, ch, strokes, width, top, bottom, ink_length, source');
-  render = compactLayout(layoutCard(linesFromTyped('abc cab\nbac'), new Bank(rows.data!.map(glyphFromRow)), { seed: 3 }));
+  bank = new Bank(rows.data!.map(glyphFromRow));
+  render = inkFor(WORDS);
   expect(render.missing).toEqual([]);
   for (const [who, role] of [
     [lea, 'family'],
@@ -171,7 +176,7 @@ describe('a helper drafts, only the owner approves', () => {
   });
 
   it('approves when the owner inks and approves, and stamps the date and the own-stroke share', async () => {
-    const { card } = await draft(lea);
+    const { card } = await draft(lea, WORDS);
     expect((await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id).select()).error).toBeNull();
     const res = await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id).select().single();
     expect(res.error).toBeNull();
@@ -181,7 +186,7 @@ describe('a helper drafts, only the owner approves', () => {
   });
 
   it('never changes an approved card', async () => {
-    const { card } = await draft(owner, 'Dear Emma');
+    const { card } = await draft(owner, WORDS);
     await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
     await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id);
     const meta = await owner.db.from('cards').update({ recipient: 'Someone else' }).eq('id', card.data.id).select();
@@ -189,7 +194,7 @@ describe('a helper drafts, only the owner approves', () => {
     const words = await owner.db.from('card_content').update({ plain_text: 'Changed' }).eq('card_id', card.data.id).select();
     expect(words.error !== null || (words.data ?? []).length === 0).toBe(true);
     const { data } = await owner.db.from('card_content').select('plain_text').eq('card_id', card.data.id).single();
-    expect(data!.plain_text).toBe('Dear Emma');
+    expect(data!.plain_text).toBe(WORDS);
   });
 
   it('lets only the owner and the author edit a draft', async () => {
@@ -209,8 +214,8 @@ describe('a helper drafts, only the owner approves', () => {
 });
 
 /** The owner inks a draft with this render and approves it; returns the approval's result. */
-async function approveWith(ink: unknown) {
-  const { card } = await draft(owner, 'Ink check');
+async function approveWith(ink: unknown, words = WORDS) {
+  const { card } = await draft(owner, words);
   expect((await owner.db.from('card_content').update({ render: ink }).eq('card_id', card.data.id).select()).error).toBeNull();
   const res = await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id).select().single();
   const after = await owner.db.from('cards').select('status').eq('id', card.data.id).single();
@@ -261,13 +266,32 @@ describe('the database checks the ink', () => {
     const unknown = clone();
     unknown.paths.push({ kind: 'pen' as never, points: [[x, y], [x + 1, y]] });
     expect((await approveWith(unknown)).res.error).not.toBeNull();
+    // Leaving a stroke out is allowed only for the dot of an i: never for an a.
+    const cut = clone();
+    cut.placed[0].glyphId = `${cut.placed[0].glyphId}~`;
+    cut.paths.splice(0, 1);
+    expect((await approveWith(cut)).res.error).not.toBeNull();
   });
 
-  it('refuses ink without its letters', async () => {
+  it('refuses ink that is not the card\'s words', async () => {
     const ink = clone();
     ink.placed = ink.placed.slice(1);
     expect((await approveWith(ink)).res.error).not.toBeNull();
     expect((await approveWith({ realShare: 1, paths: [{ kind: 'glyph', points: [[10, 20], [11, 21]] }] })).res.error).not.toBeNull();
+    // Real ink of other words, the same letters in another order, two words run into one, a letter missing,
+    // a letter that says it is another.
+    expect((await approveWith(inkFor('cab abc\nbac'))).res.error).not.toBeNull();
+    expect((await approveWith(inkFor('abccab\nbac'))).res.error).not.toBeNull();
+    expect((await approveWith(inkFor('abc ab\nbac'))).res.error).not.toBeNull();
+    const relabelled = clone();
+    relabelled.placed[0].ch = 'b';
+    expect((await approveWith(relabelled, 'bbc cab\nbac')).res.error).not.toBeNull();
+    // Words the bank cannot write are never approved with a gap.
+    const gap = inkFor('abc cab\nbad');
+    expect(gap.missing).toEqual(['d']);
+    expect((await approveWith(gap, 'abc cab\nbad')).res.error).not.toBeNull();
+    // The same words with their own ink pass.
+    expect((await approveWith(inkFor(WORDS))).res.error).toBeNull();
   });
 });
 
@@ -291,15 +315,19 @@ describe('never a signature', () => {
 
 describe('every card has a check link', () => {
   it('tells anyone whose hand and when it was approved, never the words', async () => {
-    const { card } = await draft(owner, 'Checked card');
+    const { card } = await draft(owner, WORDS);
     await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
     await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id);
-    const { data } = await anon().rpc('check_card', { p_code: card.data.code });
+    const { data } = await anon().rpc('check_card', { p_code: card.data.check_code });
     expect(data).toHaveLength(1);
-    expect(data[0]).toMatchObject({ owner_name: 'Jean', status: 'approved', sealed_until: null, hand_closed: false });
+    expect(data[0]).toMatchObject({ code: card.data.check_code, owner_name: 'Jean', status: 'approved', sealed_until: null, hand_closed: false });
     expect(Object.keys(data[0]).sort()).toEqual(['approved_at', 'code', 'hand_closed', 'owner_name', 'real_share', 'sealed_until', 'status']);
+    // The check link's code never opens the card; the card's own link does, and it checks it too.
+    expect(card.data.check_code).not.toBe(card.data.code);
+    expect((await anon().rpc('open_card', { p_code: card.data.check_code })).data).toEqual([]);
     const opened = await anon().rpc('open_card', { p_code: card.data.code });
     expect(opened.data[0].body).toBeDefined();
+    expect((await anon().rpc('check_card', { p_code: card.data.code })).data[0].code).toBe(card.data.check_code);
   });
 
   it('answers nothing for an unknown code and opens no draft', async () => {
@@ -319,7 +347,7 @@ describe('every card has a check link', () => {
 
 describe('cards for later', () => {
   it('hides a sealed card from everyone, the owner included, until its date', async () => {
-    const { card } = await draft(owner, 'For your eighteenth birthday');
+    const { card } = await draft(owner, WORDS);
     await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
     const sealed = await owner.db.from('cards').update({ status: 'approved', open_at: future() }).eq('id', card.data.id).select().single();
     expect(sealed.error).toBeNull();
@@ -427,7 +455,7 @@ describe('the hand closes', () => {
   });
 
   it('closes for good after a second family confirmation, while approved cards stay valid', async () => {
-    const { card } = await draft(owner, 'Approved before');
+    const { card } = await draft(owner, WORDS);
     await owner.db.from('card_content').update({ render }).eq('card_id', card.data.id);
     await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id);
     const { card: pending } = await draft(lea, 'Drafted before');
