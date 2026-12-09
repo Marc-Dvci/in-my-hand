@@ -142,6 +142,62 @@ describe('layoutCard keeps every stroke the person wrote', () => {
     expect(layoutCard(short, bank, { seed: 4, wrapBelowMm: 3 })).toEqual(layoutCard(short, bank, { seed: 4 }));
   });
 
+  it('leaves room where a tall letter stands under a descender, and only there', () => {
+    // A long f (3.7 x-heights tall, as some writers make it) and a y with a long tail.
+    const tall = new Bank([
+      glyph('f', 'f', [[[0.5, 0], [0.5, -3.7], [1, -3.6]]]),
+      glyph('y', 'y', [[[0, -1], [0.5, 0], [1, -1]], [[0.5, 0], [0.4, 1.3]]]),
+      glyph('a', 'a', [[[0, -1], [1, -1], [1, 0], [0, 0]]]),
+    ]);
+    const opts = { seed: 4, driftAmp: 0, widthMm: 148, heightMm: 105 };
+    const yf = layoutCard([line('y'), line('f')], tall, opts);
+    const yPts = yf.paths[0].points.concat(yf.paths[1].points);
+    const fPts = yf.paths[2].points;
+    const lowestY = Math.max(...yPts.map((q) => q[1]));
+    const highestF = Math.min(...fPts.map((q) => q[1]));
+    expect(highestF).toBeGreaterThan(lowestY);
+    // Plain letters keep the usual spacing.
+    const aa = layoutCard([line('a'), line('a')], tall, opts);
+    expect(aa.placed[1].y - aa.placed[0].y).toBeCloseTo(3.3 * aa.xHeightMm, 1);
+    // With nothing above it, the f does not push the lines apart.
+    const apart = layoutCard([line('y'), line('aaaaaaaa f')], tall, opts);
+    expect(apart.placed[1].y - apart.placed[0].y).toBeCloseTo(3.3 * apart.xHeightMm, 1);
+  });
+
+  it('never lets the strokes of two lines touch', () => {
+    const real = fixtureBank();
+    const tallAndLow = [...'fghjklpqybdtFGJQY'].filter((c) => real.variants(c).length > 0);
+    expect(tallAndLow.length).toBeGreaterThan(8);
+    fc.assert(
+      fc.property(fc.array(fc.array(fc.constantFrom(...tallAndLow), { minLength: 1, maxLength: 6 }), { minLength: 2, maxLength: 4 }), fc.integer({ min: 1, max: 1e6 }), (rows, seed) => {
+        const layout = layoutCard(rows.map((r) => line(r.join(''))), real, { seed, driftAmp: 0 });
+        // Which line each glyph path is on: each line holds one word of rows[i].length letters.
+        const byLine: number[][][] = rows.map(() => []);
+        let k = 0;
+        const glyphPaths = layout.paths.filter((p) => p.kind === 'glyph');
+        let lineIdx = 0;
+        let count = 0;
+        for (const placed of layout.placed) {
+          const n = real.variants(placed.ch).find((g) => g.id === placed.glyphId)!.strokes.length;
+          for (let j = 0; j < n; j += 1) byLine[lineIdx].push(...glyphPaths[k++].points);
+          count += 1;
+          if (count === rows[lineIdx].length) {
+            lineIdx += 1;
+            count = 0;
+          }
+        }
+        for (let li = 1; li < rows.length; li += 1) {
+          for (const p of byLine[li]) {
+            for (const q of byLine[li - 1]) {
+              if (Math.abs(p[0] - q[0]) < 0.1 * layout.xHeightMm) expect(p[1]).toBeGreaterThan(q[1]);
+            }
+          }
+        }
+      }),
+      { numRuns: 40 },
+    );
+  });
+
   it('flags a text too long for the card instead of shrinking it unreadably', () => {
     const long = Array.from({ length: 30 }, () => line('a long line of words here')).slice();
     expect(layoutCard(long, bank, { seed: 1 }).overflow).toBe(true);

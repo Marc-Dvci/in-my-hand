@@ -251,8 +251,46 @@ function fitSize(lines: UnitLine[], o: LayoutOptions): number {
 }
 
 function unitsHighOf(lines: UnitLine[], o: LayoutOptions): number {
-  const extraGaps = lines.reduce((sum, l, i) => sum + (i === 0 ? 0 : l.gapBefore), 0);
-  return ASCENT + Math.max(0, lines.length - 1 + extraGaps) * o.lineSpacing + DESCENT;
+  let h = ASCENT + DESCENT;
+  for (let i = 1; i < lines.length; i += 1) h += lineGap(lines[i - 1], lines[i], o);
+  return h;
+}
+
+/** Ink kept clear between a letter and the letters of the next line, in x-height units. */
+const LINE_CLEAR = 0.15;
+
+/**
+ * Distance from one baseline to the next, in x-height units: the usual spacing, or more where a tall letter
+ * (a long f, a capital) stands under a descender (a g, a y) and their strokes would touch, as a writer leaves room.
+ */
+function lineGap(a: UnitLine, b: UnitLine, o: LayoutOptions): number {
+  const usual = o.lineSpacing * (1 + b.gapBefore);
+  let need = usual;
+  for (const ia of a.items) {
+    const ga = ia.part.g;
+    const ax = ia.x + ia.part.dx;
+    const ay = ia.part.dy + ia.dy;
+    for (const ib of b.items) {
+      const gb = ib.part.g;
+      const bx = ib.x + ib.part.dx;
+      const by = ib.part.dy + ib.dy;
+      if (bx > ax + ga.width + LINE_CLEAR || bx + gb.width < ax - LINE_CLEAR) continue;
+      // Their boxes leave room: no need to look at the strokes.
+      if (ay + ga.bottom - (by + gb.top) + LINE_CLEAR + 0.012 * (ax + ga.width) <= need) continue;
+      for (const sa of ga.strokes) {
+        for (const pa of sa) {
+          for (const sb of gb.strokes) {
+            for (const pb of sb) {
+              if (Math.abs(ax + pa[0] - (bx + pb[0])) > LINE_CLEAR) continue;
+              // Each line may tilt by up to 0.006 of its length (see the slope below): allow for both.
+              need = Math.max(need, ay + pa[1] - (by + pb[1]) + LINE_CLEAR + 0.012 * (ax + pa[0]));
+            }
+          }
+        }
+      }
+    }
+  }
+  return need;
 }
 
 /**
@@ -369,7 +407,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
   let baseline = o.marginMm + spare * 0.3 + ASCENT * s;
 
   unitLines.forEach((l, li) => {
-    if (li > 0) baseline += o.lineSpacing * (1 + l.gapBefore) * s;
+    if (li > 0) baseline += lineGap(unitLines[li - 1], l, o) * s;
     const left = o.marginMm + l.indent * contentW;
     const slope = (rng() - 0.5) * 0.012;
     const place = (ux: number, uy: number): number[] => [left + ux * s, baseline + (uy + slope * ux) * s];
