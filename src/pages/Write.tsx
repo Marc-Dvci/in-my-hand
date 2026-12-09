@@ -15,6 +15,8 @@ import { useLoad } from '../lib/useLoad';
 interface EditLine {
   words: { text: string; crossed: boolean; underlined: boolean; doubt?: boolean }[];
   image?: string;
+  /** The line as the writer is typing it, spaces included; the words are read from it. */
+  raw?: string;
 }
 
 const GUIDE_SIZES = { small: 22, medium: 34, large: 50 } as const;
@@ -304,8 +306,8 @@ export function Write() {
                   <input
                     type="text"
                     aria-label={`Line ${i + 1}`}
-                    value={l.words.map((w) => w.text).join(' ')}
-                    onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, words: wordsOf(e.target.value, x.words) } : x)))}
+                    value={l.raw ?? l.words.map((w) => w.text).join(' ')}
+                    onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, raw: e.target.value, words: wordsOf(e.target.value, x.words) } : x)))}
                   />
                   {l.words.length > 0 && (
                     <div className="word-chips" aria-label="Tap a word to mark it crossed out">

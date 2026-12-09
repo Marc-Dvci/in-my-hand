@@ -77,6 +77,19 @@ test('a typed card is written, approved and opened by anyone with its link', asy
   await visitor.close();
 });
 
+test('a line corrected key by key keeps the spaces typed at its end', async ({ page }) => {
+  await demoFamily(page);
+  await page.goto('/write');
+  await page.getByLabel('Type the card').fill('Dear Sam,');
+  await page.getByRole('button', { name: 'Use what I typed' }).click();
+  const line = page.getByLabel('Line 1');
+  await line.click();
+  await line.press('End');
+  await line.pressSequentially(' see you soon');
+  await expect(line).toHaveValue('Dear Sam, see you soon');
+  await expect(page.locator('.word-chips button')).toHaveText(['Dear', 'Sam,', 'see', 'you', 'soon']);
+});
+
 test("a card cannot hold the owner's name", async ({ page }) => {
   await demoFamily(page);
   await page.goto('/write');
