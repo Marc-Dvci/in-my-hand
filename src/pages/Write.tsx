@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { CardView, ShareMeter } from '../components/CardView';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
@@ -57,6 +57,11 @@ export function Write() {
   const [sealDate, setSealDate] = useState('');
   const [record, setRecord] = useState(false);
   const [written, setWritten] = useState<Stroke[]>([]);
+
+  // Each step starts at the top of the page, where its result is.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
 
   const { data } = useLoad(async () => {
     const [own, memberships] = await Promise.all([getHand(db, me), myMemberships(db, me)]);

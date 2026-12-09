@@ -99,6 +99,7 @@ export function CardPage() {
       await approveCard(db, card.id, sealOn && sealDate ? new Date(`${sealDate}T08:00:00Z`).toISOString() : null);
       setPreview(null);
       await reload();
+      window.scrollTo({ top: 0 });
     } catch (e) {
       setNote(explain(e));
     } finally {
