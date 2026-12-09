@@ -38,8 +38,8 @@ export function How() {
         </p>
         <p>
           Every card reports its <strong>own-stroke share</strong>: the length of ink that comes from the person's
-          strokes, divided by all the ink on the card. Joins between letters of a joined hand and crossing-out lines are
-          the only other ink.
+          strokes, divided by all the ink on the card. Joins between letters of a joined hand, crossing-out lines and
+          underlines are the only other ink.
         </p>
       </section>
 
@@ -87,8 +87,9 @@ export function Credits() {
       <section>
         <h2>Sample hands</h2>
         <p>
-          The sample hands are real pen strokes from the UJI Pen Characters data set, version 2: 60 writers who each
-          wrote every letter twice on a tablet. D. Llorens, F. Prat, A. Marzal, J. M. Vilar, UCI Machine Learning
+          The sample hands are real pen strokes from the UJI Pen Characters data set, version 2: 60 writers, recorded
+          at Universitat Jaume I (UJI) and Universitat Politècnica de València (UPV), who each wrote every letter
+          twice on a tablet. The four sample hands are writers UJI-W02, UJI-W11, UPV-W18 and UPV-W21. D. Llorens, F. Prat, A. Marzal, J. M. Vilar, UCI Machine Learning
           Repository, <a href="https://doi.org/10.24432/C5FG8S">doi:10.24432/C5FG8S</a>, licensed under{' '}
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The strokes are scaled to each
           writer's letter height and placed on a baseline; their shapes are unchanged. Acute and diaeresis accents are
@@ -103,6 +104,19 @@ export function Credits() {
               {s.title}: {s.credit}
             </li>
           ))}
+        </ul>
+      </section>
+      <section>
+        <h2>Reading benchmark samples</h2>
+        <ul>
+          <li>
+            J.-M. Charcot, <em>Leçons sur les maladies du système nerveux</em>, tome 1 (1884), Figs. 30, 31 and 32, and{' '}
+            <em>Lectures on the Diseases of the Nervous System</em> (1879), Fig. 7. Public domain.
+          </li>
+          <li>
+            Eklund et al., <em>Journal of Neural Transmission</em> (2022), Fig. 1, <a href="https://doi.org/10.1007/s00702-022-02517-1">doi:10.1007/s00702-022-02517-1</a>, licensed under{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          </li>
         </ul>
       </section>
       <section>

@@ -260,7 +260,7 @@ function unitsHighOf(lines: UnitLine[], o: LayoutOptions): number {
  *
  * Every letter is a glyph from the bank, moved and scaled as a whole: no point of a stroke
  * is redrawn. The writer's line breaks, word order, crossings-out and underlines are kept.
- * Joins (in a joined hand) and crossing-out marks are the only ink that is not from the bank,
+ * Joins (in a joined hand), crossing-out lines and underlines are the only ink that is not from the bank,
  * and the layout reports their share.
  */
 export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<LayoutOptions> = {}): CardLayout {
@@ -280,8 +280,6 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
       if (wi > 0) x += o.wordGap;
       const wordStart = x;
       const wordDy = (rng() - 0.5) * 2 * o.driftAmp;
-      const firstItem = items.length;
-      const firstPath = paths.length;
       let prev: { piece: Piece; x: number } | null = null;
       for (const raw of chars(word.text)) {
         const ch = handChar(raw);
@@ -308,10 +306,6 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
         x += piece.width;
       }
       const wordEnd = x;
-      for (let i = firstItem; i < items.length; i += 1) items[i].dy = wordDy;
-      for (let i = firstPath; i < paths.length; i += 1) {
-        paths[i].points = paths[i].points.map((p) => [p[0], p[1]]);
-      }
       if (word.crossed && wordEnd > wordStart) {
         const tilt = (rng() - 0.5) * 0.12;
         paths.push({

@@ -90,13 +90,14 @@ where, the own-stroke share, and every access rule.
 | AWS Amplify hosting | The React site on the CDN, client routes, the Open Graph card |
 | Amplify PostgreSQL and Data API | The browser reads and writes hands, letters, cards and traces directly, as the signed-in user. 11 tables, all with row level security ([migrations](migrations)) |
 | Amplify sign-in | Email and password; the demo keeps three family members signed in side by side in one browser |
-| Amplify compute (Node.js adapter) | One Hono route, `/api/read`, packaged by [`scripts/package-amplify.mjs`](scripts/package-amplify.mjs). It calls the database with the user's own token, so its allowance counter is guarded by the same policies |
+| Amplify compute (Node.js adapter) | One Hono route, `/api/read`, packaged by [`scripts/package-amplify.mjs`](scripts/package-amplify.mjs). It records each reading in the database with the user's own token, so the daily count it checks is one a user can neither erase nor write for someone else |
 | Amplify secrets and integrations | The Bedrock API key lives in an encrypted Amplify secret; the Bedrock integration sets the region |
 | Amazon Bedrock | Kimi K2.5 and Qwen3-VL 235B on Bedrock's OpenAI-compatible endpoint, chosen on [real Parkinson's handwriting](evaluation/README.md) |
-| AWS Agent Toolkit, `aws-amplify` skill | The app, its backend, migrations, deployments, integration, secrets and logs were built and operated with the skill (v3) |
+| AWS Agent Toolkit, `aws-amplify` skill | The app, its backend, migrations, deployments, integration, secrets and logs were built and operated with the skill (v3): [what it built, with a production deploy log](docs/agent-toolkit.md) |
 
-Running cost at demo volume: the Amplify Basic plan, free. Each reading sends one image to two Bedrock models,
-about 1,000 tokens each.
+Running cost: the Amplify Basic plan, free. Amazon Bedrock is the only metered part: AWS Cost Explorer shows $0.28 of
+Bedrock usage up to 9 December 2026, the whole benchmark and every test reading included. Each reading sends one image
+to two Bedrock models, about 1,000 tokens each, about a third of a cent.
 
 ## The guard
 
@@ -175,7 +176,8 @@ AWS_PROFILE=<profile> REPEATS=3 npx tsx evaluation/reading-benchmark.ts
 
 ## Credits
 
-- Sample hands: UJI Pen Characters v2, D. Llorens, F. Prat, A. Marzal, J. M. Vilar, UCI Machine Learning
+- Sample hands: UJI Pen Characters v2 (writers UJI-W02, UJI-W11, UPV-W18 and UPV-W21, recorded at Universitat Jaume I
+  and Universitat Politècnica de València), D. Llorens, F. Prat, A. Marzal, J. M. Vilar, UCI Machine Learning
   Repository, [doi:10.24432/C5FG8S](https://doi.org/10.24432/C5FG8S), CC BY 4.0.
 - Handwriting samples: J.-M. Charcot, *Leçons sur les maladies du système nerveux* (1884) and *Lectures on the
   Diseases of the Nervous System* (1879), public domain; Eklund et al., *J Neural Transm* 2022, Fig. 1,
