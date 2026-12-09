@@ -5,7 +5,8 @@ import { BANK_SECTIONS, chars, normalizeCapture } from '../core';
 import { readHandwriting } from '../lib/api';
 import { explain } from '../lib/backend';
 import { addTrace, bankCoverage, closureVotes, getHand, getPage, myMemberships, savePageTranscript, type LetterLine, type LetterPage } from '../lib/data';
-import { loadImage } from '../lib/ink';
+import { lineBoxes, loadImage } from '../lib/ink';
+import { modelNames } from '../lib/names';
 import { useSession } from '../lib/session';
 import { useLoad } from '../lib/useLoad';
 
@@ -33,23 +34,41 @@ export function traceTasks(lines: LetterLine[], missing: string[]): TraceTask[] 
   return out;
 }
 
-/** Crops the part of the photo around one line, enlarged for tracing with a finger. */
-async function cropLine(page: LetterPage, box?: number[]): Promise<{ src: string; w: number; h: number }> {
+/**
+ * Crops the part of the photo around one line, enlarged for tracing with a finger. The line is found
+ * in the photo's own ink (`lineBoxes`, one band per line read); the model's line box is the fallback.
+ */
+async function cropLine(page: LetterPage, line: number, lineCount: number, box?: number[], word?: string): Promise<{ src: string; w: number; h: number }> {
   const img = await loadImage(page.image);
   const W = img.naturalWidth;
   const H = img.naturalHeight;
-  const [x0, y0, x1, y1] = box ?? [0, 0, 1, 1];
-  // Generous context: a model's line box can be off by a line.
-  const padY = (y1 - y0) * 2 + 0.06;
-  const sx = Math.max(0, (x0 - 0.03) * W);
-  const sy = Math.max(0, (y0 - padY) * H);
-  const sw = Math.min(W - sx, (x1 - x0 + 0.06) * W);
-  const sh = Math.min(H - sy, (y1 - y0 + padY * 2) * H);
+  let src: HTMLCanvasElement | HTMLImageElement = img;
+  let [x0, y0, x1, y1] = (box ?? [0, 0, 1, 1]).map((v, i) => v * (i % 2 === 0 ? W : H));
+  let padY = (y1 - y0) * 2 + 0.06 * H;
+  if (lineCount > 0 && line >= 1 && line <= lineCount) {
+    const found = lineBoxes(img, lineCount);
+    src = found.canvas;
+    [x0, y0, x1, y1] = found.boxes[line - 1];
+    padY = (y1 - y0) * 0.35;
+    // Around the word to trace, placed by its share of the line's characters: a bigger view to trace on.
+    const text = page.transcript?.lines[line - 1]?.text ?? '';
+    const at = word ? text.indexOf(word) : -1;
+    if (at >= 0 && text.length > 12) {
+      const centre = x0 + ((at + word!.length / 2) / text.length) * (x1 - x0);
+      const half = Math.max((x1 - x0) * 0.2, (y1 - y0) * 1.6);
+      x0 = Math.max(0, centre - half);
+      x1 = Math.min(W, centre + half);
+    }
+  }
+  const sx = Math.max(0, x0 - 0.03 * W);
+  const sy = Math.max(0, y0 - padY);
+  const sw = Math.min(W - sx, x1 - x0 + 0.06 * W);
+  const sh = Math.min(H - sy, y1 - y0 + padY * 2);
   const canvas = document.createElement('canvas');
   const k = Math.min(3, 1600 / sw);
   canvas.width = Math.round(sw * k);
   canvas.height = Math.round(sh * k);
-  canvas.getContext('2d')!.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  canvas.getContext('2d')!.drawImage(src, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
   return { src: canvas.toDataURL('image/jpeg', 0.9), w: canvas.width, h: canvas.height };
 }
 
@@ -63,7 +82,7 @@ function TraceStage({ page, task, ownerId, onDone }: { page: LetterPage; task: T
   const [xh, setXh] = useState(0.18);
 
   useEffect(() => {
-    void cropLine(page, task.box).then(setCrop);
+    void cropLine(page, task.line, page.transcript?.lines.length ?? 0, task.box, task.word).then(setCrop);
   }, [page, task]);
   useEffect(() => {
     const el = wrap.current;
@@ -195,7 +214,7 @@ export function Letter() {
                   </li>
                 ))}
               </ol>
-              {page.transcript?.model && <p className="small muted">Read by {page.transcript.model}.</p>}
+              {page.transcript?.model && <p className="small muted">Read on Amazon Bedrock by {modelNames(page.transcript.model)}.</p>}
             </>
           )}
           {note && <p className="say warn">{note}</p>}
