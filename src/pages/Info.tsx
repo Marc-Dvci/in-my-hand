@@ -33,7 +33,8 @@ export function How() {
           they read differently, and the writer confirms each line, so the words, line breaks and crossings-out are
           theirs. The layout then places one banked letter after another,
           chooses among the versions so no two neighbours repeat, and lets the baseline wander a little, as a hand
-          does. Letters are moved and scaled whole: no point of a stroke is redrawn, and no model draws anything.
+          does. A line too long for the card wraps between words, so the letters keep a natural size. Letters are
+          moved and scaled whole: no point of a stroke is redrawn, and no model draws anything.
         </p>
         <p>
           Every card reports its <strong>own-stroke share</strong>: the length of ink that comes from the person's

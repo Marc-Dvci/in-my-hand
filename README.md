@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Marc-Dvci/in-my-hand/actions/workflows/ci.yml/badge.svg)](https://github.com/Marc-Dvci/in-my-hand/actions/workflows/ci.yml)
 [![Live](https://img.shields.io/badge/live-in--my--hand.amplify.app-1b2f6b)](https://in-my-hand.amplify.app)
-[![Tests](https://img.shields.io/badge/tests-86%20unit%20%C2%B7%2032%20guard%20%C2%B7%208%20end--to--end-1d7448)](#evidence)
+[![Tests](https://img.shields.io/badge/tests-91%20unit%20%C2%B7%2032%20guard%20%C2%B7%208%20end--to--end-1d7448)](#evidence)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 <p align="center"><img src="docs/screens/landing.png" width="860" alt="In My Hand: on the left, shaky handwriting written in 1877 by a patient with Parkinson's disease; on the right, a card in neat handwriting laid out from real pen strokes"></p>
@@ -26,7 +26,7 @@ write cards to your family: you write as you can today, and the card comes out i
 | Criterion | Where to look |
 |---|---|
 | Technical innovation and originality | [The guard](#the-guard): every rule about who may write in whose hand is a PostgreSQL policy, trigger or function ([migration](migrations/20261208213723_hands_bank_and_cards.sql)). [Two readers](#how-it-works): disagreement between two Bedrock models, compared in code, points the writer at likely mistakes ([`markDoubts`](server/reading.ts)). The [handwriting engine](src/core/layout.ts) places real strokes and never draws one |
-| Craft and execution | 126 tests ([Evidence](#evidence)): engine property tests, the guard attacked through the real Data API as five users, end-to-end runs on the deployed site with axe-core. Live at [in-my-hand.amplify.app](https://in-my-hand.amplify.app) |
+| Craft and execution | 131 tests ([Evidence](#evidence)): engine property tests, the guard attacked through the real Data API as five users, end-to-end runs on the deployed site with axe-core. Live at [in-my-hand.amplify.app](https://in-my-hand.amplify.app) |
 | Usefulness and impact | [The problem](#the-problem): micrographia affects 30% to 60% of people with Parkinson's disease. [Reading benchmark](evaluation/README.md) on real Parkinson's and tremor handwriting |
 | Creativity and storytelling | The [landing page](https://in-my-hand.amplify.app) opens with a sentence a patient wrote in 1877: *"my handwriting has changed over the last few months, so much that writing my letters has become very painful."* |
 
@@ -74,8 +74,8 @@ In My Hand is for the person who still wants to write the Christmas card to thei
    by word and highlights each word they read differently. The writer confirms every line, marks crossed-out words,
    and keeps their own line breaks and indents.
 4. **Lay out.** [`layoutCard`](src/core/layout.ts) places one banked glyph after another, scaled and moved whole:
-   no point of a stroke is redrawn. Accents missing from the bank are built from the writer's own accent strokes.
-   Name and initials are refused.
+   no point of a stroke is redrawn. A line too long for the card wraps between words, so letters keep a natural
+   size. Accents missing from the bank are built from the writer's own accent strokes. Name and initials are refused.
 5. **Approve and send.** Only the owner's session can read the bank, so only the owner can put ink on a card and
    approve it. The approved card prints at true size, downloads as a vector PDF, exports as a pen plotter SVG
    ([`layoutToPlotterSvg`](src/core/render.ts)), or opens from a link. A card can be sealed until a date.
@@ -119,7 +119,7 @@ PostgreSQL on every request, whatever sends it, and [tested through the Data API
 
 | What | Result | Command |
 |---|---|---|
-| Engine and API unit tests (property tests with fast-check, random order) | 86 pass; 98.9% lines, 90.5% branches of the engine and reading code | `npm test -- --coverage` |
+| Engine and API unit tests (property tests with fast-check, random order) | 91 pass; 98.8% lines, 90.4% branches of the engine and reading code | `npm test -- --coverage` |
 | Every letter on a card is a bank stroke, point for point | Property test over random texts and seeds | [`layout.test.ts`](tests/unit/layout.test.ts) |
 | The guard, through the real Data API, as owner, two family members, a carer and a stranger | 32 pass on the deployed preview backend | `npm run test:guard` |
 | The deployed site, end to end, with axe-core | 8 pass on production, no serious or critical accessibility issue | `npm run test:e2e` |
@@ -138,7 +138,7 @@ Node.js 22.12 or later.
 ```bash
 git clone https://github.com/Marc-Dvci/in-my-hand && cd in-my-hand
 npm ci
-npm test                 # 86 tests, no network, no keys
+npm test                 # 91 tests, no network, no keys
 npm run typecheck && npm run lint
 ```
 
