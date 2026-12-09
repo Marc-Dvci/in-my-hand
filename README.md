@@ -32,7 +32,7 @@ write cards to your family: you write as you can today, and the card comes out i
 
 ## See it work
 
-<p align="center"><img src="docs/screens/write-to-card.gif" width="860" alt="Recorded on the live site: the 1877 handwriting read by Amazon Bedrock line by line, then the same words appear as a card in the banked hand"></p>
+<p align="center"><img src="docs/screens/write-to-card.gif" width="860" alt="Recorded on the live site: the 1877 handwriting read by Amazon Bedrock, the two words the readers disagreed on in yellow, the writer's correction, then the same words as a card in the banked hand"></p>
 
 | Write as you can; two models read it | The card, in the banked hand |
 |---|---|
