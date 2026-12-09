@@ -90,7 +90,8 @@ function TraceStage({ page, task, ownerId, onDone }: { page: LetterPage; task: T
     const ro = new ResizeObserver(() => setWidth(el.getBoundingClientRect().width));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+    // The stage mounts once the crop is ready: measure it then.
+  }, [crop]);
   if (!crop) return <p>Preparing the line…</p>;
   const h = Math.round((width * crop.h) / crop.w);
   const box = { baselineY: baseline * h, xHeight: xh * h };

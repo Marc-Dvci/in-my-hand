@@ -120,3 +120,21 @@ test('@live a real sample of Parkinson handwriting is read on Amazon Bedrock', a
   await expect(page.getByRole('img', { name: 'Line 1 as written' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Line 2 as written' })).toBeVisible();
 });
+
+test('@live an old letter is read, searched, and its trace view shows the whole line', async ({ page }) => {
+  await demoFamily(page);
+  await page.selectOption('.who select', { label: 'Léa (daughter)' });
+  await page.goto('/family');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByText('Add a photo of an old letter').click()]);
+  await chooser.setFiles('public/samples/charcot-1884-fig30.png');
+  await page.getByRole('link', { name: 'charcot-1884-fig30' }).click();
+  await page.getByRole('button', { name: 'Read this letter' }).click();
+  await expect(page.getByLabel('Search the letter')).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText(/Read on Amazon Bedrock by Kimi K2\.5 and Qwen3-VL/)).toBeVisible();
+  await page.locator('section button.btn.ghost').first().click();
+  const stage = page.locator('.trace-stage');
+  await expect(stage.locator('img')).toBeVisible();
+  // The stage is as tall as the photo drawn at its width, so no part of the line is cut off.
+  const { stageH, imgH } = await stage.evaluate((el) => ({ stageH: el.getBoundingClientRect().height, imgH: el.querySelector('img')!.getBoundingClientRect().height }));
+  expect(Math.abs(stageH - imgH)).toBeLessThan(4);
+});
