@@ -32,6 +32,8 @@ write cards to your family: you write as you can today, and the card comes out i
 
 ## See it work
 
+<p align="center"><img src="docs/screens/write-to-card.gif" width="860" alt="Recorded on the live site: the 1877 handwriting read by Amazon Bedrock line by line, then the same words appear as a card in the banked hand"></p>
+
 | Write as you can; two models read it | The card, in the banked hand |
 |---|---|
 | <img src="docs/screens/confirm.png" width="420" alt="The reading screen: the 1877 handwriting above, each line read by Amazon Bedrock below in an editable field, words as chips"> | <img src="docs/screens/card.png" width="420" alt="The approved card: the same words in neat handwriting, 100% of the ink the person's own strokes, with print, PDF and pen plotter buttons"> |
