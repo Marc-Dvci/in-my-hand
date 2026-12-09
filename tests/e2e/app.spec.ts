@@ -103,4 +103,7 @@ test('@live a real sample of Parkinson handwriting is read on Amazon Bedrock', a
   await expect(page.getByRole('heading', { name: 'Is this what you wrote?' })).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText(/Read on Amazon Bedrock/)).toBeVisible();
   await expect(page.getByLabel('Line 1')).toHaveValue(/changé mon écriture/);
+  // Each reading sits next to its own strip of the photo.
+  await expect(page.getByRole('img', { name: 'Line 1 as written' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Line 2 as written' })).toBeVisible();
 });

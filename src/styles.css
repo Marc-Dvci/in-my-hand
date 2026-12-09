@@ -170,6 +170,7 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; box-shado
 @media (max-width: 640px) { .boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .confirm-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.confirm-line.no-image { grid-template-columns: 5.5rem minmax(0, 1fr); }
 .confirm-line img { max-height: 110px; width: auto; max-width: 100%; background: #fff; border-radius: 6px; border: 1px solid var(--rule); }
 @media (max-width: 760px) { .confirm-line { grid-template-columns: 1fr; } }
 .word-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }

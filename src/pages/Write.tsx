@@ -7,7 +7,7 @@ import { explain } from '../lib/backend';
 import { readHandwriting, type ReadLine } from '../lib/api';
 import { CARD_SIZES, renderCard, type CardSize } from '../lib/cards';
 import { addWritingSession, approveCard, createDraft, getHand, loadBank, myMemberships, saveRender, type Hand } from '../lib/data';
-import { strokesToPng, urlToDataUrl } from '../lib/ink';
+import { photoLines, strokesToPng, urlToDataUrl } from '../lib/ink';
 import { IMPAIRED_SAMPLES } from '../lib/samples';
 import { useSession } from '../lib/session';
 import { useLoad } from '../lib/useLoad';
@@ -117,6 +117,10 @@ export function Write() {
         image = strokesToPng(strokes, { pad: 24, maxSide: 1800 });
       }
       const res = await readHandwriting(active!.key, image, 'note');
+      if (photo && res.ok && res.lines.length > 0 && res.lines.length <= 8) {
+        // The photo cut into one strip per line read, so each reading sits next to its handwriting.
+        lineImages = await photoLines(photo.src, res.lines.length).catch(() => []);
+      }
       if (res.ok && res.lines.length > 0) {
         setLines(res.lines.map((l, i) => toEdit(l, lineImages.length === res.lines.length ? lineImages[i] : undefined)));
         if (lineImages.length !== res.lines.length) setLines((ls) => ls.map((l, i) => ({ ...l, image: lineImages[i] })));
@@ -291,10 +295,10 @@ export function Write() {
           <h2>Is this what you wrote?</h2>
           {readInfo && <p className="muted">{readInfo}</p>}
           {note && <p className="say warn">{note}</p>}
-          {photo && <img src={photo.src} alt={`The handwriting being read: ${photo.title}`} style={{ maxHeight: 160, border: '1px solid var(--rule)', borderRadius: 8 }} />}
+          {photo && !lines.every((l) => l.image) && <img src={photo.src} alt={`The handwriting being read: ${photo.title}`} style={{ maxHeight: 160, border: '1px solid var(--rule)', borderRadius: 8 }} />}
           <div>
             {lines.map((l, i) => (
-              <div className="confirm-line" key={i}>
+              <div className={`confirm-line ${l.image ? '' : 'no-image'}`} key={i}>
                 <div>{l.image ? <img src={l.image} alt={`Line ${i + 1} as written`} /> : <span className="muted small">Line {i + 1}</span>}</div>
                 <div>
                   <input
