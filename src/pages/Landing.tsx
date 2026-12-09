@@ -17,6 +17,10 @@ export function GuardRules() {
         approval puts their ink on it, and only approved cards print or send.
       </li>
       <li>
+        <strong>The ink is checked.</strong> Before an approval counts, the database compares every stroke on the card
+        with the owner's bank, and measures the share of the ink that is their own strokes.
+      </li>
+      <li>
         <strong>Never a signature.</strong> A card cannot contain the owner's name or initials, so the hand cannot be
         used to sign anything.
       </li>

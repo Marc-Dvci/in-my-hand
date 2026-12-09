@@ -46,7 +46,7 @@ export function Family() {
   const [link, setLink] = useState('');
   const [confirmClose, setConfirmClose] = useState(false);
 
-  const { data, reload } = useLoad(async () => {
+  const { data, reload, loading } = useLoad(async () => {
     const memberships = await myMemberships(db, me);
     const own = await getHand(db, me);
     const ownerId = params.get('hand') ?? (own ? me : memberships[0]?.owner_id);
@@ -65,7 +65,7 @@ export function Family() {
     return { ownerId, isOwner, hand, members, votes, pages, traces, coverage, invites, myRole };
   }, [db, me, params.get('hand')]);
 
-  if (data === null) {
+  if (data === null && !loading) {
     return (
       <div className="shell narrow">
         <h1>Family</h1>

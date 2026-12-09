@@ -153,7 +153,7 @@ export function Letter() {
   const [task, setTask] = useState<TraceTask | null>(null);
   const [query, setQuery] = useState('');
 
-  const { data, reload } = useLoad(async () => {
+  const { data, loading, error, reload } = useLoad(async () => {
     const page = await getPage(db, Number(id));
     if (!page) return null;
     const [coverage, votes, hand, memberships] = await Promise.all([bankCoverage(db, page.owner_id), closureVotes(db, page.owner_id), getHand(db, page.owner_id), myMemberships(db, me)]);
@@ -167,8 +167,7 @@ export function Letter() {
     return traceTasks(data.page.transcript.lines, missing);
   }, [data]);
 
-  if (data === null) return <div className="shell">This letter does not exist, or it is not yours to see.</div>;
-  if (!data) return <div className="shell">Loading…</div>;
+  if (!data) return <div className="shell">{loading ? 'Loading…' : error || 'This letter does not exist, or it is not yours to see.'}</div>;
   const { page, name, closed, role } = data;
   const lines = page.transcript?.lines ?? [];
   const q = query.trim().toLowerCase();

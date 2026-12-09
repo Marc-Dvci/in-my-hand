@@ -64,14 +64,14 @@ export function CardPage() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
 
-  const { data, reload } = useLoad(async () => {
+  const { data, loading, error, reload } = useLoad(async () => {
     const found = await getCard(db, Number(id));
     if (!found) return null;
     const [hand, memberships] = await Promise.all([getHand(db, found.card.owner_id), myMemberships(db, me)]);
     return { ...found, ownerName: hand?.display_name ?? memberships.find((m) => m.owner_id === found.card.owner_id)?.hand?.display_name ?? 'the owner', hand };
   }, [db, id, me]);
 
-  if (!data) return <div className="shell">{data === null ? 'This card does not exist, or it is not yours to see.' : 'Loading…'}</div>;
+  if (!data) return <div className="shell">{loading ? 'Loading…' : error || 'This card does not exist, or it is not yours to see.'}</div>;
   const { card, content, ownerName, hand } = data;
   const isOwner = card.owner_id === me;
   const sealed = card.status === 'approved' && card.open_at !== null && new Date(card.open_at) > new Date();
