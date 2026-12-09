@@ -65,8 +65,9 @@ export function chatReader(o: ChatReaderOptions): Reader {
 /**
  * Two readers on the same image, in parallel. The first one's reading is returned, with the
  * words the second read differently marked as doubtful. The second gets `graceMs` after the
- * first answers; if it is slower, or fails, the first reading goes back unmarked. If the first
- * fails, the second's reading is used, so one model being down does not stop the writer.
+ * first answers; if it is slower, or fails, the first reading goes back unmarked, with `checked: false` so the
+ * writer is told to check every line. If the first fails, the second's reading is used, so one model being down
+ * does not stop the writer.
  */
 export function pairedReader(first: Reader, second: Reader, graceMs = 6000): Reader {
   return {
@@ -81,7 +82,7 @@ export function pairedReader(first: Reader, second: Reader, graceMs = 6000): Rea
         main = await first.read(input);
       } catch (error) {
         const b = await other;
-        if (b.ok) return b.value;
+        if (b.ok) return { ...b.value, checked: false };
         throw error;
       }
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -90,7 +91,7 @@ export function pairedReader(first: Reader, second: Reader, graceMs = 6000): Rea
       });
       const b = await Promise.race([other, late]);
       clearTimeout(timer);
-      return b && b.ok ? markDoubts(main, b.value) : main;
+      return b && b.ok ? { ...markDoubts(main, b.value), checked: true } : { ...main, checked: false };
     },
   };
 }

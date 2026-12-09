@@ -9,7 +9,7 @@ import { download } from '../lib/ink';
 import { useSession } from '../lib/session';
 import { useLoad } from '../lib/useLoad';
 
-export function CardActions({ layout, code }: { layout: CardLayout; code: string }) {
+export function CardActions({ layout, code, checkCode }: { layout: CardLayout; code: string; checkCode: string }) {
   const [copied, setCopied] = useState('');
   const origin = window.location.origin;
   const copy = async (what: string, url: string) => {
@@ -36,10 +36,10 @@ export function CardActions({ layout, code }: { layout: CardLayout; code: string
         <button className="btn quiet" onClick={() => copy('open', `${origin}/card/${code}`)}>
           Copy the link to send
         </button>
-        <button className="btn quiet" onClick={() => copy('check', `${origin}/check/${code}`)}>
+        <button className="btn quiet" onClick={() => copy('check', `${origin}/check/${checkCode}`)}>
           Copy the check link
         </button>
-        <Link className="btn quiet" to={`/check/${code}`}>
+        <Link className="btn quiet" to={`/check/${checkCode}`}>
           Open the check page
         </Link>
         {copied && (
@@ -125,7 +125,7 @@ export function CardPage() {
           </p>
           <p>
             Approved by {ownerName} on {dateText(card.approved_at)}. Anyone can check it at{' '}
-            <Link to={`/check/${card.code}`}>/check/{card.code}</Link>.
+            <Link to={`/check/${card.check_code}`}>/check/{card.check_code}</Link>.
           </p>
         </section>
       )}
@@ -144,7 +144,7 @@ export function CardPage() {
               </label>
             )}
           </div>
-          <CardActions layout={layout} code={card.code} />
+          <CardActions layout={layout} code={card.code} checkCode={card.check_code} />
         </section>
       )}
 
@@ -188,13 +188,17 @@ export function CardPage() {
                   <div className="card-meta">
                     <ShareMeter share={preview.realShare} />
                   </div>
-                  {preview.missing.length > 0 && <p className="say warn">Your hand has no {preview.missing.join(', ')} yet.</p>}
+                  {preview.missing.length > 0 && (
+                    <p className="say warn">
+                      Your hand has no {preview.missing.map((c) => `“${c}”`).join(', ')} yet. A card is approved once every letter of it is in your hand.
+                    </p>
+                  )}
                   <label className="row" style={{ fontWeight: 400, marginTop: 12 }}>
                     <input type="checkbox" checked={sealOn} onChange={(e) => setSealOn(e.target.checked)} /> Seal it until a date
                   </label>
                   {sealOn && <input type="date" aria-label="Opens on" value={sealDate} min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)} onChange={(e) => setSealDate(e.target.value)} />}
                   <div className="row" style={{ marginTop: 12 }}>
-                    <button className="btn" onClick={approve} disabled={busy || (sealOn && !sealDate)}>
+                    <button className="btn" onClick={approve} disabled={busy || (sealOn && !sealDate) || preview.missing.length > 0}>
                       {sealOn ? 'Approve and seal' : 'Approve this card'}
                     </button>
                   </div>

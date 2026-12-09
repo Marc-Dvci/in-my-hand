@@ -16,7 +16,11 @@ export const LineSchema = z.object({
   box: z.array(z.number().min(0).max(1)).length(4).optional(),
 });
 
-export const ReadingSchema = z.object({ lines: z.array(LineSchema).max(60) });
+export const ReadingSchema = z.object({
+  lines: z.array(LineSchema).max(60),
+  /** Set by the paired reader: whether the second reader answered in time, so doubts could be marked. */
+  checked: z.boolean().optional(),
+});
 
 export type Reading = z.infer<typeof ReadingSchema>;
 export type ReadMode = 'note' | 'letter';

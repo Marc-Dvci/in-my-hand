@@ -128,7 +128,7 @@ export function Write() {
         if (lineImages.length !== res.lines.length) setLines((ls) => ls.map((l, i) => ({ ...l, image: lineImages[i] })));
         const doubts = res.lines.reduce((n, l) => n + l.words.filter((w) => w.doubt).length, 0);
         setReadInfo(
-          `Read on Amazon Bedrock in ${(res.ms / 1000).toFixed(1)} s. ${doubts > 0 ? `Two readers disagreed on ${doubts} word${doubts > 1 ? 's' : ''}, marked in yellow: check ${doubts > 1 ? 'them' : 'it'} first.` : 'Check each line.'}`,
+          `Read on Amazon Bedrock in ${(res.ms / 1000).toFixed(1)} s. ${res.checked === false ? 'Only one reader answered in time, so no word is marked: check each line.' : doubts > 0 ? `Two readers disagreed on ${doubts} word${doubts > 1 ? 's' : ''}, marked in yellow: check ${doubts > 1 ? 'them' : 'it'} first.` : 'Both readers agreed. Check each line.'}`,
         );
       } else {
         setNote(res.ok ? 'No writing was found. Type the lines instead.' : res.message);
@@ -377,7 +377,8 @@ export function Write() {
             </div>
             {layout.missing.length > 0 && (
               <p className="say warn">
-                Your hand has no {layout.missing.map((c) => `“${c}”`).join(', ')} yet: there is a gap where it goes. <Link to="/bank">Add it to your hand.</Link>
+                Your hand has no {layout.missing.map((c) => `“${c}”`).join(', ')} yet: there is a gap where it goes. A card is approved once every
+                letter of it is in your hand. <Link to="/bank">Add it to your hand</Link>, or keep the card as a draft.
               </p>
             )}
             {layout.fallbacks.length > 0 && (
@@ -400,7 +401,7 @@ export function Write() {
               </div>
             )}
             <div className="row">
-              <button className="btn" onClick={() => saveAndApprove(true)} disabled={busy || (sealOn && !sealDate)}>
+              <button className="btn" onClick={() => saveAndApprove(true)} disabled={busy || (sealOn && !sealDate) || layout.missing.length > 0}>
                 {sealOn ? 'Approve and seal' : 'Approve this card'}
               </button>
               <button className="btn ghost" onClick={() => saveAndApprove(false)} disabled={busy}>

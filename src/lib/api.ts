@@ -16,7 +16,7 @@ export interface ReadLine {
 }
 
 export type ReadResult =
-  | { ok: true; lines: ReadLine[]; model: string; ms: number }
+  | { ok: true; lines: ReadLine[]; model: string; ms: number; checked?: boolean }
   | { ok: false; code: string; message: string };
 
 /** Sends an image of handwriting to the reading route, as the signed-in user. */
@@ -33,7 +33,7 @@ export async function readHandwriting(storageKey: string, image: string, mode: '
     if (!r.ok) {
       return { ok: false, code: body.code ?? `HTTP_${r.status}`, message: body.message ?? 'Reading is not available right now. You can type the lines instead.' };
     }
-    return { ok: true, lines: body.lines ?? [], model: body.model, ms: body.ms };
+    return { ok: true, lines: body.lines ?? [], model: body.model, ms: body.ms, checked: body.checked };
   } catch {
     return { ok: false, code: 'NETWORK', message: 'Reading is not available right now. You can type the lines instead.' };
   }

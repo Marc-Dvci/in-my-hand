@@ -69,22 +69,23 @@ describe('pairedReader', () => {
       ['kannis', true],
       ['päivä', false],
     ]);
+    expect(out.checked).toBe(true);
     expect(r.model).toBe('a + b');
   });
 
   it('falls back to the second reader when the first fails, and fails when both do', async () => {
     const second = reading('Bonjour');
-    expect(await pairedReader(fixed('a', new Error('down')), fixed('b', second)).read(input)).toEqual(second);
+    expect(await pairedReader(fixed('a', new Error('down')), fixed('b', second)).read(input)).toEqual({ ...second, checked: false });
     await expect(pairedReader(fixed('a', new ReadingError('READING_UNAVAILABLE', 'x')), fixed('b', new Error('down'))).read(input)).rejects.toBeInstanceOf(ReadingError);
   });
 
-  it('returns the first reading unmarked when the second fails or is too slow', async () => {
+  it('returns the first reading unmarked, and says so, when the second fails or is too slow', async () => {
     const first = reading('Que voulez-vous ?');
-    expect(await pairedReader(fixed('a', first), fixed('b', new Error('down'))).read(input)).toEqual(first);
+    expect(await pairedReader(fixed('a', first), fixed('b', new Error('down'))).read(input)).toEqual({ ...first, checked: false });
     vi.useFakeTimers();
     const pending = pairedReader(fixed('a', first), fixed('b', reading('Quoi'), 60_000), 500).read(input);
     await vi.advanceTimersByTimeAsync(600);
-    expect(await pending).toEqual(first);
+    expect(await pending).toEqual({ ...first, checked: false });
     vi.useRealTimers();
   });
 });

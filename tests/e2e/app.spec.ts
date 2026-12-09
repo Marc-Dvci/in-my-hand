@@ -35,6 +35,12 @@ test('a demo family has an approved card, a sealed card and a draft waiting for 
   await expect(page.getByText(/This card was written in Jean's hand and approved by Jean/)).toBeVisible();
   await expect(page.getByText(/never shows the words/)).toBeVisible();
   await noSeriousA11yIssues(page);
+
+  // The check link has its own code: it never opens the card.
+  const checkCode = /\/check\/([0-9a-f]{16})/.exec(page.url())![1];
+  await page.goto(`/card/${checkCode}`);
+  await expect(page.getByText(/This is the link that checks Jean's card/)).toBeVisible();
+  await expect(page.locator('svg.card-sheet')).toHaveCount(0);
 });
 
 test('the owner sees no words of a card sealed for later', async ({ page }) => {

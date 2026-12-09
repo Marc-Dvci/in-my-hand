@@ -19,7 +19,10 @@ export interface Membership {
 
 export interface Card {
   id: number;
+  /** Opens the card, once approved and once its date has come. */
   code: string;
+  /** Only checks whose hand wrote the card and when it was approved; never opens it. */
+  check_code: string;
   owner_id: string;
   author_id: string;
   recipient: string | null;

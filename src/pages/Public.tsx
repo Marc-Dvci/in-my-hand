@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { CardView, ShareMeter } from '../components/CardView';
 import { dateText, pct } from '../lib/cards';
 import { checkCard, openCard } from '../lib/data';
@@ -35,7 +35,6 @@ export function Check() {
           <p className="muted small">
             This page shows whose hand wrote the card, the approval and its date. It never shows the words.
           </p>
-          {data.status === 'approved' && !data.sealed_until && <Link to={`/card/${code}`}>Open the card</Link>}
         </section>
       )}
     </div>
@@ -63,9 +62,9 @@ export function OpenCard() {
             <span className="tag ok">
               In {data.card.owner_name}'s hand, approved {dateText(data.card.approved_at)}
             </span>
-            <ShareMeter share={data.card.render.realShare} />
+            <ShareMeter share={data.card.real_share ?? data.card.render.realShare} />
           </div>
-          <CardActions layout={data.card.render} code={code} />
+          <CardActions layout={data.card.render} code={code} checkCode={code} />
         </section>
       )}
       {data && !data.card && (
@@ -77,7 +76,14 @@ export function OpenCard() {
               that day.
             </p>
           ) : data.check ? (
-            <p className="say warn">{data.check.owner_name} has not approved it yet.</p>
+            data.check.status === 'approved' ? (
+              <p className="say">
+                This is the link that checks {data.check.owner_name}'s card. The card itself opens with the link its sender
+                shared.
+              </p>
+            ) : (
+              <p className="say warn">{data.check.owner_name} has not approved it yet.</p>
+            )
           ) : (
             <p className="say warn">No card has this code.</p>
           )}
