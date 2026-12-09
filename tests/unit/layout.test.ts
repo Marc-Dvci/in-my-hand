@@ -109,6 +109,39 @@ describe('layoutCard keeps every stroke the person wrote', () => {
     );
   });
 
+  it('wraps a long line between words so the letters keep a comfortable size', () => {
+    const long = [line('a long line of words that runs much wider than the card itself')];
+    const kept = layoutCard(long, bank, { seed: 3 });
+    const wrapped = layoutCard(long, bank, { seed: 3, wrapBelowMm: 3 });
+    expect(kept.xHeightMm).toBeLessThan(3);
+    expect(wrapped.xHeightMm).toBeGreaterThanOrEqual(3);
+    const baselines = new Set(wrapped.placed.map((p) => Math.round(p.y / wrapped.xHeightMm)));
+    expect(baselines.size).toBeGreaterThan(1);
+    expect(wrapped.text).toBe(kept.text);
+  });
+
+  it('wraps only between words and keeps each word on one baseline', () => {
+    fc.assert(
+      fc.property(fc.array(fc.array(fc.constantFrom(...letters), { minLength: 1, maxLength: 7 }), { minLength: 4, maxLength: 16 }), fc.integer({ min: 1, max: 1e6 }), (ws, seed) => {
+        const words = ws.map((w) => w.join(''));
+        const layout = layoutCard([line(words.join(' '))], bank, { seed, wrapBelowMm: 3.5, driftAmp: 0 });
+        expect(layout.placed.map((p) => p.ch).join('')).toBe(words.join(''));
+        let i = 0;
+        for (const w of words) {
+          const ys = layout.placed.slice(i, i + w.length).map((p) => p.y);
+          expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(layout.xHeightMm * 0.2);
+          i += w.length;
+        }
+      }),
+      { numRuns: 40 },
+    );
+  });
+
+  it('keeps the lines as the writer broke them when they already fit', () => {
+    const short = [line('one'), line('two')];
+    expect(layoutCard(short, bank, { seed: 4, wrapBelowMm: 3 })).toEqual(layoutCard(short, bank, { seed: 4 }));
+  });
+
   it('flags a text too long for the card instead of shrinking it unreadably', () => {
     const long = Array.from({ length: 30 }, () => line('a long line of words here')).slice();
     expect(layoutCard(long, bank, { seed: 1 }).overflow).toBe(true);

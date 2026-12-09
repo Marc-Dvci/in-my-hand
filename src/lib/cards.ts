@@ -19,6 +19,7 @@ export function renderCard(bank: Bank, body: CardBody, size: CardSize = 'a6', se
       heightMm: s.heightMm,
       joined: body.joined ?? false,
       accentFallback: true,
+      wrapBelowMm: 3,
       seed: seedFrom(seed ?? plainText(body.lines)),
     }),
   );

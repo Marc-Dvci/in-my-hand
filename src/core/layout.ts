@@ -28,6 +28,7 @@ export const DEFAULT_OPTIONS: LayoutOptions = {
   driftAmp: 0.06,
   penMm: 0.42,
   accentFallback: false,
+  wrapBelowMm: 0,
 };
 
 /** Space above the first baseline and below the last one, in x-height units. */
@@ -192,19 +193,66 @@ interface UnitItem {
   x: number;
   ch: string;
   dy: number;
+  word: number;
 }
 
 interface UnitPath {
   kind: InkKind;
   points: Stroke;
+  word: number;
 }
 
 interface UnitLine {
   items: UnitItem[];
   paths: UnitPath[];
+  /** Where each word starts and ends, in x-height units from the line's start. */
+  words: { start: number; end: number }[];
   width: number;
   indent: number;
   gapBefore: number;
+}
+
+/** Splits a line between words so that no piece is wider than maxW units (a single longer word stays whole). */
+function wrapLine(l: UnitLine, maxW: number): UnitLine[] {
+  if (l.width <= maxW || l.words.length < 2) return [l];
+  const out: UnitLine[] = [];
+  let first = 0;
+  const cut = (from: number, to: number) => {
+    const x0 = l.words[from].start;
+    const inside = (w: number) => w >= from && w <= to;
+    out.push({
+      items: l.items.filter((it) => inside(it.word)).map((it) => ({ ...it, x: it.x - x0, word: it.word - from })),
+      paths: l.paths.filter((p) => inside(p.word)).map((p) => ({ ...p, word: p.word - from, points: p.points.map((q) => [q[0] - x0, q[1]]) })),
+      words: l.words.slice(from, to + 1).map((w) => ({ start: w.start - x0, end: w.end - x0 })),
+      width: l.words[to].end - x0,
+      indent: l.indent,
+      gapBefore: out.length === 0 ? l.gapBefore : 0,
+    });
+  };
+  for (let w = 1; w < l.words.length; w += 1) {
+    if (l.words[w].end - l.words[first].start > maxW) {
+      cut(first, w - 1);
+      first = w;
+    }
+  }
+  cut(first, l.words.length - 1);
+  return out;
+}
+
+/** The x-height (mm) at which these lines fill the card's width or height, capped at the largest size. */
+function fitSize(lines: UnitLine[], o: LayoutOptions): number {
+  const contentW = o.widthMm - 2 * o.marginMm;
+  const contentH = o.heightMm - 2 * o.marginMm;
+  let s = o.maxXHeightMm;
+  for (const l of lines) {
+    if (l.width > 0) s = Math.min(s, (contentW * (1 - l.indent)) / l.width);
+  }
+  return Math.min(s, contentH / unitsHighOf(lines, o));
+}
+
+function unitsHighOf(lines: UnitLine[], o: LayoutOptions): number {
+  const extraGaps = lines.reduce((sum, l, i) => sum + (i === 0 ? 0 : l.gapBefore), 0);
+  return ASCENT + Math.max(0, lines.length - 1 + extraGaps) * o.lineSpacing + DESCENT;
 }
 
 /**
@@ -223,9 +271,10 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
   const fallbacks = new Set<string>();
   const onFallback = o.accentFallback ? (ch: string) => fallbacks.add(ch) : undefined;
 
-  const unitLines: UnitLine[] = lines.map((line) => {
+  const built: UnitLine[] = lines.map((line) => {
     const items: UnitItem[] = [];
     const paths: UnitPath[] = [];
+    const words: UnitLine['words'] = [];
     let x = 0;
     line.words.forEach((word, wi) => {
       if (wi > 0) x += o.wordGap;
@@ -250,10 +299,10 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
         }
         const joins = o.joined && prev !== null && isJoinable(prev.piece.ch) && isJoinable(ch);
         if (prev) x += joins ? o.letterGap * 0.5 : o.letterGap;
-        for (const part of piece.parts) items.push({ part, x, ch, dy: wordDy });
+        for (const part of piece.parts) items.push({ part, x, ch, dy: wordDy, word: wi });
         if (joins && prev) {
           const j = joinPath(prev.piece.base, prev.x, piece.base, x);
-          if (j) paths.push({ kind: 'join', points: j.map((p) => [p[0], p[1] + wordDy]) });
+          if (j) paths.push({ kind: 'join', points: j.map((p) => [p[0], p[1] + wordDy]), word: wi });
         }
         prev = { piece, x };
         x += piece.width;
@@ -267,6 +316,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
         const tilt = (rng() - 0.5) * 0.12;
         paths.push({
           kind: 'mark',
+          word: wi,
           points: [
             [wordStart - 0.12, -0.45 + wordDy + tilt],
             [wordEnd + 0.12, -0.5 + wordDy - tilt],
@@ -276,6 +326,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
       if (word.underlined && wordEnd > wordStart) {
         paths.push({
           kind: 'mark',
+          word: wi,
           points: [
             [wordStart - 0.05, 0.35 + wordDy],
             [(wordStart + wordEnd) / 2, 0.38 + wordDy],
@@ -283,10 +334,12 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
           ],
         });
       }
+      words.push({ start: wordStart, end: wordEnd });
     });
     return {
       items,
       paths,
+      words,
       width: x,
       indent: Math.min(0.6, Math.max(0, line.indent ?? 0)),
       gapBefore: Math.max(0, Math.min(3, line.gapBefore ?? 0)),
@@ -295,13 +348,22 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
 
   const contentW = o.widthMm - 2 * o.marginMm;
   const contentH = o.heightMm - 2 * o.marginMm;
-  let s = o.maxXHeightMm;
-  for (const l of unitLines) {
-    if (l.width > 0) s = Math.min(s, (contentW * (1 - l.indent)) / l.width);
+  // The writer's own lines first. A line too long for comfortable letters wraps between words, at the
+  // largest x-height where the wrapped lines fit the card.
+  let unitLines = built;
+  let s = fitSize(built, o);
+  if (o.wrapBelowMm > 0 && s < Math.min(o.wrapBelowMm, o.maxXHeightMm)) {
+    for (let target = o.maxXHeightMm; target > s + 0.01; target -= 0.05) {
+      const wrapped = built.flatMap((l) => wrapLine(l, (contentW * (1 - l.indent)) / target));
+      const fit = fitSize(wrapped, o);
+      if (fit >= target - 1e-9) {
+        unitLines = wrapped;
+        s = fit;
+        break;
+      }
+    }
   }
-  const extraGaps = unitLines.reduce((sum, l, i) => sum + (i === 0 ? 0 : l.gapBefore), 0);
-  const unitsHigh = ASCENT + Math.max(0, unitLines.length - 1 + extraGaps) * o.lineSpacing + DESCENT;
-  s = Math.min(s, contentH / unitsHigh);
+  const unitsHigh = unitsHighOf(unitLines, o);
   const overflow = s < o.minXHeightMm;
 
   const placed: PlacedGlyph[] = [];

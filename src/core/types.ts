@@ -70,6 +70,11 @@ export interface LayoutOptions {
    * report it in `fallbacks`, instead of leaving a gap.
    */
   accentFallback: boolean;
+  /**
+   * When the writer's longest line would bring the x-height under this size, lines wrap between
+   * words so the letters stay at least this big (or as big as the card allows). 0 never wraps.
+   */
+  wrapBelowMm: number;
 }
 
 /** A letter placed on the card: glyph origin at (x, y) in mm, scaled by s mm per unit. */
