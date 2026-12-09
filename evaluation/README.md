@@ -54,11 +54,13 @@ each word Qwen3-VL read differently, so the writer checks those first. The compa
 
 Words are counted in the first reader's own readings, so each order has its own total: Kimi K2.5 wrote 207 words
 over the three runs (29 wrong, 178 right), Qwen3-VL 204 (33 wrong, 171 right). Both orders leave 8 wrong words
-unhighlighted. Kimi K2.5 goes first because it makes fewer mistakes and reads more samples exactly.
+unhighlighted. Kimi K2.5 goes first because its reading needs fewer corrections (29 wrong words against 33, and 9
+samples exact per run against 6); with Qwen3-VL first, the writer would see fewer false alarms (11 against 18).
 
 The app runs on Amazon Bedrock. Kimi K2.5 and Qwen3-VL are the two best readers there, and they run in parallel:
-the writer waits for the slower of the two, about 3 seconds warm. Qwen3-VL gets at most 6 seconds after Kimi K2.5
-answers; past that, the reading comes back without highlighted words ([`pairedReader`](../server/mantle.ts)).
+the writer waits for the slower of the two: about 3 seconds when both are warm, and 8 to 18 seconds for the first
+reading after a quiet spell. Qwen3-VL gets at most 6 seconds after Kimi K2.5 answers; past that, the reading comes back
+without highlighted words and the page asks the writer to check every line ([`pairedReader`](../server/mantle.ts)).
 
 ## Run it
 

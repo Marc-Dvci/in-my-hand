@@ -17,7 +17,7 @@ write cards to your family: you write as you can today, and the card comes out i
 | Live app | **[in-my-hand.amplify.app](https://in-my-hand.amplify.app)**: press *Try it with a demo family*, no email needed |
 | Category | #personal-expression, AWS Amplify Your Ideas |
 | Built with | AWS Amplify (hosting, PostgreSQL, Data API, sign-in, Node.js compute, secrets), Amazon Bedrock (Kimi K2.5, Qwen3-VL), React, Hono |
-| Headline | Every letter on a card is a pen stroke the person really wrote: **100% own strokes** on a print hand. On real handwriting by people with Parkinson's disease, Bedrock reads **9 of 13 samples exactly**, and a second model highlights **21 of its 29** wrong words for the writer |
+| Headline | Every letter on a card is a pen stroke the person really wrote: **100% own strokes** on a print hand. On real handwriting by people with Parkinson's disease or essential tremor, Bedrock reads **9 of 13 samples exactly**, and a second model highlights **21 of its 29** wrong words for the writer |
 
 [See it](#see-it-work) · [How it works](#how-it-works) · [AWS](#how-aws-is-used) · [The guard](#the-guard) · [Evidence](#evidence) · [Run it](#run-it)
 
@@ -45,11 +45,14 @@ write cards to your family: you write as you can today, and the card comes out i
 Micrographia, handwriting that shrinks and becomes hard to read, affects between 30% and 60% of people with
 Parkinson's disease in most studies ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC7428504/)). A stroke often
 takes the writing hand. People who will lose their voice are advised to bank it while they can. Nobody banks their
-handwriting, yet a family keeps it longer than almost anything else a person makes.
+handwriting, yet a family keeps it longer than almost anything else a person makes. A handwriting font is not that:
+it draws one shape per letter, and anyone can type with it. In My Hand keeps the pen strokes themselves, several of each
+letter, and only their owner can write with them.
 
 In My Hand is for the person who still wants to write the Christmas card to their grandchildren themselves:
 
-- **They keep writing**, shaky, small, slow, or with the other hand. The input is their writing, not a keyboard.
+- **They keep writing**, shaky, small, slow, or with the other hand. The input is their writing, not a keyboard. On
+  days when writing is not possible, they type or dictate the words, and the card still comes out in their hand.
 - **The card comes out in the hand they had**: their own banked letters, chosen so no two neighbours repeat, placed
   with a little natural drift. Each card reports its **own-stroke share**: the ink that is their real strokes,
   divided by all the ink on the card. The database checks every stroke and measures that share when the card is
@@ -98,7 +101,10 @@ where, the own-stroke share, and every access rule.
 
 Running cost: the Amplify Basic plan, free. Amazon Bedrock is the only metered part: AWS Cost Explorer shows $0.28 of
 Bedrock usage up to 9 December 2026, the whole benchmark and every test reading included. Each reading sends one image
-to two Bedrock models, about 1,000 tokens each, about a third of a cent.
+to two Bedrock models, about 1,000 tokens each, about a third of a cent. The database caps each user at 50 readings a
+day and the API route stops the whole service at 600 (about $2), so a busy day cannot cost more. On the Basic plan the
+database holds 1 GB per environment; photos of old letters are its largest rows (up to 1.5 MB each), so a hand rebuilt
+from a hundred letters stays well inside it.
 
 ## The guard
 
@@ -110,9 +116,10 @@ PostgreSQL on every request, whatever sends it, and [tested through the Data API
 | Only the owner can read or use their letters | `glyphs` policies: `owner_id = auth.uid()` and the hand still open |
 | A helper drafts; only the owner inks and approves | `cards` and `card_content` policies, and the `content_guard` and `cards_guard` triggers |
 | Every stroke on an approved card is one of the owner's, moved and scaled whole; the database measures the own-stroke share | `cards_guard` calls `private.ink_share`: each glyph path against the owner's `glyphs` row, joins short, marks level |
+| The ink writes the card's words: every letter, in order, each word on its line, words apart, nothing missing | `private.ink_share` compares the letters of the ink with `plain_text`, the text the name check reads |
 | Never a signature | `content_guard` refuses card text holding the owner's name or initials (`private.signature_hit`) |
 | An approved card never changes | `cards_guard` and `content_guard` refuse any later update |
-| Anyone can check a card; nobody can browse cards | `check_card(code)` returns whose hand and the approval date, never the words |
+| Anyone can check a card; nobody can browse cards | `check_card(code)` returns whose hand and the approval date, never the words; the check link has its own code, which `open_card` refuses |
 | Sealed until a date, for everyone, the owner included | `content_select` hides the content; `open_card` returns it only from that date |
 | Family traces enter the hand only when the owner accepts | `traces` policies and the `trace_accept` trigger |
 | The hand closes when two family members confirm a death | `private.hand_open` in every policy that reads or writes ink |
@@ -126,7 +133,7 @@ PostgreSQL on every request, whatever sends it, and [tested through the Data API
 | Engine and API unit tests (property tests with fast-check, random order) | 94 pass; 98.8% lines, 90.6% branches of the engine and reading code | `npm test -- --coverage` |
 | Every letter on a card is a bank stroke, point for point | Property test over random texts and seeds; at approval the database refuses a changed stroke, another person's letter, or a letter drawn with marks | [`layout.test.ts`](tests/unit/layout.test.ts), [`guard.test.ts`](tests/guard/guard.test.ts) |
 | The strokes of two lines never touch | Property test: a tall letter under a descender gets room, as a writer leaves it | [`layout.test.ts`](tests/unit/layout.test.ts) |
-| The guard, through the real Data API, as owner, two family members, a carer and a stranger | 38 pass on the deployed preview backend | `npm run test:guard` |
+| The guard, through the real Data API, as owner, two family members, a carer and a stranger | 38 pass on the preview and production backends | `npm run test:guard` |
 | The deployed site, end to end, with axe-core | 10 pass on production, no serious or critical accessibility issue | `npm run test:e2e` |
 | Reading real Parkinson's and tremor handwriting, 9 models, 3 runs | Kimi K2.5 on Bedrock: 6.2% character error rate, 9 of 13 samples exact, 1.4 s median | [`evaluation/`](evaluation/README.md) |
 | Two readers | 21 of 29 wrong words highlighted, 18 of 178 right words | [`evaluation/`](evaluation/README.md) |

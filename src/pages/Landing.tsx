@@ -18,7 +18,8 @@ export function GuardRules() {
       </li>
       <li>
         <strong>The ink is checked.</strong> Before an approval counts, the database compares every stroke on the card
-        with the owner's bank, and measures the share of the ink that is their own strokes.
+        with the owner's bank, checks that the ink writes the card's words letter by letter, and measures the share of
+        the ink that is their own strokes.
       </li>
       <li>
         <strong>Never a signature.</strong> A card cannot contain the owner's name or initials, so the hand cannot be
@@ -26,7 +27,7 @@ export function GuardRules() {
       </li>
       <li>
         <strong>Every card has a check link.</strong> Anyone can confirm whose hand wrote it and that the owner approved
-        it on that date. The link never shows the words.
+        it on that date. The check link has its own code and never opens the card.
       </li>
       <li>
         <strong>Cards for later.</strong> A card can be sealed until a date, such as a granddaughter's eighteenth

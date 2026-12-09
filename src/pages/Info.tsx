@@ -40,8 +40,9 @@ export function How() {
           Every card reports its <strong>own-stroke share</strong>: the length of ink that comes from the person's
           strokes, divided by all the ink on the card. Joins between letters of a joined hand, crossing-out lines and
           underlines are the only other ink. When the owner approves a card, the database checks that every stroke on
-          it is one of the owner's banked strokes, in its order, moved and scaled whole, that joins stay short and marks
-          stay level, and measures the share from the ink itself.
+          it is one of the owner's banked strokes, in its order, moved and scaled whole; that the letters of the ink are
+          the card's words, in order, each word on its line and apart from the next; that joins stay short and marks
+          stay level. It then measures the share from the ink itself.
         </p>
       </section>
 
