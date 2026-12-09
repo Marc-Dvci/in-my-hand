@@ -46,7 +46,11 @@ export function createApp(deps: AppDeps): Hono {
 
     const ledger = deps.ledgerFor(jwt);
     const rec = await ledger.record(mode === 'letter' ? 'read_letter' : 'read_note');
-    if (!rec.ok) return c.json({ code: 'SIGN_IN_REQUIRED', message: 'Your session has ended. Sign in again.' }, 401);
+    if (!rec.ok && (rec.status === 401 || rec.status === 403)) {
+      return c.json({ code: 'SIGN_IN_REQUIRED', message: 'Your session has ended. Sign in again.' }, 401);
+    }
+    // The database refuses a user's 51st call of the day: the same answer as the allowance below.
+    if (!rec.ok) return c.json({ code: 'DAILY_LIMIT', message: 'Reading is paused for today. You can type the lines instead.' }, 429);
     const [mine, service] = await Promise.all([ledger.mine(), ledger.service()]);
     if (mine > deps.limits.perUser || service > deps.limits.service) {
       return c.json({ code: 'DAILY_LIMIT', message: 'Reading is paused for today. You can type the lines instead.' }, 429);

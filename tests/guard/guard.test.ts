@@ -7,6 +7,7 @@
 import { appendFileSync } from 'node:fs';
 import { createClient } from '@aws-amplifygen3/backend-client-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Bank, compactLayout, glyphFromRow, layoutCard, linesFromTyped, type CardLayout } from '../../src/core';
 
 const url = process.env.AMPLIFY_BACKEND_URL ?? '';
 const key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? '';
@@ -41,7 +42,9 @@ const glyphRow = (ch: string) => ({
   ink_length: 2.24,
   source: 'written',
 });
-const render = { realShare: 0.97, paths: [{ kind: 'glyph', points: [[10, 20], [11, 21]] }], widthMm: 148, heightMm: 105 };
+// A card's ink as the app makes it: the engine lays the owner's banked letters out (set in beforeAll).
+let render: CardLayout;
+const pathMm = (pts: number[][]) => pts.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0);
 const future = () => new Date(Date.now() + 3 * 86400000).toISOString();
 
 let owner: User; // Jean
@@ -65,6 +68,9 @@ beforeAll(async () => {
   expect(hand.error).toBeNull();
   const g = await owner.db.from('glyphs').insert(['a', 'b', 'c'].map(glyphRow));
   expect(g.error).toBeNull();
+  const rows = await owner.db.from('glyphs').select('id, ch, strokes, width, top, bottom, ink_length, source');
+  render = compactLayout(layoutCard(linesFromTyped('abc cab\nbac'), new Bank(rows.data!.map(glyphFromRow)), { seed: 3 }));
+  expect(render.missing).toEqual([]);
   for (const [who, role] of [
     [lea, 'family'],
     [paul, 'family'],
@@ -80,6 +86,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (owner) await owner.db.from('hands').delete().eq('owner_id', owner.id);
+  if (stranger) await stranger.db.from('hands').delete().eq('owner_id', stranger.id);
   for (const u of [owner, lea, paul, carer, stranger].filter(Boolean)) await u.db.from('writing_sessions').delete().eq('user_id', u.id);
 });
 
@@ -170,7 +177,7 @@ describe('a helper drafts, only the owner approves', () => {
     expect(res.error).toBeNull();
     expect(res.data.status).toBe('approved');
     expect(res.data.approved_at).not.toBeNull();
-    expect(res.data.real_share).toBeCloseTo(0.97, 5);
+    expect(res.data.real_share).toBe(1);
   });
 
   it('never changes an approved card', async () => {
@@ -198,6 +205,69 @@ describe('a helper drafts, only the owner approves', () => {
     const { data } = await owner.db.from('card_content').select('render, plain_text').eq('card_id', card.data.id).single();
     expect(data!.plain_text).toBe('Other words');
     expect(data!.render).toBeNull();
+  });
+});
+
+/** The owner inks a draft with this render and approves it; returns the approval's result. */
+async function approveWith(ink: unknown) {
+  const { card } = await draft(owner, 'Ink check');
+  expect((await owner.db.from('card_content').update({ render: ink }).eq('card_id', card.data.id).select()).error).toBeNull();
+  const res = await owner.db.from('cards').update({ status: 'approved' }).eq('id', card.data.id).select().single();
+  const after = await owner.db.from('cards').select('status').eq('id', card.data.id).single();
+  return { res, status: after.data!.status as string };
+}
+const clone = (): CardLayout => JSON.parse(JSON.stringify(render));
+
+describe('the database checks the ink', () => {
+  it('measures the own-stroke share from the ink, whatever the browser claims', async () => {
+    const ink = clone();
+    const mark = [[ink.placed[0].x, ink.placed[0].y - 1], [ink.placed[2].x + 3, ink.placed[2].y - 1.1]];
+    ink.paths.push({ kind: 'mark', points: mark });
+    ink.realShare = 1;
+    const real = render.paths.reduce((n, p) => n + pathMm(p.points), 0);
+    const { res } = await approveWith(ink);
+    expect(res.error).toBeNull();
+    expect(res.data.real_share).toBeCloseTo(real / (real + pathMm(mark)), 4);
+    expect(res.data.real_share).toBeLessThan(1);
+  });
+
+  it('refuses a stroke the owner never wrote', async () => {
+    const ink = clone();
+    ink.paths[1].points[1] = [ink.paths[1].points[1][0] + 0.8, ink.paths[1].points[1][1]];
+    const { res, status } = await approveWith(ink);
+    expect(res.error).not.toBeNull();
+    expect(status).toBe('draft');
+  });
+
+  it('refuses a letter taken from another person\'s bank', async () => {
+    expect((await stranger.db.from('hands').insert({ display_name: 'Sam' })).error).toBeNull();
+    const theirs = await stranger.db.from('glyphs').insert(glyphRow('a')).select('id').single();
+    expect(theirs.error).toBeNull();
+    const ink = clone();
+    ink.placed[0].glyphId = String(theirs.data!.id);
+    const { res, status } = await approveWith(ink);
+    expect(res.error).not.toBeNull();
+    expect(status).toBe('draft');
+  });
+
+  it('refuses a letter drawn with marks or joins', async () => {
+    const { x, y } = render.placed[0];
+    const drawn = clone();
+    drawn.paths.push({ kind: 'mark', points: [[x, y], [x + 1, y - 4], [x + 2, y]] });
+    expect((await approveWith(drawn)).res.error).not.toBeNull();
+    const long = clone();
+    long.paths.push({ kind: 'join', points: [[x, y], [x + 30, y]] });
+    expect((await approveWith(long)).res.error).not.toBeNull();
+    const unknown = clone();
+    unknown.paths.push({ kind: 'pen' as never, points: [[x, y], [x + 1, y]] });
+    expect((await approveWith(unknown)).res.error).not.toBeNull();
+  });
+
+  it('refuses ink without its letters', async () => {
+    const ink = clone();
+    ink.placed = ink.placed.slice(1);
+    expect((await approveWith(ink)).res.error).not.toBeNull();
+    expect((await approveWith({ realShare: 1, paths: [{ kind: 'glyph', points: [[10, 20], [11, 21]] }] })).res.error).not.toBeNull();
   });
 });
 
@@ -334,6 +404,15 @@ describe('private records', () => {
     expect(Number((await lea.db.rpc('ai_calls_today')).data)).toBeGreaterThanOrEqual(1);
     expect((await owner.db.from('writing_sessions').insert({ x_height_mm: 2.1, steadiness: 0.8, guides: true, stroke_count: 30 })).error).toBeNull();
     expect((await lea.db.from('writing_sessions').select('id').eq('user_id', owner.id)).data).toEqual([]);
+  });
+
+  it('records at most 50 reading calls a day for one user, however they are sent', async () => {
+    const rows = (n: number) => Array.from({ length: n }, () => ({ kind: 'read_note' }));
+    expect((await carer.db.from('ai_calls').insert(rows(51))).error).not.toBeNull();
+    expect((await carer.db.from('ai_calls').select('id')).data).toEqual([]);
+    expect((await carer.db.from('ai_calls').insert(rows(50))).error).toBeNull();
+    expect((await carer.db.from('ai_calls').insert(rows(1))).error).not.toBeNull();
+    expect((await carer.db.from('ai_calls').select('id')).data).toHaveLength(50);
   });
 });
 

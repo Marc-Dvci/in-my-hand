@@ -4,13 +4,13 @@ import { decodeImage, parseReading, ReadingError } from '../../server/reading';
 
 const PNG = `data:image/png;base64,${Buffer.from('89504e470d0a1a0a0000', 'hex').toString('base64')}`;
 
-function ledger(opts: { ok?: boolean; mine?: number; service?: number } = {}): UserLedger & { kinds: string[] } {
+function ledger(opts: { ok?: boolean; status?: number; mine?: number; service?: number } = {}): UserLedger & { kinds: string[] } {
   const kinds: string[] = [];
   return {
     kinds,
     async record(kind) {
       kinds.push(kind);
-      return opts.ok === false ? { ok: false, status: 401 } : { ok: true };
+      return opts.ok === false ? { ok: false, status: opts.status ?? 401 } : { ok: true };
     },
     async mine() {
       return opts.mine ?? 1;
@@ -77,6 +77,13 @@ describe('POST /api/read', () => {
     const { a } = app({}, ledger({ ok: false }));
     const r = await post(a, { image: PNG });
     expect(r.status).toBe(401);
+  });
+
+  it('pauses reading when the database refuses a call past the daily cap', async () => {
+    const { a } = app({}, ledger({ ok: false, status: 400 }));
+    const r = await post(a, { image: PNG });
+    expect(r.status).toBe(429);
+    expect((await r.json()).code).toBe('DAILY_LIMIT');
   });
 
   it('refuses a body that is not JSON, and images that are not PNG, JPEG or WebP', async () => {
