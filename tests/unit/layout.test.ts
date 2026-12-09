@@ -159,9 +159,13 @@ describe('layoutCard keeps every stroke the person wrote', () => {
     // Plain letters keep the usual spacing.
     const aa = layoutCard([line('a'), line('a')], tall, opts);
     expect(aa.placed[1].y - aa.placed[0].y).toBeCloseTo(3.3 * aa.xHeightMm, 1);
-    // With nothing above it, the f does not push the lines apart.
+    // With nothing above it, the f still stays below the line above.
     const apart = layoutCard([line('y'), line('aaaaaaaa f')], tall, opts);
-    expect(apart.placed[1].y - apart.placed[0].y).toBeCloseTo(3.3 * apart.xHeightMm, 1);
+    const f = apart.placed[apart.placed.length - 1];
+    expect(f.y + -3.7 * f.s).toBeGreaterThan(apart.placed[0].y);
+    // A short y over a's keeps the usual spacing.
+    const low = layoutCard([line('y'), line('aaaaaaaa')], tall, opts);
+    expect(low.placed[1].y - low.placed[0].y).toBeCloseTo(3.3 * low.xHeightMm, 1);
   });
 
   it('never lets the strokes of two lines touch', () => {

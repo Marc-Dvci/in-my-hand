@@ -258,14 +258,38 @@ function unitsHighOf(lines: UnitLine[], o: LayoutOptions): number {
 
 /** Ink kept clear between a letter and the letters of the next line, in x-height units. */
 const LINE_CLEAR = 0.15;
+/** How far below the previous baseline the top of the tallest letter stays, in x-height units. */
+const RISE_CLEAR = 0.45;
+
+/** A glyph's ink as points no further apart than LINE_CLEAR / 2, so a check point by point misses no crossing. */
+const denseInk = new WeakMap<Glyph, Point[]>();
+function inkPoints(g: Glyph): Point[] {
+  let pts = denseInk.get(g);
+  if (pts) return pts;
+  pts = [];
+  for (const st of g.strokes) {
+    st.forEach((p, i) => {
+      if (i > 0) {
+        const q = st[i - 1];
+        const n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / (LINE_CLEAR / 2));
+        for (let k = 1; k < n; k += 1) pts!.push([q[0] + ((p[0] - q[0]) * k) / n, q[1] + ((p[1] - q[1]) * k) / n]);
+      }
+      pts!.push(p);
+    });
+  }
+  denseInk.set(g, pts);
+  return pts;
+}
 
 /**
  * Distance from one baseline to the next, in x-height units: the usual spacing, or more where a tall letter
- * (a long f, a capital) stands under a descender (a g, a y) and their strokes would touch, as a writer leaves room.
+ * (a long f, a capital) would rise into the line above or touch a descender (a g, a y), as a writer leaves room.
  */
 function lineGap(a: UnitLine, b: UnitLine, o: LayoutOptions): number {
   const usual = o.lineSpacing * (1 + b.gapBefore);
   let need = usual;
+  // No letter rises into the line above: a very tall f or capital stays below the previous baseline.
+  for (const ib of b.items) need = Math.max(need, -(ib.part.dy + ib.dy + ib.part.g.top) + RISE_CLEAR);
   for (const ia of a.items) {
     const ga = ia.part.g;
     const ax = ia.x + ia.part.dx;
@@ -277,15 +301,12 @@ function lineGap(a: UnitLine, b: UnitLine, o: LayoutOptions): number {
       if (bx > ax + ga.width + LINE_CLEAR || bx + gb.width < ax - LINE_CLEAR) continue;
       // Their boxes leave room: no need to look at the strokes.
       if (ay + ga.bottom - (by + gb.top) + LINE_CLEAR + 0.012 * (ax + ga.width) <= need) continue;
-      for (const sa of ga.strokes) {
-        for (const pa of sa) {
-          for (const sb of gb.strokes) {
-            for (const pb of sb) {
-              if (Math.abs(ax + pa[0] - (bx + pb[0])) > LINE_CLEAR) continue;
-              // Each line may tilt by up to 0.006 of its length (see the slope below): allow for both.
-              need = Math.max(need, ay + pa[1] - (by + pb[1]) + LINE_CLEAR + 0.012 * (ax + pa[0]));
-            }
-          }
+      const pbs = inkPoints(gb);
+      for (const pa of inkPoints(ga)) {
+        for (const pb of pbs) {
+          if (Math.abs(ax + pa[0] - (bx + pb[0])) > LINE_CLEAR) continue;
+          // Each line may tilt by up to 0.006 of its length (see the slope below): allow for both.
+          need = Math.max(need, ay + pa[1] - (by + pb[1]) + LINE_CLEAR + 0.012 * (ax + pa[0]));
         }
       }
     }
