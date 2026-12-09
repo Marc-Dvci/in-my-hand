@@ -22,7 +22,12 @@ const browser = await chromium.launch();
 }
 
 const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2 });
-const main = (name) => page.locator('main').screenshot({ path: join(docs, 'screens', `${name}.png`) });
+// The header stays at the top of the page in captures, so it never covers a page's title.
+const main = async (name) => {
+  await page.addStyleTag({ content: '.top{position:static!important}' });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('main').screenshot({ path: join(docs, 'screens', `${name}.png`) });
+};
 
 await page.goto(base, { waitUntil: 'networkidle' });
 await page.locator('.hero').screenshot({ path: join(docs, 'screens', 'landing.png') });
@@ -38,6 +43,9 @@ await page.getByRole('button', { name: /18 November 1877/ }).click();
 await page.getByRole('button', { name: 'Read my writing' }).click();
 await page.getByRole('heading', { name: 'Is this what you wrote?' }).waitFor({ timeout: 90_000 });
 await main('confirm');
+// The writer corrects what the readers got wrong: the card carries the words as written in 1877.
+await page.getByLabel('Line 1').fill("J'ai changé mon écriture depuis quelques mois au point");
+await page.getByLabel('Line 2').fill("qu'il m'est devenu très pénible d'écrire mes lettres. -");
 await page.getByLabel('Who is it for?').fill('Emma');
 await page.getByRole('button', { name: 'Write it in my hand' }).click();
 await page.getByRole('button', { name: 'Approve this card' }).waitFor();
