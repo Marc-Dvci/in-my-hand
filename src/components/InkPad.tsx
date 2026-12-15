@@ -19,6 +19,7 @@ export interface Guides {
 }
 
 interface Props {
+  initialStrokes?: Stroke[];
   height: number;
   guides?: Guides | null;
   /** Fixed ruled box for banking one letter: baseline and x-height in CSS px. */
@@ -35,11 +36,11 @@ interface Props {
  * captured as it was written.
  */
 export const InkPad = forwardRef<InkPadHandle, Props>(function InkPad(
-  { height, guides, box, penWidth = 2.6, ariaLabel, onChange, background },
+  { height, initialStrokes, guides, box, penWidth = 2.6, ariaLabel, onChange, background },
   ref,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const strokesRef = useRef<Stroke[]>([]);
+  const strokesRef = useRef<Stroke[]>(initialStrokes ?? []);
   const current = useRef<Stroke | null>(null);
   const t0 = useRef(0);
   const [width, setWidth] = useState(600);
@@ -175,6 +176,7 @@ export const InkPad = forwardRef<InkPadHandle, Props>(function InkPad(
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
         if (strokesRef.current.length === 0) t0.current = e.timeStamp;
+        else if (!t0.current) t0.current = e.timeStamp - (strokesRef.current.at(-1)?.at(-1)?.[2] ?? 0);
         current.current = [point(e)];
         draw();
       }}

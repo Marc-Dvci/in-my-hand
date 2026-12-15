@@ -1,9 +1,10 @@
+import { LoadError } from '../components/LoadError';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
 import { BANK_SECTIONS, bounds, glyphFromRow, normalizeCapture, smoothPathData, type Glyph } from '../core';
 import { explain } from '../lib/backend';
-import { addGlyphs, closureVotes, deleteGlyph, getHand, loadBankRows } from '../lib/data';
+import { addGlyphs, closureVotes, deleteGlyph, removeSamples, getHand, loadBankRows } from '../lib/data';
 import { sampleHand, sampleHands } from '../lib/samples';
 import { useSession } from '../lib/session';
 import { useLoad } from '../lib/useLoad';
@@ -30,9 +31,9 @@ export function Bank() {
   const [current, setCurrent] = useState<string>('a');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const pads = [useRef<InkPadHandle>(null), useRef<InkPadHandle>(null), useRef<InkPadHandle>(null)];
+  const pads = useRef<(InkPadHandle | null)[]>([]);
 
-  const { data, reload } = useLoad(async () => {
+  const { data, reload, error } = useLoad(async () => {
     const hand = await getHand(db, me);
     if (!hand) return { hand: null, glyphs: [] as Glyph[], closed: false, samples: [] };
     const [rows, votes, samples] = await Promise.all([loadBankRows(db, me), closureVotes(db, me), sampleHands()]);
@@ -45,6 +46,7 @@ export function Bank() {
     return m;
   }, [data]);
 
+  if (error) return <LoadError error={error} reload={reload} />;
   if (!data) return <div className="shell">Loading…</div>;
   if (!data.hand) {
     return (
@@ -72,8 +74,8 @@ export function Bank() {
     setBusy(true);
     setMessage('');
     try {
-      const items = pads
-        .map((p) => p.current?.strokes() ?? [])
+      const items = pads.current
+        .map((p) => p?.strokes() ?? [])
         .filter((s) => s.length > 0)
         .map((strokes) => ({ ch: current, n: normalizeCapture(strokes, { baselineY: BASELINE, xHeightPx: XH }), source: 'written' as const }));
       if (items.length === 0) {
@@ -81,7 +83,7 @@ export function Bank() {
         return;
       }
       await addGlyphs(db, items);
-      pads.forEach((p) => p.current?.clear());
+      pads.current.forEach((p) => p?.clear());
       await reload();
       setCurrent(nextChar());
     } catch (e) {
@@ -106,13 +108,15 @@ export function Bank() {
     }
   }
 
+  const samples = data.glyphs.filter((g) => g.source === 'sample').length;
+  const extras = [...byChar.keys()].filter((ch) => !BANK_SECTIONS.some((s) => s.chars.includes(ch)));
   const variants = byChar.get(current) ?? [];
   return (
     <div className="shell">
       <h1>My hand</h1>
       <p className="lede">
-        Write each letter as you usually do, sitting on the dark line. Three times is best: no two of your letters are
-        the same, and the cards use that.
+        One example is enough. Put each letter on the dark line. Save more versions to vary repeated letters.
+        Or <Link to="/write">start with a message</Link> and draw just the letters it needs.
       </p>
 
       <section className="two" style={{ alignItems: 'start' }}>
@@ -121,9 +125,9 @@ export function Bank() {
             Write “<span style={{ fontFamily: 'var(--display)' }}>{current}</span>”
           </h2>
           <div className="boxes">
-            {pads.map((ref, i) => (
+            {[0, 1, 2].map((i) => (
               <div className="pad-wrap" key={`${current}-${i}`}>
-                <InkPad ref={ref} height={BOX_H} box={{ baselineY: BASELINE, xHeight: XH }} penWidth={3} ariaLabel={`Box ${i + 1} for the letter ${current}`} />
+                <InkPad ref={(node) => { pads.current[i] = node; }} height={BOX_H} box={{ baselineY: BASELINE, xHeight: XH }} penWidth={3} ariaLabel={`Box ${i + 1} for the letter ${current}`} />
               </div>
             ))}
           </div>
@@ -131,7 +135,7 @@ export function Bank() {
             <button className="btn" onClick={save} disabled={busy}>
               Keep these
             </button>
-            <button className="btn ghost" onClick={() => pads.forEach((p) => p.current?.clear())} disabled={busy}>
+            <button className="btn ghost" onClick={() => pads.current.forEach((p) => p?.clear())} disabled={busy}>
               Clear
             </button>
             <button className="btn quiet" onClick={() => setCurrent(nextChar())}>
@@ -145,13 +149,13 @@ export function Bank() {
               <div className="row">
                 {variants.map((g) => (
                   <span key={g.id} className="row" style={{ gap: 2 }}>
-                    <GlyphPreview g={g} />
+                    <GlyphPreview g={g} /> <small>{g.source}</small>
                     <button
                       className="btn quiet small"
                       aria-label={`Remove this ${current}`}
                       onClick={async () => {
-                        await deleteGlyph(db, g.id);
-                        await reload();
+                        if (!window.confirm('Remove this version from future cards?')) return;
+                        try { await deleteGlyph(db, g.id); await reload(); } catch (e) { setMessage(explain(e)); }
                       }}
                     >
                       ×
@@ -163,7 +167,7 @@ export function Bank() {
           )}
         </div>
         <div>
-          {BANK_SECTIONS.map((s) => (
+          {[...BANK_SECTIONS, ...(extras.length ? [{ id: 'other', title: 'Other characters', chars: extras }] : [])].map((s) => (
             <div key={s.id} style={{ marginBottom: 18 }}>
               <h3>{s.title}</h3>
               <div className="letter-grid">
@@ -188,11 +192,17 @@ export function Bank() {
         <h2>Lend your bank a sample hand</h2>
         <p className="muted">
           To try the app before writing your own letters, add the letters of a writer from the UJI Pen Characters set
-          (CC BY 4.0). They are marked as sample letters in your bank, and you can remove them any time.
+          (CC BY 4.0). They are marked as sample letters in your bank, and you can remove them any time. Captured letters take priority, followed by accepted traces. Remove an existing sample before adding another.
         </p>
         <div className="row">
+          {samples > 0 && <button className="btn ghost" disabled={busy} onClick={async () => {
+            if (!window.confirm('Remove all sample letters? Captured letters, traces and approved cards stay intact.')) return;
+            setBusy(true);
+            try { await removeSamples(db, me); await reload(); setMessage('Sample letters removed.'); }
+            catch (e) { setMessage(explain(e)); } finally { setBusy(false); }
+          }}>Remove all {samples} sample letters</button>}
           {data.samples.map((h) => (
-            <button key={h.id} className="btn ghost" disabled={busy} onClick={() => adopt(h.id)}>
+            <button key={h.id} className="btn ghost" disabled={busy || samples > 0} onClick={() => adopt(h.id)}>
               {h.name}
             </button>
           ))}

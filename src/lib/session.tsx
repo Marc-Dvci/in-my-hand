@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { backend, type Backend } from './backend';
+import { createContext, useContext } from 'react';
+import type { Backend } from './backend';
 
 export interface Identity {
   key: string;
@@ -10,7 +10,7 @@ export interface Identity {
   demo?: boolean;
 }
 
-interface SessionState {
+export interface SessionState {
   ready: boolean;
   identities: Identity[];
   active: Identity | null;
@@ -21,87 +21,7 @@ interface SessionState {
   signOutAll: () => Promise<void>;
 }
 
-const STORE = 'imh:identities';
-const ACTIVE = 'imh:active';
-
-const Ctx = createContext<SessionState | null>(null);
-
-function readStore(): Identity[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(STORE) ?? '[]');
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-}
-
-export function SessionProvider({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false);
-  const [identities, setIdentities] = useState<Identity[]>([]);
-  const [activeKey, setActiveKey] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      const stored = readStore();
-      const live: Identity[] = [];
-      for (const id of stored) {
-        const { data } = await backend(id.key).auth.getSession();
-        if (data.session?.user?.id === id.userId) live.push(id);
-      }
-      if (!alive) return;
-      localStorage.setItem(STORE, JSON.stringify(live));
-      const want = localStorage.getItem(ACTIVE);
-      setIdentities(live);
-      setActiveKey(live.find((i) => i.key === want)?.key ?? live[0]?.key ?? null);
-      setReady(true);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const persist = (list: Identity[], key: string | null) => {
-    localStorage.setItem(STORE, JSON.stringify(list));
-    if (key) localStorage.setItem(ACTIVE, key);
-    else localStorage.removeItem(ACTIVE);
-    setIdentities(list);
-    setActiveKey(key);
-  };
-
-  const add = useCallback((id: Identity) => {
-    const list = [...readStore().filter((i) => i.key !== id.key), id];
-    persist(list, id.key);
-  }, []);
-
-  const setActive = useCallback((key: string) => {
-    localStorage.setItem(ACTIVE, key);
-    setActiveKey(key);
-  }, []);
-
-  const signOut = useCallback(
-    async (key?: string) => {
-      const k = key ?? activeKey;
-      if (!k) return;
-      await backend(k).auth.signOut();
-      const list = readStore().filter((i) => i.key !== k);
-      persist(list, list[0]?.key ?? null);
-    },
-    [activeKey],
-  );
-
-  const signOutAll = useCallback(async () => {
-    for (const i of readStore()) await backend(i.key).auth.signOut();
-    persist([], null);
-  }, []);
-
-  const active = identities.find((i) => i.key === activeKey) ?? null;
-  const value = useMemo<SessionState>(
-    () => ({ ready, identities, active, db: backend(active?.key ?? 'imh'), setActive, add, signOut, signOutAll }),
-    [ready, identities, active, setActive, add, signOut, signOutAll],
-  );
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
-}
+export const Ctx = createContext<SessionState | null>(null);
 
 export function useSession(): SessionState {
   const v = useContext(Ctx);

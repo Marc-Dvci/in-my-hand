@@ -1,5 +1,5 @@
 /**
- * The owner's name and initials are never written in their hand. The database enforces this
+ * Filter configured names and initials from messages. The database enforces this
  * on every card (private.signature_hit); this mirror lets the page say so before saving.
  */
 export function signatureHit(text: string, words: string[]): string | null {

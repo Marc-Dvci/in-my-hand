@@ -1,3 +1,4 @@
+import { LoadError } from '../components/LoadError';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { BANK_SECTIONS, signatureWordsFor } from '../core';
@@ -5,12 +6,12 @@ import { explain } from '../lib/backend';
 import { dateText, pct } from '../lib/cards';
 import { bankCoverage, closureVotes, createHand, getHand, listCards, myMemberships, type Card } from '../lib/data';
 import { useSession } from '../lib/session';
-import { useLoad } from '../lib/useLoad';
+import { useLoad, useClock } from '../lib/useLoad';
 
 const ALL_CHARS = BANK_SECTIONS.flatMap((s) => s.chars);
 
-export function CardRow({ card, names, me }: { card: Card; names: Record<string, string>; me: string }) {
-  const sealed = card.status === 'approved' && card.open_at && new Date(card.open_at) > new Date();
+export function CardRow({ card, names, me, now }: { now: number; card: Card; names: Record<string, string>; me: string }) {
+  const sealed = card.status === 'approved' && card.open_at && Date.parse(card.open_at) > now;
   return (
     <li>
       <div className="grow">
@@ -23,23 +24,25 @@ export function CardRow({ card, names, me }: { card: Card; names: Record<string,
         </span>
       </div>
       {card.status === 'draft' && <span className="tag draft">Waiting for approval</span>}
-      {card.status === 'approved' && !sealed && <span className="tag ok">Approved · {pct(card.real_share)} own strokes</span>}
+      {card.status === 'approved' && !sealed && <span className="tag ok">Approved · {pct(card.real_share)} from stored letters</span>}
       {sealed && <span className="tag seal">Sealed until {dateText(card.open_at)}</span>}
     </li>
   );
 }
 
 export function Home() {
+  const now = useClock();
   const { active, db } = useSession();
   const me = active!.userId;
   const [error, setError] = useState('');
-  const { data, reload } = useLoad(async () => {
+  const { data, reload, error: loadError } = useLoad(async () => {
     const [hand, memberships, cards] = await Promise.all([getHand(db, me), myMemberships(db, me), listCards(db)]);
     const coverage = hand ? await bankCoverage(db, me) : {};
     const votes = hand ? await closureVotes(db, me) : [];
     return { hand, memberships, cards, coverage, votes };
   }, [db, me]);
 
+  if (loadError) return <LoadError error={loadError} reload={reload} />;
   if (!data) return <div className="shell">Loading…</div>;
   const { hand, memberships, cards, coverage, votes } = data;
   const names: Record<string, string> = {};
@@ -74,6 +77,14 @@ export function Home() {
   return (
     <div className="shell">
       <h1>Hello, {active!.name.replace(/ \(.*\)$/, '')}</h1>
+      {active?.demo && <div className="say">
+        <strong>Demo family · Jean starts with UJI-W11 sample handwriting.</strong>
+        {hand ? <>
+          {waiting.length > 0 && <p><Link to={'/cards/' + waiting[0].id}>Open the family draft for {waiting[0].recipient}</Link> to review it as Jean. Switch to Léa above to compare permissions.</p>}
+          <Link to="/write?sample=charcot-1879-metzger">Try reading a date from 1869</Link>
+        </> : <p>You can draft a message here. Switch to Jean above to review and approve it.</p>}
+        <div className="small">Use fictional messages. Anyone using this browser can switch between these accounts.</div>
+      </div>}
       {hand && votes.length >= 2 && (
         <p className="say guard">Your family closed this hand. No new card can be written in it.</p>
       )}
@@ -102,7 +113,7 @@ export function Home() {
             ) : (
               <ul className="lines-list">
                 {waiting.map((c) => (
-                  <CardRow key={c.id} card={c} names={names} me={me} />
+                  <CardRow key={c.id} card={c} names={names} me={me} now={now} />
                 ))}
               </ul>
             )}
@@ -131,7 +142,7 @@ export function Home() {
         ) : (
           <ul className="lines-list">
             {cards.map((c) => (
-              <CardRow key={c.id} card={c} names={names} me={me} />
+              <CardRow key={c.id} card={c} names={names} me={me} now={now} />
             ))}
           </ul>
         )}
@@ -165,7 +176,7 @@ function NewHand({ onCreate, helping }: { onCreate: (name: string, full: string,
         <div>
           <label htmlFor="full">Your full name</label>
           <input id="full" name="full" type="text" maxLength={80} placeholder="Jean Martin" />
-          <p className="field-note">Your name and initials will never be written in your hand, so no one can make your signature with it.</p>
+          <p className="field-note">Cards are checked for these names and initials. Keep your signature out of your letter bank.</p>
         </div>
         <label className="row" style={{ fontWeight: 400 }}>
           <input type="checkbox" name="joined" /> I join my letters (joined, cursive writing)

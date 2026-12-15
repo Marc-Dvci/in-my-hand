@@ -18,16 +18,30 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
         setError('');
       }
     } catch (e) {
-      if (id === run.current) setError(explain(e));
+      if (id === run.current) {
+        setData(null);
+        setError(explain(e));
+      }
     } finally {
       if (id === run.current) setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Callers supply a fixed-length dependency tuple, as with useEffect.
+    // oxlint-disable-next-line react/use-memo, react/exhaustive-deps
   }, deps);
 
   useEffect(() => {
     void reload();
+    return () => { run.current += 1; };
   }, [reload]);
 
-  return { data, error, loading, reload, setData };
+  return { data, error, loading, reload };
+}
+
+export function useClock() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
 }

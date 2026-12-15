@@ -1,3 +1,4 @@
+import { LoadError } from '../components/LoadError';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
@@ -20,7 +21,7 @@ export interface TraceTask {
 }
 
 /** For each missing character, the first word of the transcript that contains it. */
-export function traceTasks(lines: LetterLine[], missing: string[]): TraceTask[] {
+function traceTasks(lines: LetterLine[], missing: string[]): TraceTask[] {
   const out: TraceTask[] = [];
   for (const ch of missing) {
     let found: TraceTask | null = null;
@@ -167,6 +168,7 @@ export function Letter() {
     return traceTasks(data.page.transcript.lines, missing);
   }, [data]);
 
+  if (error) return <LoadError error={error} reload={reload} />;
   if (!data) return <div className="shell">{loading ? 'Loading…' : error || 'This letter does not exist, or it is not yours to see.'}</div>;
   const { page, name, closed, role } = data;
   const lines = page.transcript?.lines ?? [];
@@ -175,14 +177,19 @@ export function Letter() {
   async function read() {
     setBusy(true);
     setNote('');
-    const res = await readHandwriting(active!.key, page.image, 'letter');
-    if (res.ok) {
-      await savePageTranscript(db, page.id, { lines: res.lines.map((l) => ({ text: l.text, words: l.words.map((w) => ({ text: w.text })), confidence: l.confidence, box: l.box })), model: res.model });
+    try {
+      const res = await readHandwriting(active!.key, page.image, 'letter');
+      if (!res.ok) return setNote(res.message);
+      if (!res.lines.length) return setNote('No lines found. Try a clearer photo.');
+      await savePageTranscript(db, page.id, {
+        lines: res.lines.map((l) => ({ text: l.text, words: l.words.map((w) => ({ text: w.text })), confidence: l.confidence, box: l.box })),
+        model: res.model,
+      });
       await reload();
-    } else {
-      setNote(res.message);
-    }
-    setBusy(false);
+      if (res.checked === false) setNote('Only one reader answered. Compare every line with the photo.');
+    } catch (e) {
+      setNote(explain(e));
+    } finally { setBusy(false); }
   }
 
   return (
@@ -198,10 +205,10 @@ export function Letter() {
         <div>
           {lines.length === 0 ? (
             <>
-              <p>Read the letter to make it searchable and to find the letters {name}'s hand is missing.</p>
-              <button className="btn" onClick={read} disabled={busy}>
+              <p>Reading sends the photo to Amazon Bedrock and saves a searchable transcript for the family.</p>
+              {role === 'owner' || page.added_by === active!.userId ? <button className="btn" onClick={read} disabled={busy}>
                 {busy ? 'Reading…' : 'Read this letter'}
-              </button>
+              </button> : <p>The owner or uploader can request a reading.</p>}
             </>
           ) : (
             <>

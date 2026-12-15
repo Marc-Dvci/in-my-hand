@@ -1,7 +1,8 @@
-import { Bank, glyphFromRow, type CardLayout, type CardLine, type Glyph, type GlyphRow, type NormalizedGlyph } from '../core';
+import { Bank, glyphFromRow, type CardLayout, type CardLine, type Glyph, type GlyphRow, type InkLengths, type NormalizedGlyph } from '../core';
 import { backend, type Backend } from './backend';
 
 export interface Hand {
+  demo_created_at?: string | null;
   owner_id: string;
   display_name: string;
   signature_words: string[];
@@ -30,6 +31,7 @@ export interface Card {
   approved_at: string | null;
   open_at: string | null;
   real_share: number | null;
+  ink_mm: InkLengths | null;
   created_at: string;
   updated_at: string;
 }
@@ -37,6 +39,7 @@ export interface Card {
 export interface CardBody {
   lines: CardLine[];
   joined?: boolean;
+  size?: 'a6' | 'a5' | 'postcard';
 }
 
 export interface CardContent {
@@ -110,7 +113,7 @@ export async function getHand(db: Backend, ownerId: string): Promise<Hand | null
   return must(await db.from('hands').select('*').eq('owner_id', ownerId).maybeSingle()) as Hand | null;
 }
 
-export async function createHand(db: Backend, h: { display_name: string; signature_words: string[]; joined: boolean }): Promise<Hand> {
+export async function createHand(db: Backend, h: Pick<Hand, 'display_name' | 'signature_words' | 'joined' | 'demo_created_at'>): Promise<Hand> {
   return must(await db.from('hands').insert(h).select().single()) as Hand;
 }
 
@@ -138,7 +141,7 @@ export async function loadBankRows(db: Backend, ownerId: string): Promise<GlyphR
   const out: GlyphRow[] = [];
   for (let from = 0; ; from += 1000) {
     const rows = must(
-      await db.from('glyphs').select('id, ch, strokes, width, top, bottom, ink_length, source').eq('owner_id', ownerId).order('id').range(from, from + 999),
+      await db.from('glyphs').select('id, ch, strokes, width, top, bottom, ink_length, source, source_note').eq('owner_id', ownerId).order('id').range(from, from + 999),
     ) as GlyphRow[];
     out.push(...rows);
     if (rows.length < 1000) break;
@@ -168,6 +171,18 @@ export async function addGlyphs(
     }));
     must(await db.from('glyphs').insert(batch));
   }
+}
+
+export async function removeSamples(db: Backend, ownerId: string): Promise<void> {
+  must(await db.from('glyphs').delete().eq('owner_id', ownerId).eq('source', 'sample'));
+}
+
+export async function deletePage(db: Backend, id: number): Promise<void> {
+  must(await db.from('letter_pages').delete().eq('id', id).select('id').single());
+}
+
+export async function replaceLink(db: Backend, id: number): Promise<void> {
+  must(await db.rpc('rotate_card_link', { p_card_id: id }));
 }
 
 export async function deleteGlyph(db: Backend, id: string): Promise<void> {
@@ -207,13 +222,14 @@ export async function createDraft(
   return card;
 }
 
-export async function saveRender(db: Backend, cardId: number, render: CardLayout): Promise<void> {
-  must(await db.from('card_content').update({ render }).eq('card_id', cardId).select());
+export async function editDraft(db: Backend, cardId: number, body: CardBody, plainText: string) {
+  must(await db.from('card_content').update({ body, plain_text: plainText, render: null }).eq('card_id',cardId).select('card_id').single());
 }
 
-export async function approveCard(db: Backend, cardId: number, openAt: string | null): Promise<Card> {
-  const rows = must(await db.from('cards').update({ status: 'approved', open_at: openAt }).eq('id', cardId).select()) as Card[];
-  if (rows.length === 0) throw new Error('Only the owner approves a card');
+/** Both writes share one transaction. A refused approval leaves a text-only draft. */
+export async function approveCard(db: Backend, cardId: number, render: CardLayout, openAt: string | null): Promise<Card> {
+  const rows = must(await db.rpc('approve_inked_card', { p_card_id: cardId, p_render: render, p_open_at: openAt })) as Card[];
+  if (!rows.length) throw new Error('Only the owner approves a card');
   return rows[0];
 }
 
@@ -308,17 +324,20 @@ export interface CardCheck {
   approved_at: string | null;
   sealed_until: string | null;
   real_share: number | null;
+  ink_mm: InkLengths | null;
   hand_closed: boolean;
 }
 
 export interface OpenedCard {
+  check_code: string;
   code: string;
   owner_name: string;
   recipient: string | null;
   approved_at: string;
   body: CardBody;
   render: CardLayout;
-  real_share: number;
+  real_share: number | null;
+  ink_mm: InkLengths | null;
 }
 
 /** Public reads through a client that is never signed in. */

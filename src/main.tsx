@@ -2,7 +2,8 @@ import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/Layout';
-import { SessionProvider, useSession } from './lib/session';
+import { SessionProvider } from './lib/SessionProvider';
+import { useSession } from './lib/session';
 import { Bank } from './pages/Bank';
 import { CardPage } from './pages/CardPage';
 import { Family, Join } from './pages/Family';
@@ -16,7 +17,7 @@ import { Start } from './pages/Start';
 import { Write } from './pages/Write';
 import './styles.css';
 
-function Private({ children }: { children: ReactNode }) {
+export function Private({ children }: { children: ReactNode }) {
   const { ready, active } = useSession();
   const loc = useLocation();
   if (!ready) return <div className="shell">Checking sign-in…</div>;
@@ -24,7 +25,7 @@ function Private({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function Root() {
+export function Root() {
   const { ready, active } = useSession();
   if (ready && active) return <Navigate to="/home" replace />;
   return <Landing />;

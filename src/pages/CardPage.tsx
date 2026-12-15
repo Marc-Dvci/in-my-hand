@@ -1,20 +1,27 @@
+import { LoadError } from '../components/LoadError';
+import { CardReview } from '../components/CardReview';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { CardView, ShareMeter } from '../components/CardView';
 import { layoutToPlotterSvg, plainText, type CardLayout } from '../core';
 import { explain } from '../lib/backend';
-import { dateText, renderCard } from '../lib/cards';
-import { approveCard, deleteCard, getCard, getHand, loadBank, myMemberships, saveRender } from '../lib/data';
+import { dateText, readyForApproval, renderCard } from '../lib/cards';
+import { approveCard, deleteCard, getCard, getHand, loadBank, replaceLink, myMemberships } from '../lib/data';
 import { download } from '../lib/ink';
 import { useSession } from '../lib/session';
-import { useLoad } from '../lib/useLoad';
+import { useClock, useLoad } from '../lib/useLoad';
 
 export function CardActions({ layout, code, checkCode }: { layout: CardLayout; code: string; checkCode: string }) {
   const [copied, setCopied] = useState('');
+  const [manual, setManual] = useState('');
   const origin = window.location.origin;
   const copy = async (what: string, url: string) => {
-    await navigator.clipboard?.writeText(url);
-    setCopied(what);
+    setCopied('');
+    setManual('');
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(what);
+    } catch { setManual(url); }
   };
   return (
     <div className="stack" style={{ marginTop: 20 }}>
@@ -24,11 +31,11 @@ export function CardActions({ layout, code, checkCode }: { layout: CardLayout; c
         </button>
         <button className="btn ghost" onClick={async () => {
             const { layoutToPdf } = await import('../lib/pdf');
-            download(`in-my-hand-${code}.pdf`, layoutToPdf(layout));
+            download(`in-my-hand.pdf`, layoutToPdf(layout));
           }}>
           Download PDF
         </button>
-        <button className="btn ghost" onClick={() => download(`in-my-hand-${code}-plotter.svg`, layoutToPlotterSvg(layout), 'image/svg+xml')}>
+        <button className="btn ghost" onClick={() => download(`in-my-hand-plotter.svg`, layoutToPlotterSvg(layout), 'image/svg+xml')}>
           Pen plotter file (SVG)
         </button>
       </div>
@@ -36,12 +43,17 @@ export function CardActions({ layout, code, checkCode }: { layout: CardLayout; c
         <button className="btn quiet" onClick={() => copy('open', `${origin}/card/${code}`)}>
           Copy the link to send
         </button>
+        {checkCode && checkCode !== code && <>
         <button className="btn quiet" onClick={() => copy('check', `${origin}/check/${checkCode}`)}>
           Copy the check link
         </button>
         <Link className="btn quiet" to={`/check/${checkCode}`}>
           Open the check page
         </Link>
+        </>}
+        {manual && <label role="status">Copy this link manually
+          <input type="text" readOnly value={manual} onFocus={(e) => e.target.select()} />
+        </label>}
         {copied && (
           <span className="muted small" role="status">
             {copied === 'open' ? 'Card link copied.' : 'Check link copied.'}
@@ -57,6 +69,7 @@ export function CardPage() {
   const { active, db } = useSession();
   const me = active!.userId;
   const navigate = useNavigate();
+  const now = useClock();
   const [preview, setPreview] = useState<CardLayout | null>(null);
   const [showOther, setShowOther] = useState(false);
   const [sealOn, setSealOn] = useState(false);
@@ -71,12 +84,23 @@ export function CardPage() {
     return { ...found, ownerName: hand?.display_name ?? memberships.find((m) => m.owner_id === found.card.owner_id)?.hand?.display_name ?? 'the owner', hand };
   }, [db, id, me]);
 
+  if (error) return <LoadError error={error} reload={reload} />;
   if (!data) return <div className="shell">{loading ? 'Loading…' : error || 'This card does not exist, or it is not yours to see.'}</div>;
   const { card, content, ownerName, hand } = data;
   const isOwner = card.owner_id === me;
-  const sealed = card.status === 'approved' && card.open_at !== null && new Date(card.open_at) > new Date();
+  const sealed = card.status === 'approved' && card.open_at !== null && Date.parse(card.open_at) > now;
   const layout = content?.render ?? null;
 
+  const minDate = new Date(now + 86400000).toISOString().slice(0, 10);
+  async function rotate() {
+    if (!window.confirm('Replace the opening link? The old link stops working. Copies already saved by readers stay with them.')) return;
+    setBusy(true);
+    try {
+      await replaceLink(db, card.id);
+      await reload();
+      setNote('Opening link replaced. The check link stays the same.');
+    } catch (e) { setNote(explain(e)); } finally { setBusy(false); }
+  }
   async function ink() {
     setBusy(true);
     setNote('');
@@ -91,12 +115,11 @@ export function CardPage() {
   }
 
   async function approve() {
-    if (!preview) return;
+    if (!preview || !readyForApproval(preview)) return;
     setBusy(true);
     setNote('');
     try {
-      await saveRender(db, card.id, preview);
-      await approveCard(db, card.id, sealOn && sealDate ? new Date(`${sealDate}T08:00:00Z`).toISOString() : null);
+      await approveCard(db, card.id, preview, sealOn && sealDate ? new Date(`${sealDate}T08:00:00Z`).toISOString() : null);
       setPreview(null);
       await reload();
       window.scrollTo({ top: 0 });
@@ -110,7 +133,7 @@ export function CardPage() {
   return (
     <div className="shell">
       <p className="muted small">
-        <Link to="/home">Home</Link> / card {card.code}
+        <Link to="/home">Home</Link> / card {card.id}
       </p>
       <h1>{card.recipient ? `To ${card.recipient}` : 'A card'}</h1>
       <p className="muted">
@@ -120,8 +143,7 @@ export function CardPage() {
       {sealed && (
         <section className="narrow">
           <p className="say guard">
-            Sealed until <strong>{dateText(card.open_at)}</strong>. Nobody can read this card before then: not the
-            family, not {isOwner ? 'you' : ownerName}. The database will not return its words or its ink until that day.
+            Sealed until <strong>{dateText(card.open_at)}</strong>. The database withholds the message until it opens. Anyone with the opening link can read it after that.
           </p>
           <p>
             Approved by {ownerName} on {dateText(card.approved_at)}. Anyone can check it at{' '}
@@ -137,16 +159,22 @@ export function CardPage() {
           </div>
           <div className="card-meta">
             <span className="tag ok">Approved by {ownerName} on {dateText(card.approved_at)}</span>
-            <ShareMeter share={layout.realShare} />
-            {layout.realShare < 1 && (
+            <ShareMeter share={card.real_share} lengths={card.ink_mm} />
+            {card.real_share !== null && card.real_share < 1 && (
               <label className="row" style={{ margin: 0, fontWeight: 400 }}>
                 <input type="checkbox" checked={showOther} onChange={(e) => setShowOther(e.target.checked)} /> Show the joining ink
               </label>
             )}
           </div>
-          <CardActions layout={layout} code={card.code} checkCode={card.check_code} />
+          <CardActions key={card.code} layout={layout} code={card.code} checkCode={card.check_code} />
         </section>
       )}
+
+      {isOwner && card.status === 'approved' && <div className="stack">
+        {sealed && <label>Opening link for the recipient<input type="text" readOnly onFocus={(e) => e.target.select()} value={window.location.origin + '/card/' + card.code} /></label>}
+        <button className="btn quiet" disabled={busy} onClick={rotate}>Replace opening link</button>
+      </div>}
+      {card.status === 'approved' && !sealed && !layout && <button className="btn" onClick={reload}>Reload the released card</button>}
 
       {card.status === 'draft' && content && (
         <section className="two" style={{ alignItems: 'start' }}>
@@ -162,12 +190,13 @@ export function CardPage() {
               </p>
             )}
             <div className="row">
+              {isOwner && <Link className="btn ghost" to={'/write?draft=' + card.id}>Edit this draft</Link>}
               {(isOwner || card.author_id === me) && (
                 <button
                   className="btn quiet"
                   onClick={async () => {
-                    await deleteCard(db, card.id);
-                    navigate('/home');
+                    if (!window.confirm('Delete this draft?')) return;
+                    try { await deleteCard(db, card.id); navigate('/home'); } catch (e) { setNote(explain(e)); }
                   }}
                 >
                   Delete this draft
@@ -184,21 +213,13 @@ export function CardPage() {
                 </button>
               ) : (
                 <>
-                  <CardView layout={preview} label="Preview of the card in your hand" />
-                  <div className="card-meta">
-                    <ShareMeter share={preview.realShare} />
-                  </div>
-                  {preview.missing.length > 0 && (
-                    <p className="say warn">
-                      Your hand has no {preview.missing.map((c) => `“${c}”`).join(', ')} yet. A card is approved once every letter of it is in your hand.
-                    </p>
-                  )}
+                  <CardReview layout={preview} refresh={ink} lock={setBusy} />
                   <label className="row" style={{ fontWeight: 400, marginTop: 12 }}>
                     <input type="checkbox" checked={sealOn} onChange={(e) => setSealOn(e.target.checked)} /> Seal it until a date
                   </label>
-                  {sealOn && <input type="date" aria-label="Opens on" value={sealDate} min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)} onChange={(e) => setSealDate(e.target.value)} />}
+                  {sealOn && <input type="date" aria-label="Opens on" value={sealDate} min={minDate} onChange={(e) => setSealDate(e.target.value)} />}
                   <div className="row" style={{ marginTop: 12 }}>
-                    <button className="btn" onClick={approve} disabled={busy || (sealOn && !sealDate) || preview.missing.length > 0}>
+                    <button className="btn" onClick={approve} disabled={busy || (sealOn && sealDate < minDate) || !readyForApproval(preview)}>
                       {sealOn ? 'Approve and seal' : 'Approve this card'}
                     </button>
                   </div>
@@ -208,7 +229,7 @@ export function CardPage() {
           )}
         </section>
       )}
-      {note && <p className="say warn">{note}</p>}
+      {note && <p className="say" role="status">{note}</p>}
     </div>
   );
 }

@@ -1,6 +1,10 @@
 import { compactLayout, layoutCard, plainText, seedFrom, type Bank, type CardLayout, type CardLine } from '../core';
 import type { Backend } from './backend';
-import { approveCard, createDraft, saveRender, type Card, type CardBody } from './data';
+import { approveCard, createDraft, type Card, type CardBody } from './data';
+
+export function readyForApproval(layout: CardLayout) {
+  return layout.totalLength > 0 && !layout.missing.length && !layout.fallbacks.length && !layout.overflow;
+}
 
 export const CARD_SIZES = {
   a6: { label: 'A6 card, 148 × 105 mm', widthMm: 148, heightMm: 105 },
@@ -11,14 +15,14 @@ export const CARD_SIZES = {
 export type CardSize = keyof typeof CARD_SIZES;
 
 /** Lays a card out in the owner's hand. The seed comes from the words, so a card is stable. */
-export function renderCard(bank: Bank, body: CardBody, size: CardSize = 'a6', seed?: string): CardLayout {
+export function renderCard(bank: Bank, body: CardBody, size: CardSize = body.size ?? 'a6', seed?: string): CardLayout {
   const s = CARD_SIZES[size];
   return compactLayout(
     layoutCard(body.lines, bank, {
       widthMm: s.widthMm,
       heightMm: s.heightMm,
       joined: body.joined ?? false,
-      accentFallback: true,
+      accentFallback: false,
       wrapBelowMm: 3,
       seed: seedFrom(seed ?? plainText(body.lines)),
     }),
@@ -36,8 +40,7 @@ export async function writeAndApprove(
 ): Promise<Card> {
   const body: CardBody = { lines };
   const card = await createDraft(db, { ownerId, recipient, body, plainText: plainText(lines) });
-  await saveRender(db, card.id, renderCard(bank, body));
-  return approveCard(db, card.id, openAt);
+  return approveCard(db, card.id, renderCard(bank, body), openAt);
 }
 
 export function pct(share: number | null | undefined): string {

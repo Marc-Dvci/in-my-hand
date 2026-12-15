@@ -17,7 +17,7 @@ import { getTokenProvider } from '@aws/bedrock-token-generator';
 import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
 import type { Reader } from '../server/app';
 import { chatReader, mantleUrl } from '../server/mantle';
-import { markDoubts, matchedIndexes, wordKey, type Reading } from '../server/reading';
+import { markDoubts, wordKey, type Reading } from '../server/reading';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -62,16 +62,33 @@ export function cer(read: string, truths: string[]): number {
   return Math.min(1, ...truths.map((t) => levenshtein(r, normalise(t)) / [...normalise(t)].length));
 }
 
-/** Which words of a reading are wrong, against the closest accepted reading. */
+/** Word scoring v2. One edit per substitution, insertion or deletion. Standalone punctuation has no word key. */
+export function scoreWords(reading: Reading, truths: string[]) {
+  const tokens = reading.lines.flatMap((l) => l.words.map((w) => wordKey(w.text))).filter(Boolean);
+  return truths.map((truth) => {
+    const expected = normalise(truth).split(/\s+/).map(wordKey).filter(Boolean);
+    let i = tokens.length, j = expected.length;
+    const dp = Array.from({ length: i + 1 }, (_, x) => Array.from({ length: j + 1 }, (_, y) => x + y));
+    for (let x = 1; x <= i; x++) {
+      for (let y = 1; y <= j; y++) {
+        dp[x][y] = Math.min(dp[x-1][y-1] + Number(tokens[x-1] !== expected[y-1]), dp[x-1][y]+1, dp[x][y-1]+1);
+      }
+    }
+    const wrong = tokens.map(() => false);
+    let substitutions = 0, insertions = 0, deletions = 0;
+    const errors = dp[i][j];
+    while (i || j) {
+      if (i && j && tokens[i-1] === expected[j-1]) { i--; j--; }
+      else if (i && j && dp[i][j] === dp[i-1][j-1]+1) { substitutions++; wrong[--i] = true; j--; }
+      else if (i && dp[i][j] === dp[i-1][j]+1) { insertions++; wrong[--i] = true; }
+      else { deletions++; j--; }
+    }
+    return { errors, wrong, substitutions, insertions, deletions, referenceWords: expected.length };
+  }).sort((a,b) => a.errors-b.errors)[0];
+}
+
 export function wrongWords(reading: Reading, truths: string[]): boolean[] {
-  const words = reading.lines.flatMap((l) => l.words.map((w) => wordKey(w.text)));
-  let best: boolean[] = words.map(() => true);
-  for (const t of truths) {
-    const keep = matchedIndexes(words, normalise(t).split(' ').map(wordKey));
-    const wrong = words.map((_, i) => !keep.has(i));
-    if (wrong.filter(Boolean).length < best.filter(Boolean).length) best = wrong;
-  }
-  return best;
+  return scoreWords(reading, truths).wrong;
 }
 
 interface ModelSpec {
@@ -170,6 +187,7 @@ async function main(): Promise<void> {
     [PRIMARY, CHECKER],
     [CHECKER, PRIMARY],
   ].map(([first, second]) => {
+    let substitutions = 0, insertions = 0, deletions = 0, referenceWords = 0;
     let wrong = 0;
     let wrongFlagged = 0;
     let right = 0;
@@ -179,8 +197,13 @@ async function main(): Promise<void> {
         const a = rows.find((r) => r.model === first && r.rep === rep && r.file === s.file)?.reading;
         const b = rows.find((r) => r.model === second && r.rep === rep && r.file === s.file)?.reading;
         if (!a || !b) continue;
-        const flags = markDoubts(a, b).lines.flatMap((l) => l.words.map((w) => w.doubt));
-        wrongWords(a, s.truth).forEach((isWrong, i) => {
+        const flags = markDoubts(a, b).lines.flatMap((l) => l.words.filter((w) => wordKey(w.text)).map((w) => w.doubt));
+        const score = scoreWords(a, s.truth);
+        substitutions += score.substitutions;
+        insertions += score.insertions;
+        deletions += score.deletions;
+        referenceWords += score.referenceWords;
+        score.wrong.forEach((isWrong, i) => {
           if (isWrong) {
             wrong += 1;
             if (flags[i]) wrongFlagged += 1;
@@ -192,7 +215,7 @@ async function main(): Promise<void> {
       }
     }
     console.log(`pair ${first} checked by ${second}: ${wrongFlagged}/${wrong} wrong words flagged, ${rightFlagged}/${right} right words flagged`);
-    return { first, second, wrongWords: wrong, wrongFlagged, rightWords: right, rightFlagged };
+    return { version: 2, first, second, substitutions, insertions, deletions, referenceWords, wrongWords: wrong, wrongFlagged, rightWords: right, rightFlagged };
   });
 
   mkdirSync(join(here, 'results'), { recursive: true });

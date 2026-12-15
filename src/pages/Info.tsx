@@ -15,44 +15,48 @@ export function How() {
         <h2>The bank</h2>
         <p>
           Each letter is written in a ruled box. The app records the pen path itself, point by point, and stores it in
-          units of the writer's own letter height, with the baseline at zero. Three versions of each letter is best:
-          nobody writes the same “e” twice, and a card that repeats one shape looks like a font.
+          units of the writer's own letter height, with the baseline at zero. One version is enough. Extra versions let repeated letters vary.
         </p>
         <p>
-          A family can also rebuild a hand that can no longer write. They photograph old letters; Amazon Bedrock reads
-          them, so the family can search them, and the app points at words that hold the missing characters. A relative
-          traces the letter over the photo, and it enters the bank only when the owner accepts it.
+          With permission, family members can upload photos of old letters. The owner or uploader can ask Amazon Bedrock to read them.
+          A relative can trace a missing character over a photo. The owner decides which traces to accept.
         </p>
       </section>
 
       <section>
+        <h2 id="samples">One message, two sets of letters</h2>
+        <p>Each writer in UJI Pen Characters drew the alphabet twice. Compare the capital L and the shape of the D in these three layouts.</p>
+        <figure style={{margin:0}}>
+          <a href="/shape-study.svg"><img src="/shape-study.svg" alt="Love, Dad. Two cards use separate sets of letters from UJI-W11. The third uses UJI-W02." /></a>
+          <figcaption className="small muted">Cards assembled from individual letters. <Link to="/credits">UJI Pen Characters · CC BY 4.0</Link></figcaption>
+        </figure>
+        <p>For 59 of 60 writers, the shapes in the first set were closer to that writer’s second set than to the median of the other writers.
+          The comparison used the eight distinct characters in “Love, Dad”. It measures shape consistency. Recognition by relatives remains untested.</p>
+      </section>
+      <section>
         <h2>The card</h2>
         <p>
-          The writer writes as they can. Two vision models on Amazon Bedrock read the writing at the same time: Kimi
-          K2.5 gives the reading, and Qwen3-VL checks it. Code compares the two word by word and highlights every word
-          they read differently, and the writer confirms each line, so the words, line breaks and crossings-out are
-          theirs. The layout then places one banked letter after another,
-          chooses among the versions so no two neighbours repeat, and lets the baseline wander a little, as a hand
+          Writers can type or draw a message. Two vision models on Amazon Bedrock attempt to read the drawing in parallel.
+          Kimi K2.5 supplies the draft. Qwen3-VL supplies another reading. A comparison highlights different words and possible omissions.
+          The writer can pick a reading or type a correction. With one reader, check every line directly against the original. The layout then places one banked letter after another,
+          varies repeated letters when alternatives exist, and lets the baseline wander a little, as a hand
           does. A line too long for the card wraps between words, so the letters keep a natural size. Letters are
-          moved and scaled whole: no point of a stroke is redrawn, and no model draws anything.
+          moved and scaled as whole shapes. The model supplies text only.
         </p>
         <p>
-          Every card reports its <strong>own-stroke share</strong>: the length of ink that comes from the person's
-          strokes, divided by all the ink on the card. Joins between letters of a joined hand, crossing-out lines and
-          underlines are the only other ink. When the owner approves a card, the database checks that every stroke on
-          it is one of the owner's banked strokes, in its order, moved and scaled whole; that the letters of the ink are
-          the card's words, in order, each word on its line and apart from the next; that joins stay short and marks
-          stay level. It then measures the share from the ink itself.
+          The share from stored letters measures path length. New approvals record separate totals for captured letters, accepted traces, sample letters and added marks or joins. Source labels describe how the entries were saved. On approval, the database compares each letter with a stored shape, checks the text and reading order,
+          limits joins and marks, and measures the finished paths.
         </p>
       </section>
 
       <section>
         <h2>How well it reads</h2>
         <p>
-          Nine vision models read 13 samples of real handwriting by people with Parkinson's disease or essential tremor,
-          three times each. On Amazon Bedrock, Kimi K2.5 read 9 of the 13 samples exactly, with a character error rate
-          of 6.2%. With Qwen3-VL checking it, 21 of its 29 wrong words were highlighted for the writer, against 18 of
-          178 right words.
+          Nine models each read 13 public images three times. Kimi matched nine of 13 after normalization on each run, with a mean
+          character error rate of 6.24%. In a separate replay of paired readings, the comparison flagged 39 of 201 returned words.
+          It caught 21 of 23 wrong words and flagged 18 correct words. Standalone punctuation is excluded.
+          Nine images repeat one Finnish sentence. The four historical samples proved harder.
+          These results describe this small set. Always check the full text.
         </p>
       </section>
 
@@ -72,7 +76,7 @@ export function How() {
         <ul>
           <li>AWS Amplify hosting, with a managed PostgreSQL database, sign-in and the Data API</li>
           <li>Row level security policies, triggers and functions for every rule of the guard</li>
-          <li>Amazon Bedrock (Kimi K2.5 and Qwen3-VL) to read handwriting and old letters, with its API key in an Amplify secret</li>
+          <li>Amazon Bedrock (Kimi K2.5 and Qwen3-VL) to read handwriting and old letters, using server-side credentials</li>
           <li>A Node.js API route on Amplify compute for the reading calls</li>
         </ul>
         <p>
@@ -127,7 +131,7 @@ export function Credits() {
         <ul>
           <li>
             Micrographia in Parkinson's disease:{' '}
-            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7428504/">Thomas et al., review (PMC7428504)</a>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7428504/">Kanno et al. (PMC7428504)</a>
           </li>
           <li>
             Cued handwriting training:{' '}

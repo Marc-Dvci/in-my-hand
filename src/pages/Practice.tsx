@@ -1,3 +1,4 @@
+import { LoadError } from '../components/LoadError';
 import { useRef, useState } from 'react';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
 import { measureWriting, type WritingMeasure } from '../core';
@@ -45,7 +46,8 @@ export function Practice() {
   const [last, setLast] = useState<WritingMeasure | null>(null);
   const [note, setNote] = useState('');
   const [prompt, setPrompt] = useState(0);
-  const { data, reload } = useLoad(() => listWritingSessions(db), [db]);
+  const { data, reload, error } = useLoad(() => listWritingSessions(db), [db]);
+  if (error) return <LoadError error={error} reload={reload} />;
   const xh = size === 'off' ? 0 : SIZES[size];
 
   return (

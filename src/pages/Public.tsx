@@ -1,39 +1,41 @@
-import { useParams } from 'react-router';
+import { LoadError } from '../components/LoadError';
+import { Navigate, useParams } from 'react-router';
 import { CardView, ShareMeter } from '../components/CardView';
-import { dateText, pct } from '../lib/cards';
+import { dateText } from '../lib/cards';
 import { checkCard, openCard } from '../lib/data';
 import { useLoad } from '../lib/useLoad';
 import { CardActions } from './CardPage';
 
-/** /check/:code — confirms who wrote a card and that the owner approved it, never its words. */
+/** /check/:code — confirms the approving account, never its words. */
 export function Check() {
   const { code = '' } = useParams();
-  const { data, loading, error } = useLoad(() => checkCard(code), [code]);
+  const { data, loading, error, reload } = useLoad(() => checkCard(code), [code]);
+  if (data?.code && data.code !== code) return <Navigate replace to={`/check/${data.code}`} />;
   return (
     <div className="shell narrow">
       <h1>Check a card</h1>
-      <p className="muted mono">Code {code}</p>
+      <p className="muted mono">{data && `Code ${data.code}`}</p>
       {loading && !data && <p>Checking…</p>}
-      {error && <p className="say warn">{error}</p>}
+      {error && <LoadError error={error} reload={reload} />}
       {!loading && !error && !data && <p className="say warn">No card has this code.</p>}
       {data && (
         <section>
           {data.status === 'approved' ? (
             <p className="say ok" style={{ fontSize: '1.15rem' }}>
-              This card was written in <strong>{data.owner_name}</strong>'s hand and approved by {data.owner_name} on{' '}
-              <strong>{dateText(data.approved_at)}</strong>. {data.real_share !== null && <>{pct(data.real_share)} of its ink is {data.owner_name}'s own strokes.</>}
+              The <strong>{data.owner_name}</strong> account approved this card on <strong>{dateText(data.approved_at)}</strong>.{' '}
+              <ShareMeter share={data.real_share} lengths={data.ink_mm} />
             </p>
           ) : (
             <p className="say warn">This card is a draft. {data.owner_name} has not approved it.</p>
           )}
           {data.sealed_until && (
             <p className="say guard">
-              It is sealed until <strong>{dateText(data.sealed_until)}</strong>. Until then nobody can read it.
+              It is sealed until <strong>{dateText(data.sealed_until)}</strong>. The app withholds the message until then.
             </p>
           )}
           {data.hand_closed && <p className="muted">{data.owner_name}'s hand has since been closed by the family. Cards approved before stay valid.</p>}
           <p className="muted small">
-            This page shows whose hand wrote the card, the approval and its date. It never shows the words.
+            This record confirms account approval. It cannot identify who physically drew each letter. The words stay private.
           </p>
         </section>
       )}
@@ -44,27 +46,27 @@ export function Check() {
 /** /card/:code — the card itself, for whoever holds the link, once approved and once its date has come. */
 export function OpenCard() {
   const { code = '' } = useParams();
-  const { data, loading, error } = useLoad(async () => {
+  const { data, loading, error, reload } = useLoad(async () => {
     const card = await openCard(code);
     return { card, check: card ? null : await checkCard(code) };
   }, [code]);
   return (
     <div className="shell">
       {loading && !data && <p>Opening…</p>}
-      {error && <p className="say warn">{error}</p>}
+      {error && <LoadError error={error} reload={reload} />}
       {data?.card && (
         <section>
           <h1>{data.card.recipient ? `For ${data.card.recipient}` : 'A card for you'}</h1>
           <div className="card-wrap print-area">
-            <CardView layout={data.card.render} label={`A handwritten card from ${data.card.owner_name}`} />
+            <CardView layout={data.card.render} label={`From ${data.card.owner_name}. ${data.card.render.text}`} />
           </div>
           <div className="card-meta">
             <span className="tag ok">
-              In {data.card.owner_name}'s hand, approved {dateText(data.card.approved_at)}
+              Approved by {data.card.owner_name} on {dateText(data.card.approved_at)}
             </span>
-            <ShareMeter share={data.card.real_share ?? data.card.render.realShare} />
+            <ShareMeter share={data.card.real_share} lengths={data.card.ink_mm} />
           </div>
-          <CardActions layout={data.card.render} code={code} checkCode={code} />
+          <CardActions layout={data.card.render} code={code} checkCode={data.card.check_code} />
         </section>
       )}
       {data && !data.card && (

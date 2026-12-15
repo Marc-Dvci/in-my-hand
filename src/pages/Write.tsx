@@ -1,19 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { CardView, ShareMeter } from '../components/CardView';
+import { LoadError } from '../components/LoadError';
+import { CardReview } from '../components/CardReview';
+import { moveGaps, wordsOf, type EditableWord } from '../core/alignment';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
 import { linePlacement, linesFromTyped, measureWriting, plainText, segmentLines, signatureHit, toCardLines, type CardLayout, type CardLine, type Stroke } from '../core';
 import { explain } from '../lib/backend';
 import { readHandwriting, type ReadLine } from '../lib/api';
-import { CARD_SIZES, renderCard, type CardSize } from '../lib/cards';
-import { addWritingSession, approveCard, createDraft, getHand, loadBank, myMemberships, saveRender, type Hand } from '../lib/data';
+import { CARD_SIZES, readyForApproval, renderCard, type CardSize } from '../lib/cards';
+import { addWritingSession, approveCard, createDraft, editDraft, getCard, getHand, loadBank, myMemberships, type Hand } from '../lib/data';
 import { photoLines, strokesToPng, urlToDataUrl } from '../lib/ink';
 import { IMPAIRED_SAMPLES } from '../lib/samples';
 import { useSession } from '../lib/session';
-import { useLoad } from '../lib/useLoad';
+import { useClock, useLoad } from '../lib/useLoad';
 
 interface EditLine {
-  words: { text: string; crossed: boolean; underlined: boolean; doubt?: boolean }[];
+  words: EditableWord[];
+  gaps?: ReadLine['gaps'];
+  edited?: boolean;
   image?: string;
   /** The line as the writer is typing it, spaces included; the words are read from it. */
   raw?: string;
@@ -22,38 +26,47 @@ interface EditLine {
 const GUIDE_SIZES = { small: 22, medium: 34, large: 50 } as const;
 
 function toEdit(r: ReadLine, image?: string): EditLine {
-  return { words: r.words.map((w) => ({ text: w.text, crossed: !!w.crossed, underlined: !!w.underlined, doubt: !!w.doubt })), image };
-}
-
-function wordsOf(text: string, prev: EditLine['words']): EditLine['words'] {
-  return text
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((t, i) => ({
-      text: t,
-      crossed: prev[i]?.text === t ? prev[i].crossed : false,
-      underlined: prev[i]?.text === t ? prev[i].underlined : false,
-      doubt: prev[i]?.text === t ? prev[i].doubt : false,
-    }));
+  return { words: r.words, gaps: r.gaps, image };
 }
 
 export function Write() {
+  const { active, db } = useSession();
+  const [params] = useSearchParams();
+  const id = Number(params.get('draft'));
+  const { data, error, reload } = useLoad(async () => {
+    const found = id ? await getCard(db, id) : null;
+    if (id && (!found?.content || found.card.owner_id !== active?.userId || found.card.status !== 'draft')) throw new Error('This draft is unavailable.');
+    return { found };
+  }, [db, id, active?.userId]);
+  if (error) return <LoadError error={error} reload={reload} />;
+  return data ? <Composer draft={data.found} /> : <div className="shell">Loading…</div>;
+}
+
+function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
+  const saved = draft?.content?.body;
+  const draftId = useRef(draft?.card.id);
+  const now = useClock();
+  const minDate = new Date(now + 86400000).toISOString().slice(0, 10);
+  const photoBox = useRef<HTMLElement>(null);
+  const [failedRead, setFailedRead] = useState(false);
+  const [drawing, setDrawing] = useState<Stroke[]>([]);
+  const [changed, setChanged] = useState(false);
   const { active, db } = useSession();
   const me = active!.userId;
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const pad = useRef<InkPadHandle>(null);
   const [guides, setGuides] = useState<keyof typeof GUIDE_SIZES | 'off'>('large');
-  const [step, setStep] = useState<'write' | 'confirm' | 'card'>('write');
+  const [step, setStep] = useState<'write' | 'confirm' | 'card'>(saved ? 'confirm' : 'write');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
-  const [photo, setPhoto] = useState<(typeof IMPAIRED_SAMPLES)[number] | null>(null);
+  const [photo, setPhoto] = useState<(typeof IMPAIRED_SAMPLES)[number] | null>(() => IMPAIRED_SAMPLES.find((s) => s.id === params.get('sample')) ?? null);
   const [typed, setTyped] = useState('');
-  const [lines, setLines] = useState<EditLine[]>([]);
-  const [placement, setPlacement] = useState<{ indent: number; gapBefore: number }[]>([]);
+  const [lines, setLines] = useState<EditLine[]>(() => saved?.lines.map((l) => ({ words: l.words.map((w) => ({ text: w.text, crossed: !!w.crossed, underlined: !!w.underlined })) })) ?? []);
+  const [placement, setPlacement] = useState<{ indent: number; gapBefore: number }[]>(() => saved?.lines.map((l) => ({ indent: l.indent ?? 0, gapBefore: l.gapBefore ?? 0 })) ?? []);
   const [readInfo, setReadInfo] = useState('');
-  const [recipient, setRecipient] = useState('');
-  const [size, setSize] = useState<CardSize>('a6');
+  const [recipient, setRecipient] = useState(draft?.card.recipient ?? '');
+  const [size, setSize] = useState<CardSize>(saved?.size ?? 'a6');
   const [layout, setLayout] = useState<CardLayout | null>(null);
   const [sealOn, setSealOn] = useState(false);
   const [sealDate, setSealDate] = useState('');
@@ -65,14 +78,14 @@ export function Write() {
     window.scrollTo({ top: 0 });
   }, [step]);
 
-  const { data } = useLoad(async () => {
+  const { data, error, reload } = useLoad(async () => {
     const [own, memberships] = await Promise.all([getHand(db, me), myMemberships(db, me)]);
     return { own, memberships };
   }, [db, me]);
 
   const target: { ownerId: string; name: string; hand: Hand | null } | null = useMemo(() => {
     if (!data) return null;
-    const wanted = params.get('for');
+    const wanted = draft ? me : params.get('for');
     if (wanted && wanted !== me) {
       const m = data.memberships.find((x) => x.owner_id === wanted);
       return m ? { ownerId: m.owner_id, name: m.hand?.display_name ?? 'them', hand: null } : null;
@@ -80,7 +93,14 @@ export function Write() {
     if (data.own) return { ownerId: me, name: data.own.display_name, hand: data.own };
     const m = data.memberships[0];
     return m ? { ownerId: m.owner_id, name: m.hand?.display_name ?? 'them', hand: null } : null;
-  }, [data, params, me]);
+  }, [data, params, me, draft]);
+  useEffect(() => {
+    if (photo && step === 'write' && data) {
+      photoBox.current?.focus({ preventScroll: true });
+      photoBox.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [photo, step, data]);
+  if (error) return <LoadError error={error} reload={reload} />;
 
   if (!data) return <div className="shell">Loading…</div>;
   if (!target) {
@@ -96,18 +116,25 @@ export function Write() {
   const isOwner = target.ownerId === me;
   const xh = guides === 'off' ? 0 : GUIDE_SIZES[guides];
 
+  function acceptReading(next: EditLine[]) {
+    setLines((prior) => Array.from({ length: Math.max(next.length, !changed ? prior.length : 0) }, (_, i) =>
+      !changed && prior[i]?.edited ? prior[i] : next[i] ?? { words: [] }));
+    setChanged(false);
+  }
   async function read() {
     setBusy(true);
     setNote('');
     setReadInfo('');
+    setFailedRead(false);
     try {
       let image: string;
       let lineImages: string[] = [];
       if (photo) {
+        setWritten([]);
         image = await urlToDataUrl(photo.src);
         setPlacement([]);
       } else {
-        const strokes = pad.current?.strokes() ?? [];
+        const strokes = pad.current?.strokes() ?? drawing;
         if (strokes.length === 0) {
           setNote('Write something first, or type it below.');
           return;
@@ -119,29 +146,37 @@ export function Write() {
         image = strokesToPng(strokes, { pad: 24, maxSide: 1800 });
       }
       const res = await readHandwriting(active!.key, image, 'note');
-      if (photo && res.ok && res.lines.length > 0 && res.lines.length <= 8) {
-        // The photo cut into one strip per line read, so each reading sits next to its handwriting.
-        lineImages = await photoLines(photo.src, res.lines.length).catch(() => []);
-      }
+      const expected = res.ok && res.lines.length ? res.lines.length : photo?.text.split(' / ').length ?? 0;
+      if (photo && expected && expected <= 8) lineImages = await photoLines(photo.src, expected).catch(() => []);
       if (res.ok && res.lines.length > 0) {
-        setLines(res.lines.map((l, i) => toEdit(l, lineImages.length === res.lines.length ? lineImages[i] : undefined)));
-        if (lineImages.length !== res.lines.length) setLines((ls) => ls.map((l, i) => ({ ...l, image: lineImages[i] })));
-        const doubts = res.lines.reduce((n, l) => n + l.words.filter((w) => w.doubt).length, 0);
-        setReadInfo(
-          `Read on Amazon Bedrock in ${(res.ms / 1000).toFixed(1)} s. ${res.checked === false ? 'Only one reader answered in time, so no word is marked: check each line.' : doubts > 0 ? `Two readers disagreed on ${doubts} word${doubts > 1 ? 's' : ''}, marked in yellow: check ${doubts > 1 ? 'them' : 'it'} first.` : 'Both readers agreed. Check each line.'}`,
-        );
+        acceptReading(res.lines.map((l, i) => toEdit(l, lineImages.length === res.lines.length ? lineImages[i] : undefined)));
+        const issues = res.lines.some((l) => l.words.some((w) => w.doubt) || l.gaps?.length);
+        const info = res.checked !== true ? 'Only one reader answered. Check every line.' :
+          issues ? 'Two readers disagreed. Compare the marked words and possible omissions, then check every line.' :
+          'The readers agreed on the words. Check names, punctuation and each line.';
+        setReadInfo('Read on Amazon Bedrock in ' + (res.ms / 1000).toFixed(1) + ' s. ' + info);
       } else {
-        setNote(res.ok ? 'No writing was found. Type the lines instead.' : res.message);
-        const n = Math.max(1, lineImages.length || (photo ? photo.text.split(' / ').length : 1));
-        setLines(Array.from({ length: n }, (_, i) => ({ words: [], image: lineImages[i] })));
+        setFailedRead(true);
+        setNote(res.ok ? 'No writing was found. Type the lines or retry.' : res.message);
+        const n = Math.max(1, lineImages.length || expected);
+        if (changed || !lines.length) acceptReading(Array.from({ length: n }, (_, i) => ({ words: [], image: lineImages[i] })));
       }
       setStep('confirm');
+    } catch (e) {
+      setNote(explain(e));
+      setFailedRead(true);
     } finally {
       setBusy(false);
     }
   }
 
   function useTyped() {
+    setPhoto(null);
+    setWritten([]);
+    setNote('');
+    setFailedRead(false);
+    setReadInfo('');
+    setChanged(true);
     const cardLines = linesFromTyped(typed);
     if (cardLines.length === 0) {
       setNote('Type the card first.');
@@ -155,6 +190,18 @@ export function Write() {
   const cardLines: CardLine[] = toCardLines(lines, placement);
   const sigHit = target.hand ? signatureHit(plainText(cardLines), target.hand.signature_words) : null;
 
+  async function refresh() {
+    const { bank } = await loadBank(db, me);
+    setLayout(renderCard(bank, { lines: cardLines, joined: target!.hand?.joined }, size));
+  }
+  function update(i: number, patch: Partial<EditLine>) {
+    setLines((prev) => prev.map((l,k) => {
+      if (k !== i) return l;
+      const gaps = l.gaps?.length && patch.words && !patch.gaps ? moveGaps(l.gaps, l.words, patch.words) : l.gaps;
+      return { ...l, raw: undefined, gaps, ...patch, edited: true };
+    }));
+  }
+  const pending = lines.reduce((n, l) => n + (l.gaps?.length ?? 0) + l.words.filter((w) => w.doubt).length, 0);
   async function makeCard() {
     setBusy(true);
     setNote('');
@@ -165,17 +212,17 @@ export function Write() {
       }
       if (record && written.length > 0) {
         const m = measureWriting(written);
+        setRecord(false);
         if (m) await addWritingSession(db, { x_height_mm: m.xHeightMm, steadiness: m.steadiness, guides: guides !== 'off', stroke_count: m.strokeCount });
       }
       if (isOwner) {
-        const { bank } = await loadBank(db, me);
-        setLayout(renderCard(bank, { lines: cardLines, joined: target!.hand?.joined }, size));
+        await refresh();
         setStep('card');
       } else {
         const card = await createDraft(db, {
           ownerId: target!.ownerId,
           recipient: recipient.trim() || null,
-          body: { lines: cardLines },
+          body: { lines: cardLines, size },
           plainText: plainText(cardLines),
         });
         navigate(`/cards/${card.id}`);
@@ -188,19 +235,21 @@ export function Write() {
   }
 
   async function saveAndApprove(approve: boolean) {
-    if (!layout) return;
+    if (!layout || (approve && !readyForApproval(layout))) return;
     setBusy(true);
     setNote('');
     try {
-      const card = await createDraft(db, {
-        ownerId: me,
-        recipient: recipient.trim() || null,
-        body: { lines: cardLines, joined: target!.hand?.joined },
-        plainText: plainText(cardLines),
-      });
-      await saveRender(db, card.id, layout);
-      if (approve) await approveCard(db, card.id, sealOn && sealDate ? new Date(`${sealDate}T08:00:00Z`).toISOString() : null);
-      navigate(`/cards/${card.id}`);
+      const body = { lines: cardLines, joined: target!.hand?.joined, size };
+      if (draftId.current) await editDraft(db, draftId.current, body, plainText(cardLines));
+      else {
+        const card = await createDraft(db, { ownerId: me, recipient: recipient.trim() || null, body, plainText: plainText(cardLines) });
+        draftId.current = card.id;
+      }
+      const id = draftId.current;
+      if (approve) {
+        await approveCard(db, id, layout, sealOn && sealDate ? new Date(sealDate + 'T08:00:00Z').toISOString() : null);
+      }
+      navigate('/cards/' + id);
     } catch (e) {
       setNote(explain(e));
     } finally {
@@ -221,14 +270,14 @@ export function Write() {
       {step === 'write' && (
         <section className="two" style={{ alignItems: 'start' }}>
           <div>
-            <p className="lede">Write as you can today. Shaky, small, slow or with the other hand: it will be read, and you will check every line.</p>
+            <p className="lede">Write at your own pace. Check each line before it becomes a card.</p>
             {photo ? (
-              <figure style={{ margin: 0 }}>
+              <figure ref={photoBox} tabIndex={-1} className="selected-photo" style={{ margin: 0 }}>
                 <img src={photo.src} alt={`Handwriting sample: ${photo.title}`} style={{ border: '1px solid var(--rule)', borderRadius: 8 }} />
                 <figcaption className="small muted">
                   {photo.title}. {photo.credit}
                 </figcaption>
-                <button className="btn quiet" onClick={() => setPhoto(null)}>
+                <button className="btn quiet" disabled={busy} onClick={() => { setPhoto(null); setChanged(true); }}>
                   Write myself instead
                 </button>
               </figure>
@@ -238,6 +287,8 @@ export function Write() {
                   <InkPad
                     ref={pad}
                     height={420}
+                    initialStrokes={drawing}
+                    onChange={(strokes) => { setDrawing(strokes); setChanged(true); }}
                     guides={xh ? { lineGap: Math.round(xh * 2.6), xHeight: xh, margin: 40 } : null}
                     penWidth={2.4}
                     ariaLabel="Writing surface. Write your card here with a finger, a pen or the mouse."
@@ -265,6 +316,7 @@ export function Write() {
                 </label>
               </>
             )}
+            <p className="small muted">Reading sends this image to Amazon Bedrock. Use only material you have permission to share. Typing skips this step.</p>
             <div className="row" style={{ marginTop: 16 }}>
               <button className="btn" onClick={read} disabled={busy}>
                 {busy ? 'Reading…' : 'Read my writing'}
@@ -275,15 +327,16 @@ export function Write() {
           <div>
             <h2>Or type it</h2>
             <p className="muted small">For days when writing is not possible. Put ~tildes~ around a word to cross it out.</p>
-            <textarea aria-label="Type the card" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={'Dear Emma,\nHappy birthday!'} />
-            <button className="btn ghost" style={{ marginTop: 10 }} onClick={useTyped}>
+            <textarea maxLength={2000} aria-label="Type the card" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={'Dear Emma,\nHappy birthday!'} />
+            <button className="btn ghost" style={{ marginTop: 10 }} disabled={busy} onClick={useTyped}>
               Use what I typed
             </button>
             <h2 style={{ marginTop: 36 }}>Or try a real sample</h2>
             <p className="muted small">Handwriting by people with Parkinson's disease, from Charcot's lectures. Public domain.</p>
             <div className="stack">
               {IMPAIRED_SAMPLES.map((s) => (
-                <button key={s.id} className="btn ghost" onClick={() => setPhoto(s)} style={{ justifyContent: 'flex-start', textAlign: 'left' }}>
+                <button key={s.id} className="btn ghost" disabled={busy} onClick={() => { if (s === photo) photoBox.current?.scrollIntoView({block:'start'});
+                  else { setPhoto(s); setChanged(true); } setNote(''); }} style={{ justifyContent: 'flex-start', textAlign: 'left' }}>
                   {s.title}
                 </button>
               ))}
@@ -295,8 +348,12 @@ export function Write() {
       {step === 'confirm' && (
         <section>
           <h2>Is this what you wrote?</h2>
+          {failedRead && <button className="btn ghost" onClick={read} disabled={busy}>{busy ? 'Reading…' : 'Try reading again'}</button>}
+          {pending > 0 && <p role="status">{pending} marked for review. Choose a reading or edit the line.</p>}
+          {photo && <p className="small">Source image · {photo.title}. {active?.demo && 'The demo uses a separate sample hand to render your confirmed words.'}</p>}
           {readInfo && <p className="muted">{readInfo}</p>}
           {note && <p className="say warn">{note}</p>}
+          {!photo && written.length > 0 && !lines.every((l) => l.image) && <img src={strokesToPng(written, { pad: 24, maxSide: 900 })} alt="Your original handwriting" />}
           {photo && !lines.every((l) => l.image) && <img src={photo.src} alt={`The handwriting being read: ${photo.title}`} style={{ maxHeight: 160, border: '1px solid var(--rule)', borderRadius: 8 }} />}
           <div>
             {lines.map((l, i) => (
@@ -307,24 +364,35 @@ export function Write() {
                     type="text"
                     aria-label={`Line ${i + 1}`}
                     value={l.raw ?? l.words.map((w) => w.text).join(' ')}
-                    onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, raw: e.target.value, words: wordsOf(e.target.value, x.words) } : x)))}
+                    maxLength={600}
+                    disabled={busy}
+                    onChange={(e) => update(i, { raw: e.target.value, words: wordsOf(e.target.value, l.words) })}
                   />
-                  {l.words.length > 0 && (
-                    <div className="word-chips" aria-label="Tap a word to mark it crossed out">
-                      {l.words.map((w, wi) => (
-                        <button
-                          key={wi}
-                          className={`${w.crossed ? 'crossed' : ''} ${w.doubt ? 'doubt' : ''}`}
-                          aria-pressed={w.crossed}
-                          onClick={() =>
-                            setLines(lines.map((x, k) => (k === i ? { ...x, words: x.words.map((ww, kk) => (kk === wi ? { ...ww, crossed: !ww.crossed } : ww)) } : x)))
-                          }
-                        >
-                          {w.text}
-                        </button>
-                      ))}
+                  {l.gaps?.map((gap, gi) => <div className="reading-choice" key={gi}>
+                    <strong>Possible missing words “{gap.text}”</strong>
+                    <div className="row">
+                      <button className="btn ghost" onClick={() => {
+                        const words = [...l.words];
+                        words.splice(gap.before, 0, ...wordsOf(gap.text, []));
+                        update(i, { words, gaps: l.gaps?.filter((g) => g !== gap).map((g) => ({ ...g, before: g.before > gap.before ? g.before + words.length - l.words.length : g.before })) });
+                      }}>Insert {l.words[gap.before] ? 'before ' + l.words[gap.before].text : 'at end'}</button>
+                      <button className="btn quiet" onClick={() => update(i, { gaps: l.gaps?.filter((_, j) => gi !== j) })}>Keep my line</button>
                     </div>
-                  )}
+                  </div>)}
+                  {l.words.map((w, wi) => w.doubt && <div key={wi} className="reading-choice">
+                    <strong>Check word {wi + 1}</strong>
+                    <div className="row">
+                      {[w.text, w.alternative].map((choice, pick) => <button className="btn ghost" key={pick}
+                        onClick={() => update(i, { words: choice ? l.words.map((v, k) => wi === k ? { ...v, text: choice, doubt: false } : v) : l.words.filter((_, k) => k !== wi) })}>
+                        {choice ? (pick ? 'Use ' : 'Keep ') + choice : 'Remove this word'}
+                      </button>)}
+                    </div>
+                  </div>)}
+                  {l.words.length > 0 && <div className="word-chips">
+                    <span className="small muted">Cross out or restore</span>
+                    {l.words.map((w, wi) => <button key={wi} className={w.crossed ? 'crossed' : ''} aria-pressed={w.crossed}
+                      onClick={() => update(i, { words: l.words.map((v, k) => k === wi ? { ...v, crossed: !v.crossed } : v) })}>{w.text}</button>)}
+                  </div>}
                 </div>
               </div>
             ))}
@@ -342,7 +410,7 @@ export function Write() {
           <div className="two" style={{ marginTop: 24 }}>
             <div>
               <label htmlFor="to">Who is it for?</label>
-              <input id="to" type="text" value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Emma" maxLength={60} />
+              <input disabled={!!draft} id="to" type="text" value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Emma" maxLength={60} />
             </div>
             <div>
               <label htmlFor="size">Card</label>
@@ -355,12 +423,12 @@ export function Write() {
               </select>
             </div>
           </div>
-          {sigHit && <p className="say guard">“{sigHit}” is the owner's name or initials. The hand never writes it, so a card can't hold it. Sign the card another way, such as “Grandpa”.</p>}
+          {sigHit && <p className="say guard">“{sigHit}” is the owner's name or initials. This name is blocked for this hand. Try a family nickname.</p>}
           <div className="row" style={{ marginTop: 20 }}>
-            <button className="btn" onClick={makeCard} disabled={busy || cardLines.length === 0 || !!sigHit}>
+            <button className="btn" onClick={makeCard} disabled={busy || pending > 0 || cardLines.length === 0 || !!sigHit}>
               {isOwner ? 'Write it in my hand' : `Send the draft to ${target.name}`}
             </button>
-            <button className="btn ghost" onClick={() => setStep('write')}>
+            <button className="btn ghost" disabled={busy} onClick={() => {setNote('');setStep('write');}}>
               Back
             </button>
           </div>
@@ -369,26 +437,8 @@ export function Write() {
 
       {step === 'card' && layout && (
         <section>
-          <div className="card-wrap">
-            <CardView layout={layout} label={`The card in your hand: ${plainText(cardLines).replace(/\n/g, ' / ')}`} />
-            <div className="card-meta">
-              <ShareMeter share={layout.realShare} />
-              <span>x-height {layout.xHeightMm.toFixed(1)} mm</span>
-            </div>
-            {layout.missing.length > 0 && (
-              <p className="say warn">
-                Your hand has no {layout.missing.map((c) => `“${c}”`).join(', ')} yet: there is a gap where it goes. A card is approved once every
-                letter of it is in your hand. <Link to="/bank">Add it to your hand</Link>, or keep the card as a draft.
-              </p>
-            )}
-            {layout.fallbacks.length > 0 && (
-              <p className="say">
-                {layout.fallbacks.map((c) => `“${c}”`).join(', ')} written without the accent: your hand has no accent mark for it yet.{' '}
-                <Link to="/bank">Add the accents.</Link>
-              </p>
-            )}
-            {layout.overflow && <p className="say warn">The text is long for this card. Choose a bigger card for more comfortable writing.</p>}
-          </div>
+          {photo && <p className="say">Text checked against {photo.title}. Letter shapes come from the bank shown below.</p>}
+          <CardReview layout={layout} refresh={refresh} lock={setBusy} />
           <div className="stack narrow" style={{ marginTop: 24 }}>
             <label className="row" style={{ fontWeight: 400 }}>
               <input type="checkbox" checked={sealOn} onChange={(e) => setSealOn(e.target.checked)} /> Seal it until a date
@@ -396,18 +446,18 @@ export function Write() {
             {sealOn && (
               <div>
                 <label htmlFor="seal">Opens on</label>
-                <input id="seal" type="date" value={sealDate} min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)} onChange={(e) => setSealDate(e.target.value)} />
-                <p className="field-note">Until that day nobody can read it, you included. Its check link still works.</p>
+                <input id="seal" type="date" value={sealDate} min={minDate} onChange={(e) => setSealDate(e.target.value)} />
+                <p className="field-note">The app withholds the message until 08:00 UTC on this date. The check link still works.</p>
               </div>
             )}
             <div className="row">
-              <button className="btn" onClick={() => saveAndApprove(true)} disabled={busy || (sealOn && !sealDate) || layout.missing.length > 0}>
+              <button className="btn" onClick={() => saveAndApprove(true)} disabled={busy || (sealOn && sealDate < minDate) || !readyForApproval(layout)}>
                 {sealOn ? 'Approve and seal' : 'Approve this card'}
               </button>
               <button className="btn ghost" onClick={() => saveAndApprove(false)} disabled={busy}>
                 Keep as a draft
               </button>
-              <button className="btn quiet" onClick={() => setStep('confirm')}>
+              <button className="btn quiet" disabled={busy} onClick={() => setStep('confirm')}>
                 Change the words
               </button>
             </div>

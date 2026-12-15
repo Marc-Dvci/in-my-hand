@@ -26,6 +26,7 @@ export interface Glyph {
   /** Total pen path length in x-height units. */
   inkLength: number;
   source: GlyphSource;
+  sampleWriter?: string;
 }
 
 /** The writer's own words, as confirmed on the reading screen. */
@@ -94,7 +95,11 @@ export interface InkPath {
   points: number[][];
 }
 
+export type InkLengths = Record<GlyphSource | 'added', number> & { sampleWriters?: string[] };
+
 export interface CardLayout {
+  /** Length in mm by recorded source. Historical cards may lack the split. */
+  inkMm?: InkLengths;
   widthMm: number;
   heightMm: number;
   xHeightMm: number;
@@ -107,7 +112,7 @@ export interface CardLayout {
   fallbacks: string[];
   /** True when the text needs a smaller x-height than minXHeightMm. */
   overflow: boolean;
-  /** Length of ink drawn from the person's own strokes, in mm. */
+  /** Length of ink drawn from stored letters, in mm. */
   realLength: number;
   /** Length of all ink, joins and marks included, in mm. */
   totalLength: number;

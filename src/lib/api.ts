@@ -6,11 +6,13 @@ export interface ReadWord {
   underlined: boolean;
   /** A second model read this word differently. */
   doubt?: boolean;
+  alternative?: string;
 }
 
 export interface ReadLine {
   text: string;
   words: ReadWord[];
+  gaps?: { before: number; text: string }[];
   confidence: number;
   box?: number[];
 }
@@ -26,6 +28,7 @@ export async function readHandwriting(storageKey: string, image: string, mode: '
   try {
     const r = await fetch('/api/read', {
       method: 'POST',
+      signal: AbortSignal.timeout(45000),
       headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
       body: JSON.stringify({ image, mode }),
     });

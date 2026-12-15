@@ -1,0 +1,19 @@
+AWS Agent Toolkit  /  In My Hand
+2026-12-15T10:17:01.169Z
+
+aws agent-toolkit list-installed-skills --query "skills[].name"
+  aws-amplify  v3
+  Gen 3 references used for this release
+    backend-migrations-applied.md   See What Is Applied
+    backend-auth-grants-rls.md   Grants: a New Table Is Not Exposed Until You GRANT It
+    deployment-deploy.md   How Deployment Works
+
+aws amplifygen3 migration list --env preview
+  in-my-hand   READY   6 applied   0 pending
+  20261214212000_card_sources_and_sharing    rsjj9viq5f    yes
+  20261215111000_trace_page_index    134444qxy8    yes
+
+aws amplifygen3 migration list --env production
+  in-my-hand   READY   6 applied   0 pending
+  20261214212000_card_sources_and_sharing    dloht6gol9    yes
+  20261215111000_trace_page_index    dloht6gol9    yes

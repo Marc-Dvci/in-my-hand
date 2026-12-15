@@ -62,6 +62,7 @@ export interface GlyphRow {
   bottom: number;
   ink_length: number;
   source: GlyphSource;
+  source_note?: string | null;
 }
 
 export function glyphFromRow(r: GlyphRow): Glyph {
@@ -74,6 +75,7 @@ export function glyphFromRow(r: GlyphRow): Glyph {
     bottom: r.bottom,
     inkLength: r.ink_length,
     source: r.source,
+    sampleWriter: r.source === 'sample' ? /writer (UJI-W02|UJI-W11|UPV-W18|UPV-W21) /.exec(r.source_note ?? '')?.[1] : undefined,
   };
 }
 

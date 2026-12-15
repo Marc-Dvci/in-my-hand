@@ -14,7 +14,7 @@ permissions:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Stop after the judging period
         id: window
@@ -30,3 +30,16 @@ jobs:
             -H "apikey: ${{ vars.PUBLISHABLE_KEY }}" -H 'content-type: application/json' \
             -d '{"p_code":"live-check"}' | grep -q '\[\]'
           echo "Site, API and database answered at $(date -u)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.open == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.window.outputs.open == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check that the card renders and responds without creating accounts
+        if: steps.window.outputs.open == 'true'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:e2e -- --grep "the landing page shows"

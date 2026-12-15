@@ -31,6 +31,7 @@ export function sampleHand(id: string): Promise<SampleHandFile> {
       return r.json();
     });
     cache.set(id, p);
+    void p.catch(() => cache.delete(id));
   }
   return p;
 }

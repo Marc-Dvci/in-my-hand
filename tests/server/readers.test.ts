@@ -1,3 +1,5 @@
+import { moveGaps, wordsOf } from '../../src/core/alignment';
+import { scoreWords } from '../../evaluation/reading-benchmark';
 import { describe, expect, it, vi } from 'vitest';
 import { cer, levenshtein, normalise, wrongWords } from '../../evaluation/reading-benchmark';
 import type { Reader } from '../../server/app';
@@ -135,4 +137,29 @@ describe('benchmark scoring', () => {
   it('finds the wrong words of a reading', () => {
     expect(wrongWords(reading('Tämän on kannis päivä'), ['Tänään on kaunis päivä'])).toEqual([true, false, true, false]);
   });
+});
+
+it('recognizes missing negation and alternatives, including empty and trailing regions', () => {
+  const compared = markDoubts(reading('I can come ?'),reading('I can never come tomorrow'));
+  expect(compared.lines[0].gaps).toEqual([{ before: 2, text: 'never' }, { before: 4, text: 'tomorrow' }]);
+  expect(markDoubts(reading(), reading('Yes')).lines[0].gaps).toEqual([{before:0,text:'Yes'}]);
+  const dates = markDoubts(reading('Lea 1859 —'),reading('Léa 1869'));
+  expect(dates.lines[0].words.map(w => w.alternative)).toEqual(['Léa','1869',undefined]);
+  expect(scoreWords(reading('I can come ?'), ['I can never come'])).toMatchObject({ wrong:[false,false,false], deletions:1, errors:1 });
+  expect(scoreWords(reading('Lea 1859 again —'),['Léa 1869'])).toMatchObject({ substitutions:2, insertions:1, errors:3 });
+});
+it('keeps marks on unchanged words as other words are edited', () => {
+  const before = wordsOf('see Monday Monday again', []);
+  before[2] = { ...before[2], crossed: true, underlined: true, doubt: true };
+  const inserted = wordsOf('I see Monday Monday again',before);
+  expect(inserted[3]).toBe(before[2]);
+  expect(wordsOf('Monday Monday again',inserted)[1]).toBe(before[2]);
+  expect(wordsOf('see Sunday Monday again',before)[2]).toBe(before[2]);
+});
+
+it('moves missing words with their position in an edited message', () => {
+  const prior = wordsOf('I can come',[]);
+  const gaps = [{before:2,text:'never'},{before:3,text:'today'}];
+  expect(moveGaps(gaps,prior,wordsOf('Yes I can come',prior))).toEqual([{before:3,text:'never'},{before:4,text:'today'}]);
+  expect(moveGaps(gaps,prior,wordsOf('come',prior))[0].before).toBe(0);
 });

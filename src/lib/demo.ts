@@ -63,7 +63,7 @@ export async function createDemoFamily(onStep: (steps: DemoStep[]) => void): Pro
   const jdb = backend(jean.key);
 
   mark(1);
-  await createHand(jdb, { display_name: 'Jean', signature_words: ['Jean', 'Jean Martin', 'Martin', 'JM', 'J.M.'], joined: false });
+  await createHand(jdb, { display_name: 'Jean', demo_created_at: new Date().toISOString(), signature_words: ['Jean', 'Jean Martin', 'Martin', 'JM', 'J.M.'], joined: false });
   const hand = await sampleHand(DEMO_HAND);
   await addGlyphs(
     jdb,

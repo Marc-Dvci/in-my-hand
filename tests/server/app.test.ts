@@ -170,3 +170,11 @@ describe('decodeImage', () => {
     expect(decodeImage(undefined, 100)).toBeNull();
   });
 });
+
+it('does not send an image if the usage counter cannot answer', async () => {
+  let calls = 0;
+  const { a, l } = app({ reader: reader(async () => { calls++; return { lines: [] }; }) });
+  l.service = async () => { throw new Error('offline'); };
+  expect((await post(a,{image:PNG})).status).toBe(503);
+  expect(calls).toBe(0);
+});

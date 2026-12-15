@@ -31,6 +31,12 @@ jobs:
           const row = (k) => '| ' + k + ' | ' + s[k].pct + '% | ' + s[k].covered + ' / ' + s[k].total + ' |';
           console.log(['## Engine and reading code coverage', '', '| | Covered | |', '|---|---|---|', row('lines'), row('branches'), row('functions'), row('statements')].join('\n'));
           " >> "$GITHUB_STEP_SUMMARY"
+      - name: Replay saved readings
+        run: npm run replay
+      - name: Test mobile flows and reading failures offline
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:offline
       - name: Build the site and the API
         run: npm run build
         env:

@@ -1,7 +1,9 @@
-# Reading handwriting from a tremor: which model?
+# What the readers catch and what the letter bank preserves
+
+Run `npm run replay` from the repository root to verify both saved reading runs without credentials. The [shape experiment](#letter-shapes) uses a separate public dataset.
 
 In My Hand reads what a person writes with the hand they have today, then they confirm each line. This folder
-measures which vision model reads that writing best, using the exact reader the app runs
+measures which vision model reads that writing best, using the app’s reading code
 ([`server/mantle.ts`](../server/mantle.ts)).
 
 ## The samples
@@ -26,7 +28,7 @@ model read every image three times at temperature 0.
 
 [`results/reading-2026-12-08.json`](results/reading-2026-12-08.json), 3 runs of 13 samples per model:
 
-| Model | Where | CER (mean of 3 runs) | Range | Samples read exactly, per run | Median time |
+| Model | Where | CER (mean of 3 runs) | Range | Normalized matches per run | Median single-reader time |
 |---|---|---|---|---|---|
 | qwen3.8-flash | Alibaba Model Studio | 3.2% | 1.9 to 5.3% | 8.3 of 13 | 6.1 s |
 | **Kimi K2.5** (`moonshotai.kimi-k2.5`) | **Amazon Bedrock** | **6.2%** | 4.6 to 8.1% | **9.0 of 13** | **1.4 s** |
@@ -38,31 +40,52 @@ model read every image three times at temperature 0.
 | Mistral Large 3 | Amazon Bedrock | 35.2% | 34.5 to 36.3% | 2.3 of 13 | 1.5 s |
 | Nemotron Nano 12B v2 VL | Amazon Bedrock | 37.2% | 36.5 to 38.2% | 1.0 of 13 | 1.5 s |
 
-## Two readers, and the words they disagree on
+In the nine-model comparison Kimi matched 24/39 readings literally and 27/39 after normalization. The normalized split was 24/27 for the nine Finnish samples and 3/12 for four historical samples. The character error rate is the mean of per-image edit rates, capped at 100% per image. The nine-model comparison gave Kimi 6.24%. The separate [paired rerun](results/reading-2026-12-08-moonshotai.kimi-k2.5+qwen.qwen3-vl-235b-a22b-instruct.json) gave 6.54%. The 1.4 seconds in the table describes Kimi alone.
 
-The app reads every image with Kimi K2.5 and Qwen3-VL at the same time. It keeps Kimi's reading and highlights
-each word Qwen3-VL read differently, so the writer checks those first. The comparison is plain code
-(`markDoubts` in [`server/reading.ts`](../server/reading.ts)): a word-level longest common subsequence.
+## Review volume
 
-[`results/reading-2026-12-08-moonshotai.kimi-k2.5+qwen.qwen3-vl-235b-a22b-instruct.json`](results/reading-2026-12-08-moonshotai.kimi-k2.5+qwen.qwen3-vl-235b-a22b-instruct.json),
-3 runs of the 13 samples:
+The [replay](replay.ts) recomputes the original character metrics and applies the version 2 [word scorer](reading-benchmark.ts) to the 78 detailed readings. All results reuse the same 13 images. The thresholds were selected after viewing the results. Repeated images and the shared Finnish sentence limit generalization.
 
-| First reader | Checked by | Wrong words highlighted | Right words highlighted |
-|---|---|---|---|
-| **Kimi K2.5** | **Qwen3-VL** | **21 of 29 (72%)** | **18 of 178 (10%)** |
-| Qwen3-VL | Kimi K2.5 | 25 of 33 (76%) | 11 of 171 (6%) |
+The old comparison counted standalone punctuation, including three dashes and three question marks. It reported 21 of 29 wrong tokens flagged out of 207 returned tokens, with 18 false alarms. The saved files retain that original result.
 
-Words are counted in the first reader's own readings, so each order has its own total: Kimi K2.5 wrote 207 words
-over the three runs (29 wrong, 178 right), Qwen3-VL 204 (33 wrong, 171 right). Both orders leave 8 wrong words
-unhighlighted. Kimi K2.5 goes first because its reading needs fewer corrections (29 wrong words against 33, and 9
-samples exact per run against 6); with Qwen3-VL first, the writer would see fewer false alarms (11 against 18).
+Version 2 removes standalone punctuation on both sides, folds case, normalizes apostrophes and preserves accents. It uses minimum edit distance against the nearest accepted reference, counting substitutions, inserted words and missing words separately. Backtracking prefers equal words, then substitutions, then extra returned words. The reviewer aligns the two model outputs using a longest common subsequence. It shows a gap if the second model alone returned words. Flag counts below cover returned words only.
 
-The app runs on Amazon Bedrock. Kimi K2.5 and Qwen3-VL are the two best readers there, and they run in parallel:
-the writer waits for the slower of the two: about 3 seconds when both are warm, and 8 to 18 seconds for the first
-reading after a quiet spell. Qwen3-VL gets at most 6 seconds after Kimi K2.5 answers; past that, the reading comes back
-without highlighted words and the page asks the writer to check every line ([`pairedReader`](../server/mantle.ts)).
+| First reader | Returned | Substitutions | Insertions | Deletions | Reference words | Possible gaps shown |
+|---|---:|---:|---:|---:|---:|---:|
+| Kimi | 201 | 23 | 0 | 0 | 201 | 0 |
+| Qwen | 198 | 27 | 0 | 3 | 201 | 3 |
 
-## Run it
+| Review rule | Words flagged | Errors flagged | Correct words flagged | Wrong returned words missed |
+|---|---:|---:|---:|---:|
+| Kimi confidence ≤ 0.70, whole line | 35 | 18 | 17 | 5 |
+| Kimi confidence ≤ 0.80, whole line | 122 | 21 | 101 | 2 |
+| Kimi checked by Qwen | 39 | 21 | 18 | 2 |
+| Qwen checked by Kimi | 36 | 25 | 11 | 2 |
+
+The pair highlighted 83 fewer words than the 0.80 rule at the same error count. Just 21 of the 39 highlighted words were actually wrong. This supports offering alternatives and allowing free edits. No time savings or accuracy on new writers were measured. Kimi remains first because it returned fewer wrong words and no deletions here.
+
+The first paired run on Metzger illustrates why manual review stays available. It proposed “Montagu” and “Montgomer”. The reference says “Metzger”. All three paired runs disagreed on 1859 versus 1869. A [later live run](../docs/screens/confirm-live.png) agreed on 1869 and disagreed elsewhere. Individual results vary.
+
+## Letter shapes
+
+![The same words built from three different sets of strokes](../public/shape-study.svg)
+
+Download [UJI Pen Characters v2](https://doi.org/10.24432/C5FG8S) and extract `ujipenchars2.txt`. From the repository root run
+
+```bash
+node --import tsx evaluation/shape-study.ts /path/to/ujipenchars2.txt
+```
+
+The [script](shape-study.ts) separates repetitions before computing each bank’s x-height. For the 60 writers, it renders “Love, Dad” twice and checks for gaps and overflow. All 120 layouts passed. For the geometry test, each of eight distinct characters contributes equally. It resamples pen paths at 32 equal arc-length positions without connecting pen lifts, then averages nearest-point distances in both directions. Each first set is compared with all 60 second sets.
+
+The median within-writer distance was **0.0978** in x-height units. The median of the 60 other-writer medians was **0.1417**. In [59 of 60 cases](results/shape-study.json) the within-writer distance was below the corresponding other-writer median. This is an exploratory test on letters collected in one protocol, using one short message. It does not measure recognition, identity, disability outcomes or long-term changes. The graphic assembles isolated characters. Neither writer wrote this message as a sentence.
+
+UJI Pen Characters v2, D. Llorens, F. Prat, A. Marzal and J. M. Vilar, UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The graphic uses independently rescaled and positioned strokes from UJI-W11 and UJI-W02.
+
+## Run a new reading benchmark
+
+These calls require credentials and incur model usage. The saved December results stay unchanged.
+
 
 ```bash
 AWS_PROFILE=<profile> REPEATS=3 npx tsx evaluation/reading-benchmark.ts

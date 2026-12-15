@@ -5,18 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>In My Hand: write with the hand you have</title>
     <meta name="description" content="For people whose handwriting is changing with Parkinson's disease, a tremor or after a stroke: write as you can, and your family reads your own handwriting from before." />
+    <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#1b2f6b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="In My Hand" />
     <meta property="og:description" content="Write with the hand you have. Your family reads the hand you had." />
-    <meta property="og:image" content="/og.png" />
+    <meta property="og:image" content="https://in-my-hand.amplify.app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width:38rem;margin:2rem auto;font:1.2rem/1.5 Georgia,serif;color:#1b2f6b">
+        <h1>In My Hand</h1>
+        <p>Save pen strokes, check the words and approve a printable card in familiar handwriting. A helper can draft a message. Only the owner can approve it.</p>
+        <img src="/example.svg" alt="Dear Mia, See you by the sea. Love, Dad. Sample handwriting from UJI-W11." width="480" style="max-width:100%" />
+        <p><a href="/start?demo=1">Try the demo family</a> · <a href="/how">How it works</a> · <a href="/credits">Sources</a></p>
+        <p>Enable JavaScript to draw a letter or open the app. If loading stalls, reload the page.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

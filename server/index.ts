@@ -18,12 +18,14 @@ function ledgerFor(jwt: string): UserLedger {
       return error ? { ok: false, status: status || 401 } : { ok: true };
     },
     async mine() {
-      const { count } = await db.from('ai_calls').select('id', { count: 'exact', head: true }).gte('created_at', since);
-      return count ?? 0;
+      const { count, error } = await db.from('ai_calls').select('id', { count: 'exact', head: true }).gte('created_at', since);
+      if (error || count == null) throw new Error('Read count unavailable');
+      return count;
     },
     async service() {
-      const { data } = await db.rpc('ai_calls_today');
-      return typeof data === 'number' ? data : Number(data ?? 0);
+      const { data, error } = await db.rpc('ai_calls_today');
+      if (error || data == null || !Number.isSafeInteger(Number(data))) throw new Error('Service count unavailable');
+      return Number(data);
     },
   };
 }

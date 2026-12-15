@@ -1,165 +1,105 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { CardView, ShareMeter } from '../components/CardView';
-import { layoutCard, linesFromTyped, type CardLayout } from '../core';
-import { DEMO_HAND } from '../lib/demo';
-import { IMPAIRED_SAMPLES, sampleBank, sampleHand } from '../lib/samples';
+import { InkPad, type InkPadHandle } from '../components/InkPad';
+import { LoadError } from '../components/LoadError';
+import { Bank, bounds, layoutCard, linesFromTyped, makeGlyph, normalizeCapture, smoothPathData, type Stroke } from '../core';
+import { sampleHand } from '../lib/samples';
+import { useLoad } from '../lib/useLoad';
 
 export function GuardRules() {
-  return (
-    <ul className="guard-list">
-      <li>
-        <strong>Only the owner can use their hand.</strong> The letters are readable by the owner's own session and by
-        nobody else, family included.
-      </li>
-      <li>
-        <strong>A helper drafts, the owner approves.</strong> A daughter or a carer can prepare a card. Only the owner's
-        approval puts their ink on it, and only approved cards print or send.
-      </li>
-      <li>
-        <strong>The ink is checked.</strong> Before an approval counts, the database compares every stroke on the card
-        with the owner's bank, checks that the ink writes the card's words letter by letter, and measures the share of
-        the ink that is their own strokes.
-      </li>
-      <li>
-        <strong>Never a signature.</strong> A card cannot contain the owner's name or initials, so the hand cannot be
-        used to sign anything.
-      </li>
-      <li>
-        <strong>Every card has a check link.</strong> Anyone can confirm whose hand wrote it and that the owner approved
-        it on that date. The check link has its own code and never opens the card.
-      </li>
-      <li>
-        <strong>Cards for later.</strong> A card can be sealed until a date, such as a granddaughter's eighteenth
-        birthday. Until then nobody can read it, the owner included.
-      </li>
-      <li>
-        <strong>The hand closes.</strong> When two family members confirm the owner has died, no new card can be made
-        in their hand. Sealed cards still open on their dates.
-      </li>
-    </ul>
-  );
+  return <ul className="guard-list">
+    <li><strong>The letter bank is private.</strong> Only the owner's session can load the stored shapes. A carer sees their own drafts. Invited family can see drafts, released cards and the archive.</li>
+    <li><strong>The owner approves.</strong> PostgreSQL checks the letter shapes against the stored versions and the message. It measures the ink from captures, accepted traces, samples and added marks.</li>
+    <li><strong>Checking is separate from reading.</strong> A check link shows the approving account and date. The opening link reveals the card when released. The owner can replace it.</li>
+    <li><strong>This is for cards.</strong> The app blocks configured names and initials. It cannot verify the person holding the pen or control copies of exported ink. Keep signatures out of the bank.</li>
+    <li><strong>A seal delays access.</strong> The database withholds a sealed message until its date. Two family members can close a hand to future approvals. Keep your own copies of released cards.</li>
+  </ul>;
 }
 
+const message = 'Dear Mia,\nSee you by the sea.\n\nLove, Dad';
+const lines = linesFromTyped(message);
+
 export function Landing() {
-  const [card, setCard] = useState<CardLayout | null>(null);
-  const sample = IMPAIRED_SAMPLES[0];
+  const pad = useRef<InkPadHandle>(null);
+  const [ink, setInk] = useState<Stroke[]>([]);
+  const [example, setExample] = useState(false);
+  const [highlight, setHighlight] = useState(true);
+  const { data, error, reload } = useLoad(() => Promise.all([sampleHand('uji-w11'), sampleHand('uji-w02')]), []);
+  const preview = useMemo(() => {
+    if (!data) return null;
+    const glyphs = data[0].glyphs.map((g, i) => makeGlyph(String(i), g.ch, g, 'sample'));
+    const other = data[1].glyphs.find((g) => g.ch === 'e')!;
+    const b = ink.length ? bounds(ink) : null;
+    const valid = b && b.maxY - b.minY >= 5 && b.maxX - b.minX >= 4;
+    const replacement = valid ? makeGlyph('mine', 'e', normalizeCapture(ink, {
+      baselineY: b.maxY, xHeightPx: Math.max(b.maxY - b.minY, (b.maxX - b.minX) / 1.6),
+    }), 'written') : example ? makeGlyph('example', 'e', other, 'sample') : null;
+    const bank = new Bank(replacement ? [...glyphs.filter((g) => g.ch !== 'e'), replacement] : glyphs);
+    const card = layoutCard(lines, bank, { seed: 17, widthMm: 148, heightMm: 94, marginMm: 13, maxXHeightMm: 6, penMm: 0.54, lineSpacing: 2.55 });
+    const paths = card.paths.filter((p) => p.kind === 'glyph');
+    let k = 0;
+    const letters = card.placed.map((item) => {
+      const glyph = bank.variants(item.ch).find((g) => g.id === item.glyphId)!;
+      const d = glyph.strokes.map(() => smoothPathData(paths[k++].points, 3)).join('');
+      return { ...item, d, width: item.s * glyph.width };
+    });
+    return { letters, valid };
+  }, [data, example, ink]);
 
-  useEffect(() => {
-    sampleHand(DEMO_HAND).then((hand) =>
-      setCard(
-        layoutCard(linesFromTyped('Joyeux Noël Léa,\nI hope you like the book\nabout birds.\n\nLove, Grandpa'), sampleBank(hand), {
-          seed: 11,
-          widthMm: 148,
-          heightMm: 105,
-          accentFallback: true,
-        }),
-      ),
-    );
-  }, []);
-
-  return (
-    <div className="shell">
-      <section className="hero">
-        <div>
-          <h1>In My Hand</h1>
-          <p className="tagline">Write with the hand you have. Your family reads the hand you had.</p>
-          <p className="lede">
-            For people whose handwriting is changing with Parkinson's disease, a tremor, or after a stroke. You keep
-            writing cards as you can today, shaky, small or with the other hand. The card comes out in your own
-            handwriting from before: every letter on it is a stroke you really wrote.
-          </p>
-          <div className="row" style={{ marginTop: 24 }}>
-            <Link className="btn" to="/start?demo=1">
-              Try it with a demo family
-            </Link>
-            <Link className="btn ghost" to="/start">
-              Keep my own hand
-            </Link>
-          </div>
-          <p className="small muted" style={{ marginTop: 14 }}>
-            The demo creates a family of three in your browser in a few seconds. No email needed.
-          </p>
+  return <div className="shell">
+    <section className="hero">
+      <div className="intro">
+        <h1>In My Hand</h1>
+        <p className="tagline">Write with the hand you have.<br />Your family reads the hand you had.</p>
+        <p className="desktop-intro">If writing gets harder, you can still make a new card from letters you saved. Try replacing every <em>e</em> in this note.</p>
+      </div>
+      <div className="try-letter">
+        <h2>Draw a small e</h2>
+        <div className="pad-wrap">
+          <InkPad ref={pad} height={138} box={{ baselineY: 105, xHeight: 72 }} penWidth={3.5} ariaLabel="Draw a lowercase e to change the card"
+            onChange={(v) => { setExample(false); setInk(v); }} />
+          {!ink.length && <span className="ghost-letter" aria-hidden="true">e</span>}
         </div>
-        <div className="hero-art">
-          <figure>
-            <img src={sample.src} alt="Shaky handwriting in French that shrinks along the line" width={1400} height={281} />
-            <figcaption>
-              “My handwriting has changed over the last few months, so much that writing my letters has become very
-              painful.” Written by a patient with Parkinson's disease, 18 November 1877.
-            </figcaption>
-          </figure>
-          <div className="arrow-down" aria-hidden="true">
-            ↓ with In My Hand
-          </div>
-          <figure>
-            {card ? (
-              <CardView layout={card} label="A card in neat handwriting: Joyeux Noël Léa, I hope you like the book about birds. Love, Grandpa." />
-            ) : (
-              <div className="card-sheet" style={{ aspectRatio: '148 / 105' }} />
-            )}
-            <figcaption>
-              A card laid out from real pen strokes of a writer in the UJI Pen Characters set.{' '}
-              {card && <ShareMeter share={card.realShare} />}
-            </figcaption>
-          </figure>
+        <div className="row">
+          <button className="btn ghost" onClick={() => { pad.current?.clear(); setExample(true); }}>Try another writer’s e</button>
+          <button className="btn quiet" onClick={() => pad.current?.clear()} disabled={!ink.length && !example}>Reset</button>
         </div>
-      </section>
-
-      <section>
-        <h2>How it works</h2>
-        <div className="steps">
-          <div>
-            <h3>Keep the hand you had</h3>
-            <p>
-              While you still can, write each letter a few times on a phone or tablet. The app keeps the pen strokes
-              themselves. If it is too late for that, your family rebuilds your hand by tracing letters from your old
-              postcards.
-            </p>
-          </div>
-          <div>
-            <h3>Write with the hand you have</h3>
-            <p>
-              Write the card as you can. Two models on Amazon Bedrock read it, and any word they read differently is
-              highlighted for you to check. Your words, line breaks and crossings-out stay yours. Only the hand is
-              restored.
-            </p>
-          </div>
-          <div>
-            <h3>Send it in ink</h3>
-            <p>
-              Print it at true size, send a pen plotter the stroke file, or share a link. Each card shows how much of
-              its ink is your own strokes, and carries a link anyone can use to check it.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="two">
-        <div>
-          <h2>Only you can write in your hand</h2>
-          <p className="muted">
-            Handwriting works like a signature, so In My Hand guards it like one. Each rule below is a rule of the
-            database itself, enforced on every request.
-          </p>
-          <GuardRules />
-        </div>
-        <div>
-          <h2>Why it matters</h2>
-          <p>
-            Micrographia, writing that shrinks and becomes hard to read, affects between 30% and 60% of people with
-            Parkinson's disease in most studies.{' '}
-            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7428504/">Source</a>. A stroke often takes the writing
-            hand. People who are told they will lose their voice are advised to bank it while they can. Nobody banks
-            their handwriting, yet it is one of the most personal things a family keeps.
-          </p>
-          <p>
-            In My Hand comes with optional guide lines on the writing screen that invite bigger letters, and a private
-            record of your own writing over time.
-          </p>
-          <Link to="/how">How it is built</Link>
-        </div>
-      </section>
-    </div>
-  );
+        <p className="small muted">This drawing stays on this page.</p>
+      </div>
+      <figure className="example-note">
+        {error ? <LoadError error={error} reload={reload} /> : preview ?
+          <svg className="card-sheet" viewBox="0 0 148 94" role="img" aria-label={message}>
+            <g stroke="#1b2f6b" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={0.54}>
+              {preview.letters.map(({ ch, d, x, y, width }, i) => <g key={i}>
+                <path d={d} stroke={highlight && ch === 'e' ? '#a02049' : undefined} />
+                {highlight && ch === 'e' && <path className="guide" stroke="#b7335b" d={'M' + (x - 0.8) + ' ' + (y + 1.8) + 'h' + (width + 1.6)} />}
+              </g>)}
+            </g>
+          </svg> : <img src="/example.svg" alt={message} />}
+        <figcaption className="small" role="status">{preview?.valid ? 'Six letters came from your pen. The other shapes are from UJI-W11.' :
+          ink.length ? 'Draw a larger loop to see it on the card.' :
+          example ? 'Six letters now use UJI-W02’s e. Both writers are samples.' : 'The note starts with letters from sample writer UJI-W11.'}</figcaption>
+        <label className="row small"><input type="checkbox" checked={highlight} onChange={(e) => setHighlight(e.target.checked)} /> Highlight each e</label>
+      </figure>
+      <div className="row try-next">
+        <Link className="btn" to="/start?demo=1">Try the demo family</Link>
+        <Link className="btn ghost" to="/start">Use my own hand</Link>
+      </div>
+    </section>
+    <section className="steps">
+      <div><h2>Save a few letters</h2><p>Start with a message. “Love, Dad” needs just eight different shapes. Draw them once or save variations for later. <Link to="/how#samples">Compare two writers.</Link></p></div>
+      <div><h2>Check the words</h2><p>Type or use a pen. Two readers on Amazon Bedrock compare your handwriting. You choose the words when they disagree.</p></div>
+      <div><h2>Approve the card</h2><p>A helper can prepare a draft. You review the ink and approve the result. Print it at actual size, download a PDF or send a link.</p></div>
+    </section>
+    <section className="two">
+      <div><h2>1859 or 1869?</h2>
+        <p>Two readers saw different years on this page. Compare the date yourself in the demo family.</p>
+        <Link to="/start?demo=1&next=%2Fwrite%3Fsample%3Dcharcot-1879-metzger">Read the historical sample</Link>
+      </div>
+      <figure style={{ margin: 0 }}><img src="/samples/charcot-1879-metzger.png" alt="Catherine Metzger, 13 Octobre 1869" />
+        <figcaption className="small muted">Charcot, 1879, figure 7. The demo family uses a separate UJI sample hand. <Link to="/credits">Sources</Link></figcaption>
+      </figure>
+    </section>
+    <section><h2>Who controls the handwriting?</h2><GuardRules /><p><Link to="/how">How it works</Link></p></section>
+  </div>;
 }

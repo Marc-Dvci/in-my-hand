@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { INK, pathsByKind, type CardLayout } from '../core';
+import { INK, pathsByKind, type CardLayout, type InkLengths } from '../core';
 
 interface Props {
   layout: CardLayout;
-  /** Colour the ink that is not the person's own strokes (joins, crossing-out marks). */
+  /** Colour the added ink (joins, crossing-out marks). */
   showOther?: boolean;
   label: string;
   className?: string;
@@ -31,14 +31,19 @@ export function CardView({ layout, showOther, label, className }: Props) {
   );
 }
 
-export function ShareMeter({ share }: { share: number }) {
-  const pctText = `${Math.floor(share * 1000) / 10}%`;
+const sources = { written: 'Captured', traced: 'Traced', sample: 'Sample', added: 'Joins and marks' };
+
+export function ShareMeter({ share, lengths }: { share: number | null; lengths?: InkLengths | null }) {
+  const values = (Object.keys(sources) as (keyof typeof sources)[]).filter((key) => (lengths?.[key] ?? 0) > 0);
+  const total = values.reduce((n, k) => n + lengths![k], 0);
+  if (!total && (!share || lengths)) return <span>No measurable ink yet</span>;
+  const pct = (n: number) => n > 0 && n < 0.001 ? '<0.1%' : Math.floor(n * 1000) / 10 + '%';
   return (
-    <span title="Share of the ink on this card that comes from the person's own strokes">
-      <span className="share-bar" aria-hidden="true">
-        <span style={{ width: `${Math.max(2, share * 100)}%` }} />
-      </span>{' '}
-      <strong>{pctText}</strong> of the ink is their own strokes
+    <span className="ink-origin">
+      <strong>{pct(share ?? 0)} from stored letters</strong>
+      {lengths ? <span className="ink-details">
+        {values.map((k) => <span key={k}>{sources[k]} {pct(lengths[k] / total)}{k === 'sample' && lengths.sampleWriters?.length ? ' · ' + lengths.sampleWriters.join(', ') : ''}</span>)}
+      </span> : <span className="ink-details">Source breakdown unavailable for this older approval.</span>}
     </span>
   );
 }

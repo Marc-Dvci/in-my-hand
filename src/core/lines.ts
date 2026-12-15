@@ -87,12 +87,11 @@ export function toCardLines(
   placement: { indent: number; gapBefore: number }[] = [],
 ): CardLine[] {
   return confirmed
-    .filter((l) => l.words.length > 0)
     .map((l, i) => ({
-      words: l.words.filter((w) => w.text.trim().length > 0).map((w) => ({ ...w, text: w.text.trim() })),
+      words: l.words.filter((w) => w.text.trim().length > 0).map((w) => ({ text: w.text.trim().normalize('NFC'), ...(w.crossed ? { crossed: true } : {}), ...(w.underlined ? { underlined: true } : {}) })),
       indent: placement[i]?.indent ?? 0,
       gapBefore: placement[i]?.gapBefore ?? 0,
-    }));
+    })).filter((l) => l.words.length > 0);
 }
 
 /** The text of card lines, one line per row. */

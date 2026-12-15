@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useSession } from '../lib/session';
 
 export function Logo() {
@@ -12,7 +13,9 @@ export function Logo() {
 
 export function Layout() {
   const { identities, active, setActive, signOutAll } = useSession();
+  const [menu, setMenu] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   return (
     <>
       <a className="visually-hidden" href="#main">
@@ -23,7 +26,8 @@ export function Layout() {
           <NavLink to="/" className="brand">
             <Logo /> In My Hand
           </NavLink>
-          <nav className="nav" aria-label="Main">
+          <button className="btn quiet menu" aria-controls="primary" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
+          <nav id="primary" className={menu ? 'nav expanded' : 'nav'} aria-label="Main" onClick={() => setMenu(false)}>
             {active ? (
               <>
                 <NavLink to="/home">Home</NavLink>
@@ -43,7 +47,7 @@ export function Layout() {
             <div className="who">
               {identities.length > 1 ? (
                 <label className="row" style={{ margin: 0, fontWeight: 400 }}>
-                  <span>Signed in as</span>
+                  <span className="who-label">Signed in as</span>
                   <select
                     value={active.key}
                     onChange={(e) => {
@@ -75,7 +79,7 @@ export function Layout() {
         </div>
       </header>
       <main id="main">
-        <Outlet />
+        <Outlet key={active?.key + location.pathname + location.search} />
       </main>
       <footer className="foot">
         <div className="shell row" style={{ justifyContent: 'space-between' }}>

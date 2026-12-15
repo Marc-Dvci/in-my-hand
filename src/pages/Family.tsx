@@ -1,3 +1,4 @@
+import { LoadError } from '../components/LoadError';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { BANK_SECTIONS, smoothPathData, bounds } from '../core';
@@ -10,6 +11,7 @@ import {
   closureVotes,
   createInvite,
   decideTrace,
+  deletePage,
   familyOf,
   getHand,
   listInvites,
@@ -46,12 +48,13 @@ export function Family() {
   const [link, setLink] = useState('');
   const [confirmClose, setConfirmClose] = useState(false);
 
-  const { data, reload, loading } = useLoad(async () => {
+  const { data, error, reload, loading } = useLoad(async () => {
     const memberships = await myMemberships(db, me);
     const own = await getHand(db, me);
     const ownerId = params.get('hand') ?? (own ? me : memberships[0]?.owner_id);
     if (!ownerId) return null;
     const isOwner = ownerId === me;
+    if (!isOwner && !memberships.some((m) => m.owner_id === ownerId)) return null;
     const hand = isOwner ? own : await getHand(db, ownerId);
     const [members, votes, pages, traces, coverage, invites] = await Promise.all([
       familyOf(db, ownerId),
@@ -65,6 +68,7 @@ export function Family() {
     return { ownerId, isOwner, hand, members, votes, pages, traces, coverage, invites, myRole };
   }, [db, me, params.get('hand')]);
 
+  if (error) return <LoadError error={error} reload={reload} />;
   if (data === null && !loading) {
     return (
       <div className="shell narrow">
@@ -141,11 +145,12 @@ export function Family() {
               }}
             >
               <h3>Invite someone</h3>
+              <p className="small">Carers can prepare and see only their own drafts for this hand. Family can see all drafts, unsealed cards, photos and transcripts, add letters and suggest traces. Two family members can close the hand permanently. Only your account can approve a card.</p>
               <div className="row">
                 <input name="label" type="text" aria-label="Who is it for" placeholder="Who is it for? (Léa)" style={{ flex: '1 1 180px', width: 'auto' }} maxLength={60} />
                 <select name="role" className="field" style={{ width: 'auto' }} aria-label="Role">
-                  <option value="family">Family</option>
                   <option value="carer">Carer</option>
+                  <option value="family">Family</option>
                 </select>
                 <button className="btn" disabled={busy}>
                   Make a link
@@ -163,11 +168,11 @@ export function Family() {
           )}
         </div>
 
-        <div>
+        {myRole === 'carer' ? <p>You can <Link to={`/write?for=${ownerId}`}>draft a card</Link>. Once approved, it leaves your list.</p> : <div>
           <h2>Rebuild the hand from old letters</h2>
           <p className="muted">
-            Photograph letters and postcards {name} wrote. Each one is read, so the family can search it, and points to
-            the letters {name}'s hand still lacks. Family members trace them; {name} decides which enter the hand.
+            Only upload photos you have permission to share. The owner and family can see the photo and transcript.
+            Choosing “Read this letter” sends the photo to Amazon Bedrock. Family members can suggest traces for {name} to review.
           </p>
           <p>
             <strong>{ALL.length - missing.length}</strong> of {ALL.length} characters banked.{' '}
@@ -202,10 +207,13 @@ export function Family() {
                   <Link to={`/letters/${p.id}`}>{p.title || 'An old letter'}</Link>{' '}
                   <span className="muted small">{p.transcript ? `${p.transcript.lines.length} lines read` : 'not read yet'}</span>
                 </div>
+                {(isOwner || p.added_by === me) && <button className="btn quiet" disabled={busy} onClick={() => {
+                  if (window.confirm('Delete this photo and transcript? Existing traces and cards will remain.')) void run(() => deletePage(db, p.id));
+                }}>Delete photo</button>}
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
       </section>
 
       {isOwner && pending.length > 0 && (

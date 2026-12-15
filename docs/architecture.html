@@ -32,7 +32,7 @@
       <h2>Browser (React, Vite)</h2>
       <ul>
         <li>Pen capture: every point, coalesced events</li>
-        <li>Handwriting engine: layout from banked strokes, own-stroke share</li>
+        <li>Handwriting engine: layout from stored strokes, ink by source</li>
         <li>True-size PDF and pen plotter SVG</li>
       </ul>
     </div>
@@ -45,8 +45,8 @@
         <h2>PostgreSQL + Data API: the guard</h2>
         <ul>
           <li>Row level security on 11 tables</li>
-          <li>Triggers: owner-only ink and approval, frozen approved cards, no name or initials, traces enter the bank on acceptance</li>
-          <li>Functions: check_card, open_card (sealed until a date), bank_coverage, accept_invite</li>
+          <li>Triggers: owner-only ink and approval, frozen approved cards, configured name filter, traces enter the bank on acceptance</li>
+          <li>Separate check and opening links, optional seal date and owner link replacement</li>
           <li>Two family confirmations close the hand</li>
         </ul>
       </div>
@@ -66,10 +66,10 @@
   <div class="row">
     <div class="node aws col">
       <h2>Amazon Bedrock</h2>
-      <p>Kimi K2.5 reads, Qwen3-VL 235B checks. Words they read differently are highlighted for the writer.</p>
+      <p>Kimi K2.5 reads, Qwen3-VL 235B checks. The writer reviews alternatives and possible missing words.</p>
     </div>
   </div>
-  <div class="boundary">Models read handwriting. Code decides everything else: which letters go on a card, where they go, the own-stroke share, and every access rule.</div>
+  <div class="boundary">Models read handwriting. Code decides everything else: which letters go on a card, where they go, the ink totals by source, and every access rule.</div>
 </div>
 </body>
 </html>

@@ -34,7 +34,7 @@ export function explain(error: unknown): string {
   const e = error as { code?: string; message?: string; status?: number };
   const msg = e.message ?? '';
   if (e.status === 0 || /failed to fetch/i.test(msg)) return 'The server cannot be reached. Check the connection and try again.';
-  if (/name or initials/i.test(msg)) return "A card can't contain the owner's name or initials: the hand is never used to sign.";
+  if (/name or initials/i.test(msg)) return "A name or initials blocked by the owner appeared in this draft. Try a family nickname.";
   if (/only the owner/i.test(msg)) return 'Only the owner can do this, from their own session.';
   if (/hand is closed/i.test(msg)) return 'This hand is closed. No new card can be written in it.';
   if (/approved card cannot change/i.test(msg)) return 'An approved card cannot change.';

@@ -9,6 +9,7 @@ import type {
   InkKind,
   InkPath,
   LayoutOptions,
+  InkLengths,
   PlacedGlyph,
   Point,
   Stroke,
@@ -45,7 +46,11 @@ export class Bank {
       list.push(g);
       this.byChar.set(g.ch, list);
     }
-    for (const list of this.byChar.values()) {
+    const priority = { written: 0, traced: 1, sample: 2 };
+    for (const [ch, variants] of this.byChar) {
+      const best = variants.reduce((p, g) => Math.min(p, priority[g.source]), 2);
+      const list = variants.filter((g) => priority[g.source] === best);
+      this.byChar.set(ch, list);
       list.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
     }
   }
@@ -421,6 +426,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
 
   const placed: PlacedGlyph[] = [];
   const paths: InkPath[] = [];
+  const inkMm: InkLengths = { written: 0, traced: 0, sample: 0, added: 0 };
   let realLength = 0;
   let otherLength = 0;
   // Short texts sit a little above the middle of the card, as people place them.
@@ -443,7 +449,11 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
           points: stroke.map((p) => [left + (gx + p[0]) * s, baseline + (gy + shiftY + p[1]) * s]),
         });
       }
-      realLength += it.part.g.inkLength * s;
+      const length = it.part.g.inkLength * s;
+      inkMm[it.part.g.source] += length;
+      const writer = it.part.g.sampleWriter;
+      if (writer && !inkMm.sampleWriters?.includes(writer)) (inkMm.sampleWriters ??= []).push(writer);
+      realLength += length;
     }
     for (const p of l.paths) {
       const pts = p.points.map((q) => place(q[0], q[1]));
@@ -465,7 +475,8 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
     overflow,
     realLength,
     totalLength,
-    realShare: totalLength > 0 ? realLength / totalLength : 1,
+    inkMm: { ...inkMm, added: otherLength },
+    realShare: totalLength > 0 ? realLength / totalLength : 0,
     text: lines.map((l) => l.words.map((w) => w.text).join(' ')).join('\n'),
   };
 }

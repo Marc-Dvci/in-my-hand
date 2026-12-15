@@ -26,11 +26,9 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, dev
 const main = async (name) => {
   await page.addStyleTag({ content: '.top{position:static!important}' });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator('main').screenshot({ path: join(docs, 'screens', `${name}.png`) });
+  await page.locator('main').screenshot({ path: join(docs, 'screens', name + '.png'), mask: [page.locator('input[readonly]')] });
 };
 
-await page.goto(base, { waitUntil: 'networkidle' });
-await page.locator('.hero').screenshot({ path: join(docs, 'screens', 'landing.png') });
 
 await page.goto(`${base}/start?demo=1`);
 await page.waitForURL('**/home', { timeout: 120_000 });
@@ -39,29 +37,31 @@ await page.waitForTimeout(800);
 await main('home');
 
 await page.goto(`${base}/write`);
-await page.getByRole('button', { name: /18 November 1877/ }).click();
+await page.getByRole('button', { name: /13 October 1869/ }).click();
 await page.getByRole('button', { name: 'Read my writing' }).click();
 await page.getByRole('heading', { name: 'Is this what you wrote?' }).waitFor({ timeout: 90_000 });
-await main('confirm');
-// The writer corrects what the readers got wrong: the card carries the words as written in 1877.
-await page.getByLabel('Line 1').fill("J'ai changé mon écriture depuis quelques mois au point");
-await page.getByLabel('Line 2').fill("qu'il m'est devenu très pénible d'écrire mes lettres. -");
-await page.getByLabel('Who is it for?').fill('Emma');
+await page.getByText(/Read on Amazon Bedrock/).waitFor();
+await main('confirm-live');
+// Use the published transcript, regardless of which alternatives were just returned.
+await page.getByLabel('Line 1').fill('Catherine Metzger');
+await page.getByLabel('Line 2').fill('13 Octobre 1869');
+const choices = page.locator('.reading-choice button').filter({ hasText: /^Keep / });
+for (let i=0;i<20 && await choices.count();i++) await choices.first().click();
+await page.getByRole('button', { name: 'Write it in my hand' }).waitFor();
 await page.getByRole('button', { name: 'Write it in my hand' }).click();
 await page.getByRole('button', { name: 'Approve this card' }).waitFor();
 await page.getByRole('button', { name: 'Approve this card' }).click();
 await page.getByText(/Approved by Jean/).waitFor();
 await page.evaluate(() => window.scrollTo(0, 0));
 await main('card');
-const code = /card ([0-9a-f]{16})/.exec(await page.locator('main').innerText())[1];
-
-await page.goto(`${base}/check/${code}`);
-await page.getByText(/This card was written in/).waitFor();
+await page.getByRole('link', { name: 'Open the check page' }).click();
+await page.getByText(/account approved/).waitFor();
 await main('check');
 
 await page.goto(`${base}/home`);
 await page.getByRole('link', { name: /To Emma, on her 18th birthday/ }).click();
-await page.getByText(/Nobody can read this card before then/).waitFor();
+await page.getByText(/database withholds the message/).waitFor();
+await page.locator('input[readonly]').evaluateAll(inputs=>inputs.forEach(input=>{ input.value='Opening link hidden'; }));
 await main('sealed');
 
 await page.selectOption('.who select', { label: 'Léa (daughter)' });
@@ -73,10 +73,6 @@ await page.goto(`${base}/bank`);
 await page.waitForLoadState('networkidle');
 await main('bank-helper');
 
-// Open Graph card: the hero, 1200 x 630
-const og = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-await og.goto(base, { waitUntil: 'networkidle' });
-await og.addStyleTag({ content: '.top,.foot,section:not(.hero){display:none!important} main{padding:28px 0 0!important} .hero{padding:0!important} .hero p.small, .hero .row{display:none!important}' });
-await og.screenshot({ path: join(root, 'public', 'og.png') });
+// Use npm run test:offline -- --screens for the no-account hero and Open Graph images.
 await browser.close();
-console.log('captured', code);
+console.log('Screenshots saved.');
