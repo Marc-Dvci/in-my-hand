@@ -27,8 +27,8 @@ export function How() {
         <h2 id="lift">Letters and words from old letters</h2>
         <p>
           Once a photo is read, the app finds each line and word of the reading in the ink. It cuts each word where the
-          pen joins one letter to the next, and follows the middle of each stroke to recover its pen path. Nothing is
-          redrawn: every path lies on ink in the photo. This runs in the browser, in a few seconds for a full page.
+          pen joins one letter to the next, and follows the middle of each stroke to recover its pen path. Every path
+          lies on ink in the photo. This runs in the browser, in a few seconds for a full page.
         </p>
         <p>
           The family picks the best copy of each letter from a grid. The words that came out cleanly are also kept whole,

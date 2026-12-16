@@ -29,6 +29,26 @@ test('the landing page finds the words of an 1897 letter and writes a new card f
   await noSeriousA11yIssues(page);
 });
 
+test('the family lifts letters and words from an 1897 letter, and the owner writes a card from them', async ({ page }) => {
+  await demoFamily(page);
+  await page.goto('/family');
+  await page.getByRole('button', { name: 'Try a letter from 1897' }).click();
+  await page.getByRole('button', { name: 'Use the published transcription' }).click();
+  await page.getByRole('button', { name: 'Find the letters' }).click();
+  await expect(page.getByText(/words came out clean enough to keep whole/)).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: /^Add \d+ letters to my hand$/ }).click();
+  await expect(page.getByText(/letters and \d+ whole words from this letter are now in your hand/)).toBeVisible({ timeout: 60_000 });
+  await page.goto('/bank');
+  await expect(page.getByRole('heading', { name: 'Words from old letters' })).toBeVisible();
+  await page.goto('/write');
+  await page.getByLabel('Type the card').fill('We hope you are all well.');
+  await page.getByRole('button', { name: 'Use what I typed' }).click();
+  await page.getByRole('button', { name: 'Write it in my hand' }).click();
+  await expect(page.getByText(/From old letters/)).toBeVisible();
+  await page.getByRole('button', { name: 'Approve this card' }).click();
+  await expect(page.getByText(/Approved by Jean/)).toBeVisible();
+});
+
 test('a demo family has an approved card, a sealed card and a draft waiting for the owner', async ({ page }) => {
   await demoFamily(page);
   await expect(page.getByText('Waiting for approval').first()).toBeVisible();
@@ -158,7 +178,8 @@ test('@live an old letter is read, searched, and its trace view shows the whole 
   await page.goto('/family');
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByText('Add a photo of an old letter').click()]);
   await chooser.setFiles('public/samples/charcot-1884-fig30.png');
-  await page.getByRole('link', { name: 'charcot-1884-fig30' }).click();
+  // A new photo opens on its own page, ready to read.
+  await expect(page.getByRole('heading', { name: 'charcot-1884-fig30' })).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Read this letter' }).click();
   await expect(page.getByLabel('Search the letter')).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText(/Read on Amazon Bedrock by Kimi K2\.5 and Qwen3-VL/)).toBeVisible();

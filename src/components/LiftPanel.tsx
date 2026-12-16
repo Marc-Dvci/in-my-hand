@@ -159,8 +159,7 @@ export function LiftPanel({ page, ownerName, isOwner, joined, onSaved }: { page:
         <>
           <p>
             The app follows the ink of every word in the reading and cuts it where the pen joins one letter to the
-            next. Each letter it keeps is ink from this photo, followed along the middle of the stroke. Nothing is
-            redrawn. You choose which letters go into {isOwner ? 'your' : `${ownerName}'s`} hand.
+            next. Each letter it keeps is ink from this photo, followed along the middle of the stroke. You choose which letters go into {isOwner ? 'your' : `${ownerName}'s`} hand.
           </p>
           <button className="btn" onClick={find} disabled={lines.length === 0}>
             Find the letters

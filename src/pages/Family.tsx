@@ -20,6 +20,7 @@ import {
   listTraces,
   myMemberships,
   removeMember,
+  updateHand,
   voteClosure,
   type Trace,
 } from '../lib/data';
@@ -91,6 +92,11 @@ export function Family() {
   const pending = traces.filter((t) => t.status === 'pending');
   const pendingWords = pending.filter((t) => t.origin);
   const pendingLetters = pending.filter((t) => !t.origin);
+  // Words from old letters are joined writing: accepting them joins the letters between them as well.
+  const accept = async (list: Trace[]) => {
+    await decideTraces(db, list.map((t) => t.id), 'accepted');
+    if (list.some((t) => t.origin) && hand && !hand.joined) await updateHand(db, ownerId, { joined: true });
+  };
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     setNote('');
@@ -250,7 +256,7 @@ export function Family() {
           <h2>Letters your family found or traced</h2>
           <p className="muted">They enter your hand only if you accept them.</p>
           {pending.length > 1 && (
-            <button className="btn" disabled={busy} onClick={() => run(() => decideTraces(db, pending.map((t) => t.id), 'accepted'))}>
+            <button className="btn" disabled={busy} onClick={() => run(() => accept(pending))}>
               Accept all {pending.length}
             </button>
           )}
@@ -260,7 +266,7 @@ export function Family() {
                 <div className="grow">
                   {new Set(pendingWords.map((t) => t.origin!.w)).size} whole words from old letters ({pendingWords.length} letters), kept with their own joins
                 </div>
-                <button className="btn" disabled={busy} onClick={() => run(() => decideTraces(db, pendingWords.map((t) => t.id), 'accepted'))}>
+                <button className="btn" disabled={busy} onClick={() => run(() => accept(pendingWords))}>
                   Accept into my hand
                 </button>
                 <button className="btn quiet" disabled={busy} onClick={() => run(() => decideTraces(db, pendingWords.map((t) => t.id), 'declined'))}>
