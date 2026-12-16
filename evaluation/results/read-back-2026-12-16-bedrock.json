@@ -2,11 +2,18 @@
  "letter": "tuskegee-1897",
  "letters": 655,
  "summary": {
+  "reading": "bedrock",
+  "readsWithBothReaders": 19,
+  "reads": 19,
+  "medianSeconds": {
+   "moonshotai.kimi-k2.5": 4.078,
+   "qwen.qwen3-vl-235b-a22b-instruct": 9.579
+  },
   "cards": 12,
   "words": 166,
-  "readFirst": 157,
-  "readAfterOneRewrite": 159,
-  "cardsPerfectFirst": 6,
+  "readFirst": 155,
+  "readAfterOneRewrite": 161,
+  "cardsPerfectFirst": 5,
   "cardsPerfectAfterOneRewrite": 8
  },
  "rows": [
@@ -16,7 +23,7 @@
    "first": {
     "misread": [],
     "read": [
-     "Dear Aurora,",
+     "Dear Anna,",
      "You are ten today.",
      "I hope the year",
      "is good to you.",
@@ -30,23 +37,6 @@
    "text": "Dear Mary,\nThank you for the flowers.\nThey are on my window.",
    "words": 12,
    "first": {
-    "misread": [
-     {
-      "index": 9,
-      "text": "on",
-      "read": "in"
-     }
-    ],
-    "read": [
-     "Dear Mary,",
-     "Thank you for",
-     "the flowers.",
-     "They are in my",
-     "window."
-    ],
-    "checked": true
-   },
-   "second": {
     "misread": [],
     "read": [
      "Dear Mary,",
@@ -56,7 +46,8 @@
      "window."
     ],
     "checked": true
-   }
+   },
+   "second": null
   },
   {
    "text": "My dear Rose,\nforty years, and I still\nsave the last dance for you.",
@@ -66,7 +57,7 @@
      {
       "index": 2,
       "text": "Rose,",
-      "read": "Erne,"
+      "read": "Anne,"
      },
      {
       "index": 10,
@@ -76,11 +67,11 @@
      {
       "index": 11,
       "text": "dance",
-      "read": "clavel"
+      "read": "choral"
      }
     ],
     "read": [
-     "My dear Erne,",
+     "My dear Anne,",
      "forty years,",
      "and I still",
      "have the hots for",
@@ -93,29 +84,19 @@
      {
       "index": 2,
       "text": "Rose,",
-      "read": "Jane,"
-     },
-     {
-      "index": 8,
-      "text": "save",
-      "read": "have"
+      "read": "Gene,"
      },
      {
       "index": 10,
       "text": "last",
       "read": "best"
-     },
-     {
-      "index": 11,
-      "text": "dance",
-      "read": "dress"
      }
     ],
     "read": [
-     "My dear Jane,",
+     "My dear Gene,",
      "forty years,",
      "and I still",
-     "have the best dress",
+     "have the best advice",
      "for you."
     ],
     "checked": true
@@ -128,11 +109,11 @@
     "misread": [],
     "read": [
      "Dear Anna,",
-     "Thank you for the",
-     "photos.",
+     "Thank you for",
+     "the photos.",
      "You are the best",
-     "aunt",
-     "of our year."
+     "part",
+     "of my year."
     ],
     "checked": true
    },
@@ -144,13 +125,13 @@
    "first": {
     "misread": [],
     "read": [
-     "Dear Mr Brett,",
+     "Dear Brett,",
      "Thank you for your",
      "letter.",
      "I hope you are all",
      "well",
      "and that school is",
-     "good"
+     "good."
     ],
     "checked": true
    },
@@ -165,7 +146,7 @@
      "Dear Leo,",
      "I am proud of you.",
      "Work hard, and write",
-     "to us soon."
+     "to us now."
     ],
     "checked": true
    },
@@ -179,11 +160,11 @@
      {
       "index": 1,
       "text": "Nora,",
-      "read": "Rosa,"
+      "read": "Zora,"
      }
     ],
     "read": [
-     "Dear Rosa,",
+     "Dear Zora,",
      "The garden is",
      "full of snow.",
      "We will see you",
@@ -202,8 +183,8 @@
     "read": [
      "Dear Ava,",
      "The garden is",
-     "full of snow.",
-     "We will see you",
+     "full of snow",
+     "we will see you",
      "in the spring."
     ],
     "checked": true
@@ -213,6 +194,24 @@
    "text": "My dear friends,\nThe new house is lovely.\nThank you for helping\nus move.",
    "words": 14,
    "first": {
+    "misread": [
+     {
+      "index": 5,
+      "text": "house",
+      "read": "home"
+     }
+    ],
+    "read": [
+     "Hi y dear friends.",
+     "The new home is",
+     "lovely.",
+     "Thank you for",
+     "helping",
+     "us move"
+    ],
+    "checked": true
+   },
+   "second": {
     "misread": [],
     "read": [
      "My dear friends,",
@@ -223,8 +222,7 @@
      "us move"
     ],
     "checked": true
-   },
-   "second": null
+   }
   },
   {
    "text": "Dear Tom,\nWe wish you luck\non Monday.\nWe are all with you.",
@@ -235,18 +233,13 @@
       "index": 1,
       "text": "Tom,",
       "read": "John,"
-     },
-     {
-      "index": 5,
-      "text": "luck",
-      "read": "back"
      }
     ],
     "read": [
      "Dear John,",
-     "We wish you back",
+     "we wish you back",
      "on Monday.",
-     "We are all with you."
+     "we are all with you."
     ],
     "checked": true
    },
@@ -255,14 +248,14 @@
      {
       "index": 1,
       "text": "Tom,",
-      "read": "Mom,"
+      "read": "John,"
      }
     ],
     "read": [
-     "Dear Mom,",
-     "We wish you back",
+     "Dear John,",
+     "we wish you back",
      "on Monday.",
-     "We are all with you."
+     "we are all with you."
     ],
     "checked": true
    }
@@ -273,15 +266,17 @@
    "first": {
     "misread": [
      {
-      "index": 1,
-      "text": "Miss",
-      "read": "Mrs"
+      "index": 2,
+      "text": "Williams,",
+      "read": "Dr."
      }
     ],
     "read": [
-     "Dear Mrs Williams,",
-     "Thank you for teaching",
-     "my son to read."
+     "Dear Miss",
+     "Dr. Mann,",
+     "Thank you for",
+     "taking",
+     "my info to read."
     ],
     "checked": true
    },
@@ -299,17 +294,43 @@
    "text": "Dear Rita,\nYour father and I are well.\nThe train was on time.",
    "words": 13,
    "first": {
+    "misread": [
+     {
+      "index": 9,
+      "text": "train",
+      "read": "sun"
+     },
+     {
+      "index": 11,
+      "text": "on",
+      "read": "so"
+     },
+     {
+      "index": 12,
+      "text": "time.",
+      "read": "fine"
+     }
+    ],
+    "read": [
+     "Dear Rita,",
+     "Your father and I",
+     "are well.",
+     "The sun was so",
+     "fine"
+    ],
+    "checked": true
+   },
+   "second": {
     "misread": [],
     "read": [
      "Dear Rita,",
      "Your father and",
      "I are well.",
      "The train was",
-     "on time"
+     "on time."
     ],
     "checked": true
-   },
-   "second": null
+   }
   },
   {
    "text": "Dear Wes,\nI still have the watch\nyou gave me.",
@@ -319,11 +340,11 @@
      {
       "index": 1,
       "text": "Wes,",
-      "read": "Dr"
+      "read": "Sister,"
      }
     ],
     "read": [
-     "Dear Dr a,",
+     "Dear Sister,",
      "I still have the watch",
      "you gave me"
     ],
@@ -334,11 +355,11 @@
      {
       "index": 1,
       "text": "Wes,",
-      "read": "Greg,"
+      "read": "Isher,"
      }
     ],
     "read": [
-     "Dear Greg,",
+     "Dear Isher,",
      "I still have the watch",
      "you gave me"
     ],

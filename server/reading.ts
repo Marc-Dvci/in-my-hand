@@ -37,7 +37,8 @@ type ComparedLine = Omit<ParsedLine, 'words'> & {
   gaps?: { before: number; text: string }[];
 };
 export type Reading = { lines: ComparedLine[]; checked?: boolean };
-export type ReadMode = 'note' | 'letter';
+/** A note the writer just wrote, a page of an old letter, or a finished card read back before approval. */
+export type ReadMode = 'note' | 'letter' | 'card';
 
 export const NOTE_PROMPT = `You are reading handwriting by a person whose hand is affected by a tremor, by micrographia (small writing that shrinks along the line) or who writes with their other hand after a stroke. The image shows what they wrote on a tablet.
 

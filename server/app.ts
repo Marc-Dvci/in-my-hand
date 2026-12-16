@@ -38,7 +38,7 @@ export function createApp(deps: AppDeps): Hono {
     } catch {
       return c.json({ code: 'BAD_REQUEST', message: 'The request body must be JSON.' }, 400);
     }
-    const mode: ReadMode = body.mode === 'letter' ? 'letter' : 'note';
+    const mode: ReadMode = body.mode === 'letter' || body.mode === 'card' ? body.mode : 'note';
     const image = decodeImage(body.image, deps.limits.maxImageBytes);
     if (!image) {
       return c.json({ code: 'BAD_IMAGE', message: 'Send one PNG, JPEG or WebP image as a data URL.' }, 400);

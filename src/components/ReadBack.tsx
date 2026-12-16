@@ -29,7 +29,7 @@ export function ReadBack({ layout, rewrite, undo, busy }: { layout: CardLayout; 
     const setState = (s: State) => setKnown((all) => [{ of: written, state: s }, ...all.filter((k) => k.of !== written)]);
     asked.current = written;
     setState({ step: 'reading' });
-    const r = await readHandwriting(key, layoutToPng(layout), 'note');
+    const r = await readHandwriting(key, layoutToPng(layout), 'card');
     setState(r.ok ? { step: 'read', misread: misreadWords(layout.text, r.lines) } : { step: 'failed', message: r.code === 'DAILY_LIMIT' ? 'Reading is paused for today.' : 'The card could not be read back this time.' });
   }
   useEffect(() => {

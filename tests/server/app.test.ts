@@ -59,10 +59,14 @@ describe('POST /api/read', () => {
     expect(l.kinds).toEqual(['read_note']);
   });
 
-  it('records old-letter reading as its own kind', async () => {
-    const { a, l } = app();
+  it('records old-letter reading as its own kind, and a card read back as a note', async () => {
+    const modes: string[] = [];
+    const { a, l } = app({ reader: { model: 'm', read: async ({ mode }) => (modes.push(mode), { lines: [] }) } });
     await post(a, { image: PNG, mode: 'letter' });
-    expect(l.kinds).toEqual(['read_letter']);
+    await post(a, { image: PNG, mode: 'card' });
+    await post(a, { image: PNG, mode: 'anything' });
+    expect(l.kinds).toEqual(['read_letter', 'read_note', 'read_note']);
+    expect(modes).toEqual(['letter', 'card', 'note']);
   });
 
   it('refuses a request without a session token before touching anything', async () => {

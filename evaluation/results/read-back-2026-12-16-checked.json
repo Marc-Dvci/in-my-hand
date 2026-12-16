@@ -1,0 +1,361 @@
+{
+ "letter": "tuskegee-1897",
+ "letters": 655,
+ "summary": {
+  "reading": "checked",
+  "readsWithBothReaders": 18,
+  "reads": 18,
+  "medianSeconds": {
+   "moonshotai.kimi-k2.5": 4.009,
+   "qwen.qwen3-vl-235b-a22b-instruct": 8.349
+  },
+  "cards": 12,
+  "words": 166,
+  "readFirst": 157,
+  "readAfterOneRewrite": 158,
+  "cardsPerfectFirst": 6,
+  "cardsPerfectAfterOneRewrite": 8
+ },
+ "rows": [
+  {
+   "text": "Dear Anna,\nYou are ten today.\nI hope the year\nis good to you.\nAll our love,",
+   "words": 17,
+   "first": {
+    "misread": [],
+    "read": [
+     "Dear Aurora,",
+     "You are ten today.",
+     "I hope the year",
+     "is good to you.",
+     "All my love,"
+    ],
+    "checked": true
+   },
+   "second": null
+  },
+  {
+   "text": "Dear Mary,\nThank you for the flowers.\nThey are on my window.",
+   "words": 12,
+   "first": {
+    "misread": [
+     {
+      "index": 9,
+      "text": "on",
+      "read": "in"
+     }
+    ],
+    "read": [
+     "Dear Mary,",
+     "Thank you for",
+     "the flowers.",
+     "They are in my",
+     "window."
+    ],
+    "checked": true
+   },
+   "second": {
+    "misread": [],
+    "read": [
+     "Dear Mary,",
+     "Thank you for",
+     "the flowers.",
+     "They are in my",
+     "window."
+    ],
+    "checked": true
+   }
+  },
+  {
+   "text": "My dear Rose,\nforty years, and I still\nsave the last dance for you.",
+   "words": 14,
+   "first": {
+    "misread": [
+     {
+      "index": 2,
+      "text": "Rose,",
+      "read": "Irene,"
+     },
+     {
+      "index": 10,
+      "text": "last",
+      "read": "best"
+     },
+     {
+      "index": 11,
+      "text": "dance",
+      "read": "chair"
+     }
+    ],
+    "read": [
+     "My dear Irene,",
+     "forty years,",
+     "and I still",
+     "save the best chair",
+     "for you."
+    ],
+    "checked": true
+   },
+   "second": {
+    "misread": [
+     {
+      "index": 2,
+      "text": "Rose,",
+      "read": "Jane,"
+     },
+     {
+      "index": 8,
+      "text": "save",
+      "read": "have"
+     },
+     {
+      "index": 10,
+      "text": "last",
+      "read": "best"
+     },
+     {
+      "index": 11,
+      "text": "dance",
+      "read": "dress"
+     }
+    ],
+    "read": [
+     "My dear Jane,",
+     "forty years,",
+     "and I still",
+     "have the best dress",
+     "for you."
+    ],
+    "checked": true
+   }
+  },
+  {
+   "text": "Dear Anna,\nThank you for the photos.\nYou are the best part\nof our year.",
+   "words": 15,
+   "first": {
+    "misread": [],
+    "read": [
+     "Dear Anna,",
+     "Thank you for the",
+     "photos.",
+     "You are the best",
+     "aunt",
+     "of our year."
+    ],
+    "checked": true
+   },
+   "second": null
+  },
+  {
+   "text": "Dear Robert,\nThank you for your letter.\nI hope you are all well\nand that school is good.",
+   "words": 18,
+   "first": {
+    "misread": [],
+    "read": [
+     "Dear Everett,",
+     "Thank you for your",
+     "letter.",
+     "I hope you are all",
+     "well",
+     "and that school is",
+     "good."
+    ],
+    "checked": true
+   },
+   "second": null
+  },
+  {
+   "text": "Dear Leo,\nI am proud of you.\nWork hard, and write\nto us soon.",
+   "words": 14,
+   "first": {
+    "misread": [],
+    "read": [
+     "Dear Leo,",
+     "I am proud of you.",
+     "Work hard, and write",
+     "to us soon."
+    ],
+    "checked": true
+   },
+   "second": null
+  },
+  {
+   "text": "Dear Nora,\nThe garden is full of roses.\nWe will see you\nin the spring.",
+   "words": 15,
+   "first": {
+    "misread": [
+     {
+      "index": 1,
+      "text": "Nora,",
+      "read": "Rosa,"
+     }
+    ],
+    "read": [
+     "Dear Rosa,",
+     "The garden is",
+     "full of roses.",
+     "I'll will see you",
+     "in the spring."
+    ],
+    "checked": true
+   },
+   "second": {
+    "misread": [
+     {
+      "index": 1,
+      "text": "Nora,",
+      "read": "Ava,"
+     },
+     {
+      "index": 7,
+      "text": "roses.",
+      "read": "snow."
+     }
+    ],
+    "read": [
+     "Dear Ava,",
+     "The garden is",
+     "full of snow.",
+     "We will see you",
+     "in the spring."
+    ],
+    "checked": true
+   }
+  },
+  {
+   "text": "My dear friends,\nThe new house is lovely.\nThank you for helping\nus move.",
+   "words": 14,
+   "first": {
+    "misread": [],
+    "read": [
+     "Hi y dear friends,",
+     "The new house is",
+     "lovely.",
+     "Thank you for",
+     "helping",
+     "us move"
+    ],
+    "checked": true
+   },
+   "second": null
+  },
+  {
+   "text": "Dear Tom,\nWe wish you luck\non Monday.\nWe are all with you.",
+   "words": 13,
+   "first": {
+    "misread": [
+     {
+      "index": 1,
+      "text": "Tom,",
+      "read": "John,"
+     },
+     {
+      "index": 5,
+      "text": "luck",
+      "read": "back"
+     }
+    ],
+    "read": [
+     "Dear John,",
+     "We wish you back",
+     "on Monday.",
+     "We are all with you."
+    ],
+    "checked": true
+   },
+   "second": {
+    "misread": [
+     {
+      "index": 1,
+      "text": "Tom,",
+      "read": "Mom,"
+     }
+    ],
+    "read": [
+     "Dear Mom,",
+     "We wish you back",
+     "on Monday.",
+     "We are all with you."
+    ],
+    "checked": true
+   }
+  },
+  {
+   "text": "Dear Miss Williams,\nThank you for teaching\nmy son to read.",
+   "words": 11,
+   "first": {
+    "misread": [
+     {
+      "index": 1,
+      "text": "Miss",
+      "read": "Mrs"
+     }
+    ],
+    "read": [
+     "Dear Mrs Williams,",
+     "Thank you for teaching",
+     "my son to read."
+    ],
+    "checked": true
+   },
+   "second": {
+    "misread": [],
+    "read": [
+     "Dear Miss Williams,",
+     "Thank you for teaching",
+     "my son to read."
+    ],
+    "checked": true
+   }
+  },
+  {
+   "text": "Dear Rita,\nYour father and I are well.\nThe train was on time.",
+   "words": 13,
+   "first": {
+    "misread": [],
+    "read": [
+     "Dear Rita,",
+     "Your father and",
+     "I are well.",
+     "The train was",
+     "on time"
+    ],
+    "checked": true
+   },
+   "second": null
+  },
+  {
+   "text": "Dear Wes,\nI still have the watch\nyou gave me.",
+   "words": 10,
+   "first": {
+    "misread": [
+     {
+      "index": 1,
+      "text": "Wes,",
+      "read": "Dr"
+     }
+    ],
+    "read": [
+     "Dear Dr",
+     "I still have the watch",
+     "you gave me"
+    ],
+    "checked": true
+   },
+   "second": {
+    "misread": [
+     {
+      "index": 1,
+      "text": "Wes,",
+      "read": "Greg,"
+     }
+    ],
+    "read": [
+     "Dear Greg,",
+     "I still have the watch",
+     "you gave me"
+    ],
+    "checked": true
+   }
+  }
+ ]
+}

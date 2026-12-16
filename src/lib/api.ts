@@ -22,7 +22,7 @@ export type ReadResult =
   | { ok: false; code: string; message: string };
 
 /** Sends an image of handwriting to the reading route, as the signed-in user. */
-export async function readHandwriting(storageKey: string, image: string, mode: 'note' | 'letter'): Promise<ReadResult> {
+export async function readHandwriting(storageKey: string, image: string, mode: 'note' | 'letter' | 'card'): Promise<ReadResult> {
   const token = await accessToken(storageKey);
   if (!token) return { ok: false, code: 'SIGN_IN_REQUIRED', message: 'Sign in to have your writing read.' };
   try {

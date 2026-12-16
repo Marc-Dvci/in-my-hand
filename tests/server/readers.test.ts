@@ -90,6 +90,17 @@ describe('pairedReader', () => {
     expect(await pending).toEqual({ ...first, checked: false });
     vi.useRealTimers();
   });
+
+  it('waits longer for the second reader when a card is read back', async () => {
+    vi.useFakeTimers();
+    const slow = () => pairedReader(fixed('a', reading('Dear Anna')), fixed('b', reading('Dear Anna'), 15_000));
+    const note = slow().read(input);
+    const card = slow().read({ ...input, mode: 'card' });
+    await vi.advanceTimersByTimeAsync(16_000);
+    expect((await note).checked).toBe(false);
+    expect((await card).checked).toBe(true);
+    vi.useRealTimers();
+  });
 });
 
 describe('doubt marking', () => {
