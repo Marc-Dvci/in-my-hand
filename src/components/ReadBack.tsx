@@ -6,6 +6,9 @@ import { useSession } from '../lib/session';
 
 type State = { step: 'reading' } | { step: 'read'; misread: Misread[] } | { step: 'failed'; message: string };
 
+/** A word without the punctuation around it. */
+const bare = (w: string) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+
 /**
  * Has the finished card read back, as the family will read it, and shows the words that came out as something else.
  * A card written with letters from an old photo is read on its own: a word of that photo may have been misread, and
@@ -43,7 +46,7 @@ export function ReadBack({ layout, rewrite, busy }: { layout: CardLayout; rewrit
     <div className="say warn" role="status">
       <p style={{ margin: 0 }}>
         Read back on Amazon Bedrock. {state.misread.length === 1 ? 'One word reads' : `${state.misread.length} words read`} differently:{' '}
-        {state.misread.map((m, i) => <span key={m.index}>{i > 0 && ', '}“{m.text}” {m.read ? <>as “{m.read}”</> : 'was not read'}</span>)}.
+        {state.misread.map((m, i) => <span key={m.index}>{i > 0 && ', '}“{bare(m.text)}” {m.read ? <>as “{bare(m.read)}”</> : 'was not read'}</span>)}.
       </p>
       <button className="btn ghost" style={{ marginTop: 10 }} disabled={busy} onClick={() => rewrite(state.misread.map((m) => m.index))}>
         Write {state.misread.length === 1 ? 'it' : 'them'} with other letters
