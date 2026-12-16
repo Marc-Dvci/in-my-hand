@@ -1,19 +1,23 @@
 AWS Agent Toolkit  /  In My Hand
-2026-12-16T15:01:18.459Z
+2026-12-16T15:28:11.788Z
 
 aws agent-toolkit list-installed-skills --query "skills[].name"
-  aws-amplify  v3
+  aws-amplify
+
+The skill on disk: ~/.claude/skills/aws-amplify  (version v3)
   Gen 3 references used for this release
-    backend-migrations-applied.md   See What Is Applied
-    backend-auth-grants-rls.md   Grants: a New Table Is Not Exposed Until You GRANT It
-    deployment-deploy.md   How Deployment Works
+    references/backend-migrations-applied.md   See What Is Applied
+    references/backend-auth-grants-rls.md   Grants: a New Table Is Not Exposed Until You GRANT It
+    references/deployment-deploy.md   How Deployment Works
 
 aws amplifygen3 migration list --env preview
-  in-my-hand   READY   8 applied   0 pending
+  in-my-hand   READY   9 applied   0 pending
   20261216100000_letters_keep_their_place_in_old_words    k137lk19p4    yes
   20261216150000_cards_keep_the_width_of_the_ink    7ldu7vzj9e    yes
+  20261216180000_old_ink_keeps_its_width    z4hongmktu    yes
 
 aws amplifygen3 migration list --env production
-  in-my-hand   READY   8 applied   0 pending
+  in-my-hand   READY   9 applied   0 pending
   20261216100000_letters_keep_their_place_in_old_words    e0kkgt7rqj    yes
   20261216150000_cards_keep_the_width_of_the_ink    e0kkgt7rqj    yes
+  20261216180000_old_ink_keeps_its_width    gke6g2vtwf    yes
