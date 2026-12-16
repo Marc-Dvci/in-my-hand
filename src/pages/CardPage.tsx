@@ -71,6 +71,7 @@ export function CardPage() {
   const navigate = useNavigate();
   const now = useClock();
   const [preview, setPreview] = useState<CardLayout | null>(null);
+  const [before, setBefore] = useState<CardLayout | null>(null);
   const avoid = useRef(new Set<string>());
   const [showOther, setShowOther] = useState(false);
   const [sealOn, setSealOn] = useState(false);
@@ -108,6 +109,7 @@ export function CardPage() {
     try {
       const { glyphs } = await loadBank(db, me);
       if (preview) for (const k of inkOf(preview, glyphs, rewrite)) avoid.current.add(k);
+      setBefore(rewrite.length ? preview : null);
       setPreview(renderCard(new Bank(withoutInk(glyphs, avoid.current)), { ...content!.body, joined: hand?.joined ?? content!.body.joined }));
     } catch (e) {
       setNote(explain(e));
@@ -215,7 +217,7 @@ export function CardPage() {
                 </button>
               ) : (
                 <>
-                  <CardReview layout={preview} refresh={ink} lock={setBusy} busy={busy} />
+                  <CardReview layout={preview} refresh={ink} undo={before ? () => { setPreview(before); setBefore(null); } : undefined} lock={setBusy} busy={busy} />
                   <label className="row" style={{ fontWeight: 400, marginTop: 12 }}>
                     <input type="checkbox" checked={sealOn} onChange={(e) => setSealOn(e.target.checked)} /> Seal it until a date
                   </label>

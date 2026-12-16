@@ -701,8 +701,7 @@ export function liftLetters(img: RGBAImage, lines: string[], debug?: (d: WordDeb
   const big = areas[Math.floor(areas.length * 0.9)] ?? 0;
   comps = comps.filter((c) => c.area >= Math.max(6, big * 0.004));
 
-  const n = Math.max(1, lines.length);
-  const bands = lineBands(comps, mask, w, h, n);
+  const bands = lineBands(mask, w, h, countLines(mask, w, h, Math.max(1, lines.length)));
   const intoLines = (cs: Component[]) => {
     const out: Component[][] = bands.map(() => []);
     for (const c of cs) {
@@ -767,13 +766,19 @@ export function liftLetters(img: RGBAImage, lines: string[], debug?: (d: WordDeb
   const slant = Math.tan(strokeLean(mask, w, h, Math.max(1, Math.floor(h / 600))));
   result.xHeight = xhAll;
 
-  // The words of each line, found with typical letter widths, then again with this hand's own median widths.
-  const lineOf = byLine.map((cs, li) => {
-    const text = (lines[li] ?? '').trim();
-    const L = lineData[li];
+  // Each line of text goes with a line of ink. A reader can miss a line, or read one twice: when the counts differ,
+  // the text that fits the ink decides.
+  const inkLines = byLine.map((cs, k) => {
+    const L = lineData[k];
     const xh = Math.min(xhAll * 1.25, Math.max(xhAll * 0.8, L.xHeight || xhAll));
-    return { text, L, xh, words: text.split(/\s+/).filter(Boolean), ink: lineInk(cs, xh, w, L.baseline, slant, penPx) };
+    return { L, xh, ink: lineInk(cs, xh, w, L.baseline, slant, penPx) };
   });
+  const wordsOf = lines.map((t) => t.split(/\s+/).filter(Boolean));
+  const inkFor =
+    lines.length === inkLines.length ? lines.map((_, i) => i) : matchLines(lines.length, inkLines.length, (i, k) => alignWords(inkLines[k].ink, wordsOf[i], inkLines[k].xh, w, penPx)?.cost ?? 9);
+  // The words of each line, found with typical letter widths, then again with this hand's own median widths.
+  const none = { L: { box: [0, 0, 0, 0], baseline: [0, 0], xHeight: 0 } as LineMeasure, xh: xhAll, ink: { comps: [], us: [], zs: [] } as LineInk };
+  const lineOf = lines.map((t, i) => ({ text: t.trim(), words: wordsOf[i], ...(inkLines[inkFor[i]] ?? none) }));
   const widths = new Map<string, number[]>();
   for (const { words, xh, ink } of lineOf)
     for (const [ch, v] of alignWords(ink, words, xh, w, penPx)?.widths ?? []) widths.set(ch, [...(widths.get(ch) ?? []), v]);
@@ -848,14 +853,104 @@ interface Band {
   y1: number;
 }
 
-/** n horizontal bands of writing, from the profile of the ink, cut at its faintest rows. */
-function lineBands(comps: Component[], mask: Uint8Array, w: number, h: number, n: number): Band[] {
+/** Ink in each row of the photo. */
+function inkRows(mask: Uint8Array, w: number, h: number): Float64Array {
   const rows = new Float64Array(h);
   for (let y = 0; y < h; y += 1) {
     let s = 0;
     for (let x = 0; x < w; x += 1) s += mask[y * w + x];
     rows[y] = s;
   }
+  return rows;
+}
+
+/**
+ * The number of lines written in the photo, near the number read. Lines follow each other at an even pitch: it is the
+ * shift at which the ink's profile best matches itself. The lines are the peaks of the profile about that far apart.
+ */
+function countLines(mask: Uint8Array, w: number, h: number, read: number): number {
+  if (read < 4) return read;
+  const rows = inkRows(mask, w, h);
+  let top = 0;
+  let bottom = h - 1;
+  while (top < h && rows[top] === 0) top += 1;
+  while (bottom > top && rows[bottom] === 0) bottom -= 1;
+  const span = bottom - top;
+  const mean = rows.reduce((a, b) => a + b, 0) / Math.max(1, span);
+  let pitch = 0;
+  let best = 0;
+  for (let lag = Math.max(4, Math.floor(span / (read * 1.3 + 1))); lag <= span / Math.max(1, read * 0.75 - 1); lag += 1) {
+    let s = 0;
+    for (let y = top; y + lag <= bottom; y += 1) s += (rows[y] - mean) * (rows[y + lag] - mean);
+    s /= span - lag + 1;
+    if (s > best) {
+      best = s;
+      pitch = lag;
+    }
+  }
+  if (!pitch) return read;
+  const r = Math.max(2, Math.round(pitch / 4));
+  const sm = rows.map((_, y) => {
+    let s = 0;
+    for (let d = -r; d <= r; d += 1) s += rows[Math.min(h - 1, Math.max(0, y + d))];
+    return s;
+  });
+  const peaks: number[] = [];
+  const order = Array.from(sm.keys()).filter((y) => y > 0 && y < h - 1 && sm[y] > 0 && sm[y] >= sm[y - 1] && sm[y] >= sm[y + 1]).sort((a, b) => sm[b] - sm[a]);
+  for (const y of order) if (peaks.every((p) => Math.abs(p - y) > pitch * 0.6)) peaks.push(y);
+  // A short last line has less ink than the others; a fold or a smudge has far less.
+  const usual = peaks.map((y) => sm[y]).sort((a, b) => a - b)[peaks.length >> 1];
+  const count = peaks.filter((y) => sm[y] > usual * 0.16).length;
+  return Math.abs(count - read) <= Math.max(2, read * 0.25) ? count : read;
+}
+
+/**
+ * Which line of ink each line of text stands on, in order, or -1. `cost` says how badly a text fits a line of ink, per
+ * letter; leaving out a line of text or of ink costs as much as a poor fit.
+ */
+function matchLines(texts: number, inks: number, cost: (text: number, ink: number) => number): number[] {
+  const SKIP = 2.2;
+  // A text stands as far down the ink as down the reading, give or take the lines that differ.
+  const extra = inks - texts;
+  const near = (i: number, k: number) => k - i >= Math.min(0, extra) - 1 && k - i <= Math.max(0, extra) + 1;
+  const dp = Array.from({ length: texts + 1 }, (_, i) => new Float64Array(inks + 1).fill(i === 0 ? 0 : Infinity));
+  const from = Array.from({ length: texts + 1 }, () => new Int8Array(inks + 1));
+  for (let i = 0; i <= texts; i += 1)
+    for (let k = 0; k <= inks; k += 1) {
+      if (i === 0) {
+        dp[i][k] = k * SKIP;
+        from[i][k] = 2;
+        continue;
+      }
+      dp[i][k] = dp[i - 1][k] + SKIP;
+      from[i][k] = 1;
+      if (k > 0 && dp[i][k - 1] + SKIP < dp[i][k]) {
+        dp[i][k] = dp[i][k - 1] + SKIP;
+        from[i][k] = 2;
+      }
+      if (k > 0 && near(i, k)) {
+        const v = dp[i - 1][k - 1] + cost(i - 1, k - 1);
+        if (v < dp[i][k]) {
+          dp[i][k] = v;
+          from[i][k] = 3;
+        }
+      }
+    }
+  const out = new Array<number>(texts).fill(-1);
+  for (let i = texts, k = inks; i > 0; ) {
+    if (from[i][k] === 3) {
+      out[i - 1] = k - 1;
+      i -= 1;
+      k -= 1;
+    } else if (from[i][k] === 2) k -= 1;
+    else i -= 1;
+  }
+  return out;
+}
+
+/** n horizontal bands of writing, from the profile of the ink, cut at its faintest rows. */
+function lineBands(mask: Uint8Array, w: number, h: number, n: number): Band[] {
+  const rows = inkRows(mask, w, h);
   let top0 = 0;
   let bottom0 = h - 1;
   while (top0 < h && rows[top0] === 0) top0 += 1;
@@ -891,7 +986,6 @@ function lineBands(comps: Component[], mask: Uint8Array, w: number, h: number, n
     cuts.push(best);
   }
   cuts.push(Math.min(h, bottom + 1));
-  void comps;
   return peaks.map((_, k) => ({ y0: cuts[k], y1: cuts[k + 1] }));
 }
 
@@ -1172,8 +1266,8 @@ function lineInk(all: Component[], xh: number, w: number, baseline: [number, num
 
 /**
  * Finds the words of a line by fitting the line's whole text to its ink, letter by letter: an l must reach up, a y
- * must reach down, an m is wide, and words stand apart. Returns the ink of each word and the width each letter got,
- * or null when no fit is found.
+ * must reach down, an m is wide, and words stand apart. Returns the ink of each word, the width each letter got and
+ * the cost of the fit per letter, or null when no fit is found.
  */
 function alignWords(
   { comps: cs, us, zs }: LineInk,
@@ -1182,7 +1276,7 @@ function alignWords(
   w: number,
   penPx: number,
   learned?: Map<string, number>,
-): { inks: WordInk[]; widths: [string, number][] } | null {
+): { inks: WordInk[]; widths: [string, number][]; cost: number } | null {
   if (cs.length === 0 || words.length === 0) return null;
   let u0 = Infinity;
   let u1 = -Infinity;
@@ -1360,7 +1454,7 @@ function alignWords(
     out[best >= 0 ? best : near(su / c.pixels.length)].comps.push(c);
   });
   const widths = letters.map((l, q): [string, number] => [l.ch, (spots[ends[q + 1]].left - spots[ends[q]].right) / xh]);
-  return { inks: out, widths };
+  return { inks: out, widths, cost: dp[n][P - 1] / n };
 }
 
 /** The price of letter t standing on ink that reaches from `down` up to `up` (x-heights from the baseline). */

@@ -71,6 +71,7 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
   const [size, setSize] = useState<CardSize>(saved?.size ?? 'a6');
   const [ink, setInk] = useState<InkName | undefined>(saved?.ink);
   const [layout, setLayout] = useState<CardLayout | null>(null);
+  const [before, setBefore] = useState<CardLayout | null>(null);
   const [sealOn, setSealOn] = useState(false);
   const [sealDate, setSealDate] = useState('');
   const [record, setRecord] = useState(false);
@@ -197,6 +198,7 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
     const { glyphs } = await loadBank(db, me);
     // Words that read badly are written again with other ink, here and for the rest of this card.
     if (layout) for (const k of inkOf(layout, glyphs, rewrite)) avoid.current.add(k);
+    setBefore(rewrite.length ? layout : null);
     setLayout(renderCard(new Bank(withoutInk(glyphs, avoid.current)), { lines: cardLines, joined: target!.hand?.joined, ...(ink ? { ink } : {}) }, size));
   }
   function update(i: number, patch: Partial<EditLine>) {
@@ -444,7 +446,7 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
       {step === 'card' && layout && (
         <section>
           {photo && <p className="say">Text checked against {photo.title}. Letter shapes come from the bank shown below.</p>}
-          <CardReview layout={layout} refresh={refresh} lock={setBusy} busy={busy} />
+          <CardReview layout={layout} refresh={refresh} undo={before ? () => { setLayout(before); setBefore(null); } : undefined} lock={setBusy} busy={busy} />
           <label className="row" style={{ marginTop: 14 }}>
             Ink
             <select className="field" style={{ width: 'auto' }} value={INK_NAMES.find((k) => INKS[k].hex === layout.ink) ?? 'blue'} onChange={(e) => { const name = e.target.value as InkName; setInk(name); setLayout({ ...layout, ink: INKS[name].hex }); }}>

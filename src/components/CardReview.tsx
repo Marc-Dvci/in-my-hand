@@ -36,8 +36,9 @@ function AddLetter({ ch, refresh, lock }: { ch: string; refresh: () => Promise<v
   </div>;
 }
 
-/** The card before approval. `refresh` writes it again, with other ink for the words given. */
-export function CardReview({ layout, refresh, lock, busy }: { layout: CardLayout; refresh: (rewrite?: number[]) => Promise<void>; lock: (busy: boolean) => void; busy: boolean }) {
+/** The card before approval. `refresh` writes it again, with other ink for the words given; `undo` goes
+ * back to the version before that. */
+export function CardReview({ layout, refresh, undo, lock, busy }: { layout: CardLayout; refresh: (rewrite?: number[]) => Promise<void>; undo?: () => void; lock: (busy: boolean) => void; busy: boolean }) {
   const missing = [...new Set([...layout.missing, ...layout.fallbacks])];
   const unsupported = missing.filter((ch) => !/^[\p{L}\p{N}\p{P}]$/u.test(ch));
   return <div className="card-wrap">
@@ -51,7 +52,7 @@ export function CardReview({ layout, refresh, lock, busy }: { layout: CardLayout
         <p className="say warn" role="status">Missing {missing.length} distinct characters. Add each once to fill the gaps. {missing.join(' ')}</p>
         <AddLetter key={missing[0]} ch={missing[0]} refresh={refresh} lock={lock} />
       </> : !layout.totalLength && <p role="alert">This card has no usable ink yet.</p>}
-    {!missing.length && !layout.overflow && layout.totalLength > 0 && <ReadBack layout={layout} rewrite={refresh} busy={busy} />}
+    {!missing.length && !layout.overflow && layout.totalLength > 0 && <ReadBack layout={layout} rewrite={refresh} undo={undo} busy={busy} />}
     {layout.overflow && <p className="say warn">The message is too long. Shorten it or choose a larger card.</p>}
   </div>;
 }

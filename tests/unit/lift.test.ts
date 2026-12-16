@@ -144,6 +144,48 @@ describe('two lines whose letters touch', () => {
   });
 });
 
+// Six whole lines, several times over: slow when coverage counts every step.
+describe('a reading that lost or repeated a line', { timeout: 60_000 }, () => {
+  const img = fixture('six-lines');
+  const lines = [
+    'This young man tells to you his own story',
+    'and I feel that I ought to thank you especially',
+    'for your interest in us and those you aid.',
+    'The burden here is certainly a heavy one',
+    'but as long as we can bear up and do good',
+    'we shall press on.',
+  ];
+  /** Where the ink of each line of text was found: its height on the page, or null. */
+  const places = (read: string[]) => {
+    const res = liftLetters(img, read);
+    return new Map(res.lines.map((l) => [l.text, l.words.length ? Math.round(l.words.reduce((t, w) => t + (w.box[1] + w.box[3]) / 2, 0) / l.words.length) : null]));
+  };
+  const right = places(lines);
+  const same = (read: string[]) => {
+    const got = places(read);
+    for (const text of new Set(read)) expect(Math.abs(got.get(text)! - right.get(text)!), text).toBeLessThan(12);
+  };
+
+  it('finds the six lines in order', () => {
+    const ys = lines.map((l) => right.get(l)!);
+    expect(ys).toEqual([...ys].sort((a, b) => a - b));
+    expect(Math.min(...ys.slice(1).map((y, i) => y - ys[i]))).toBeGreaterThan(35);
+  });
+
+  it('keeps every other line on its own ink when the reader missed the first, a middle or the last line', () => {
+    same(lines.slice(1));
+    same(lines.filter((_, i) => i !== 2));
+    same(lines.slice(0, 5));
+  });
+
+  it('leaves a line the reader made up without ink', () => {
+    const read = [...lines.slice(0, 3), 'zigzag quiz by a fjord', ...lines.slice(3)];
+    const res = liftLetters(img, read);
+    expect(res.lines[3].words).toEqual([]);
+    expect(res.letters.some((l) => l.line === 4)).toBe(false);
+  });
+});
+
 describe('ink found in a drawn picture', () => {
   const draw = (w: number, h: number, dark: (x: number, y: number) => number): RGBAImage => {
     const data = new Uint8ClampedArray(w * h * 4).fill(255);
