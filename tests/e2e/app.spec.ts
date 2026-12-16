@@ -27,6 +27,8 @@ test('the landing page finds the words of an 1897 letter and writes a new card f
   await expect(page.locator('svg.sources rect').nth(8)).toBeAttached({ timeout: 20_000 });
   await page.getByLabel('Write something new').fill('We hope you are well');
   await expect(page.locator('svg.card-sheet')).toHaveAttribute('aria-label', 'We hope you are well');
+  // The new card fades in once the trail is drawn: check the colours once it has.
+  await expect(page.locator('.reveal.in')).toHaveCSS('opacity', '1');
   await noSeriousA11yIssues(page);
 });
 
