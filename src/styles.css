@@ -249,3 +249,44 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; box-shado
 }
 
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Letters found in an old letter's ink */
+.lift { margin-top: 32px; }
+.ink-trail { position: relative; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--rule-strong); background: #fbf8f1; max-width: 900px; }
+.ink-trail img { display: block; width: 100%; height: auto; border: 0; border-radius: 0; }
+.ink-trail canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ink-trail svg.sources { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sources-toggle { margin-top: 4px; }
+.sources-note { margin-top: 6px; }
+.ink-trail.scanning::after { content: ''; position: absolute; left: 0; right: 0; height: 18%; top: -18%; background: linear-gradient(180deg, rgba(31, 79, 196, 0), rgba(31, 79, 196, 0.16), rgba(31, 79, 196, 0)); animation: scan 1.6s ease-in-out infinite; }
+@keyframes scan { to { top: 100%; } }
+@media (prefers-reduced-motion: reduce) { .ink-trail.scanning::after { animation: none; display: none; } }
+.trail-note { position: absolute; left: 16px; bottom: 12px; margin: 0; background: rgba(255, 255, 255, 0.92); padding: 6px 12px; border-radius: 8px; }
+.found-grid { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 18px 0 22px; }
+.found-group { display: flex; align-items: center; gap: 6px; }
+.found-ch { font-family: 'Fraunces Variable', Georgia, serif; font-size: 26px; width: 26px; text-align: center; color: var(--ink); }
+.found-thumb { padding: 0; border: 2px solid transparent; border-radius: 10px; background: none; cursor: pointer; position: relative; line-height: 0; min-height: 48px; }
+.found-thumb canvas { width: 72px; height: 72px; border-radius: 8px; opacity: 0.5; transition: opacity 0.15s; }
+.found-thumb.on { border-color: var(--ink); }
+.found-thumb.on canvas { opacity: 1; }
+.found-thumb.on::after { content: '✓'; position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; line-height: 18px; font-size: 12px; text-align: center; border-radius: 50%; background: var(--ink); color: #fff; }
+.found-thumb:focus-visible { outline: 3px solid rgba(27, 47, 107, 0.35); outline-offset: 2px; }
+.check { display: flex; gap: 10px; align-items: center; font-weight: 400; margin: 6px 0 16px; }
+.check input { width: 22px; height: 22px; }
+
+/* Landing: an old letter and a new card in its hand */
+.hero-lift { padding-top: 14px; }
+.hero-lift h1 { margin-bottom: 10px; }
+.hero-lift .tagline { font-family: var(--display); font-size: clamp(1.2rem, 2.1vw, 1.52rem); color: var(--ink-soft); font-style: italic; margin-bottom: 12px; line-height: 1.32; }
+.hero-lift .desktop-intro { max-width: 70ch; }
+.lift-demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 40px; align-items: start; margin-top: 22px; }
+.old-letter { margin: 0; }
+.old-letter figcaption { margin-top: 8px; }
+.new-side h2 { margin-top: 0; }
+.new-card { margin: 0 0 6px; }
+.new-card figcaption { margin-top: 10px; }
+.reveal { opacity: 0; transform: translateY(8px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.hero-lift .try-next { margin-top: 22px; }
+@media (max-width: 860px) { .lift-demo { grid-template-columns: 1fr; } .hero-lift .desktop-intro { display: block; } }
+@media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }

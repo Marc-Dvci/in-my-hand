@@ -60,3 +60,38 @@ export const IMPAIRED_SAMPLES = [
     credit: 'Jean-Martin Charcot, Lectures on the Diseases of the Nervous System (1879), Lecture V, Fig. 7. Public domain.',
   },
 ] as const;
+
+/** Old letters in the public domain, for trying the letter finder without a family archive. */
+export const LETTER_SAMPLES = [
+  {
+    id: 'tuskegee-1897',
+    src: '/samples/tuskegee-1897.jpg',
+    title: 'A letter from Tuskegee, 8 January 1897',
+    credit:
+      'Unsigned letter from a Tuskegee Institute administrator to Alice Mary Longfellow, 8 January 1897. Longfellow House–Washington’s Headquarters National Historic Site (National Park Service), archives 1007.001/002.003-001#047, via Wikimedia Commons. Public domain. Handwritten part shown.',
+    lines: [
+      'Dear Miss Longfellow:',
+      'Accompanying this letter',
+      'of mine is one from Robert Williams a',
+      'young man who is being benefitted by your',
+      'gift to our work.',
+      'You will see by this letter that he is not',
+      'ready to leave school but he is doing hard',
+      'and earnest work to make him self fit to',
+      'go out after graduating and pass on others',
+      'what he has got here. This is what we hope',
+      'to accomplish for these young people, to give',
+      'them the lessons of helping their fellow men',
+      'who are less fortunate than themselves',
+      'This young man tells to you his own story',
+      'and I feel that I ought to thank you especially',
+      'for your interest in us and those you aid.',
+      'The burden here is certainly a heavy one',
+      'but as long as we can bear up and do good',
+      'we shall press on.',
+      'Our work for the year is moving on well',
+      'we hope we shall prove our selves worthy',
+      'of the friends in the North.',
+    ],
+  },
+] as const;

@@ -27,6 +27,26 @@ export interface Glyph {
   inkLength: number;
   source: GlyphSource;
   sampleWriter?: string;
+  /**
+   * For a letter kept inside a word of an old letter: where it stood. Such a letter is written only
+   * beside its own neighbours from that word, so a card can say a whole word, or part of one, as the
+   * writer joined it.
+   */
+  origin?: GlyphOrigin;
+}
+
+/** Where a letter stood in a word of an old letter. */
+export interface GlyphOrigin {
+  /** The word it was cut from: page, line and word number, as `page.line.word`. */
+  w: string;
+  /** Its place in that word, from 0. */
+  i: number;
+  /** The number of letters in that word. */
+  n: number;
+  /** Where its ink starts, in x-heights from the start of the word's ink. */
+  x: number;
+  /** How well the cut around it fits, 0 to 1. */
+  q: number;
 }
 
 /** The writer's own words, as confirmed on the reading screen. */
@@ -87,6 +107,18 @@ export interface PlacedGlyph {
   s: number;
 }
 
+/** A run of letters written as they stand in a word of an old letter (`CardLayout.runs`). */
+export interface PlacedRun {
+  /** The old letter's word, as `GlyphOrigin.w`. */
+  w: string;
+  /** The letters of that word used, from `from` up to (not including) `to`. */
+  from: number;
+  to: number;
+  /** Indexes into `placed` of the run's letters. */
+  first: number;
+  count: number;
+}
+
 export type InkKind = 'glyph' | 'join' | 'mark';
 
 /** A pen path on the card, as a polyline in millimetres. */
@@ -106,6 +138,8 @@ export interface CardLayout {
   penMm: number;
   placed: PlacedGlyph[];
   paths: InkPath[];
+  /** Runs of two or more letters, or whole words, written as they stand in an old letter. */
+  runs?: PlacedRun[];
   /** Characters the bank cannot write yet. */
   missing: string[];
   /** Accented letters written without their accent (accentFallback). */

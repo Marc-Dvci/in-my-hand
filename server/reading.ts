@@ -12,9 +12,16 @@ export const WordSchema = z.object({
 
 export const LineSchema = z.object({
   text: z.string().max(400).default(''),
-  words: z.array(WordSchema).max(60),
+  words: z.array(WordSchema).max(60).default([]),
   confidence: z.number().min(0).max(1).default(0.5),
-  box: z.array(z.number().min(0).max(1)).length(4).optional(),
+  // Fractions of the image; some readers answer on a 0 to 1000 scale, and a box that fits neither is dropped.
+  box: z
+    .array(z.number())
+    .length(4)
+    .optional()
+    .catch(undefined)
+    .transform((b) => (!b ? undefined : b.every((v) => v >= 0 && v <= 1) ? b : b.every((v) => v >= 0 && v <= 1000) ? b.map((v) => v / 1000) : undefined))
+    .optional(),
 });
 
 export const ReadingSchema = z.object({
@@ -43,10 +50,10 @@ Transcribe exactly what they wrote, in the language they wrote it (often French 
 Reply with JSON only, no prose:
 {"lines":[{"text":"the line","words":[{"text":"word","crossed":false,"underlined":false}],"confidence":0.9}]}`;
 
-export const LETTER_PROMPT = `The image is a photograph of an old handwritten letter, card or postcard. Transcribe it line by line, top to bottom, in its own language. Keep the writer's spelling. For each line give its bounding box as fractions of the image size: [left, top, right, bottom], each between 0 and 1.
+export const LETTER_PROMPT = `The image is a photograph of an old handwritten letter, card or postcard. Transcribe the handwriting line by line, top to bottom, exactly as written: one entry per written line, in its own language, with the writer's spelling and punctuation. Leave out printed text such as a letterhead. For each line give its bounding box as fractions of the image size: [left, top, right, bottom], each between 0 and 1.
 
 Reply with JSON only, no prose:
-{"lines":[{"text":"the line","words":[{"text":"word","crossed":false,"underlined":false}],"confidence":0.9,"box":[0.1,0.2,0.8,0.25]}]}`;
+{"lines":[{"text":"the line","confidence":0.9,"box":[0.1,0.2,0.8,0.25]}]}`;
 
 /** Pulls the first JSON object out of a model reply and checks it against the schema. */
 export function parseReading(reply: string): Reading {

@@ -30,13 +30,13 @@ model read every image three times at temperature 0.
 
 | Model | Where | CER (mean of 3 runs) | Range | Normalized matches per run | Median single-reader time |
 |---|---|---|---|---|---|
-| qwen3.8-flash | Alibaba Model Studio | 3.2% | 1.9 to 5.3% | 8.3 of 13 | 6.1 s |
+| qwen3.8-flash | – | 3.2% | 1.9 to 5.3% | 8.3 of 13 | 6.1 s |
 | **Kimi K2.5** (`moonshotai.kimi-k2.5`) | **Amazon Bedrock** | **6.2%** | 4.6 to 8.1% | **9.0 of 13** | **1.4 s** |
 | **Qwen3-VL 235B** (`qwen.qwen3-vl-235b-a22b-instruct`) | **Amazon Bedrock** | **6.2%** | 6.2 to 6.2% | 6.0 of 13 | 3.0 s |
-| qwen3-vl-plus | Alibaba Model Studio | 17.8% | 17.2 to 18.8% | 5.0 of 13 | 2.3 s |
+| qwen3-vl-plus | – | 17.8% | 17.2 to 18.8% | 5.0 of 13 | 2.3 s |
 | Ministral 3 14B | Amazon Bedrock | 19.2% | 18.9 to 19.5% | 3.0 of 13 | 1.3 s |
 | Gemma 3 27B | Amazon Bedrock | 31.3% | 31.1 to 31.4% | 4.0 of 13 | 3.0 s |
-| qwen-vl-ocr | Alibaba Model Studio | 33.6% | 33.6 to 33.6% | 0 of 13 | 1.6 s |
+| qwen-vl-ocr | – | 33.6% | 33.6 to 33.6% | 0 of 13 | 1.6 s |
 | Mistral Large 3 | Amazon Bedrock | 35.2% | 34.5 to 36.3% | 2.3 of 13 | 1.5 s |
 | Nemotron Nano 12B v2 VL | Amazon Bedrock | 37.2% | 36.5 to 38.2% | 1.0 of 13 | 1.5 s |
 
@@ -89,7 +89,7 @@ These calls require credentials and incur model usage. The saved December result
 
 ```bash
 AWS_PROFILE=<profile> REPEATS=3 npx tsx evaluation/reading-benchmark.ts
-# add DASHSCOPE_API_KEY=<key> to include the Alibaba Model Studio models
+# add DASHSCOPE_API_KEY=<key> to include qwen3.8-flash, qwen3-vl-plus and qwen-vl-ocr
 # MODELS=moonshotai.kimi-k2.5,qwen.qwen3-vl-235b-a22b-instruct to run a subset
 ```
 

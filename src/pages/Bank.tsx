@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
 import { BANK_SECTIONS, bounds, glyphFromRow, normalizeCapture, smoothPathData, type Glyph } from '../core';
 import { explain } from '../lib/backend';
-import { addGlyphs, closureVotes, deleteGlyph, removeSamples, getHand, loadBankRows } from '../lib/data';
+import { addGlyphs, closureVotes, deleteGlyph, removeSamples, removeWordLetters, getHand, loadBankRows } from '../lib/data';
 import { sampleHand, sampleHands } from '../lib/samples';
 import { useSession } from '../lib/session';
 import { useLoad } from '../lib/useLoad';
@@ -42,8 +42,12 @@ export function Bank() {
 
   const byChar = useMemo(() => {
     const m = new Map<string, Glyph[]>();
-    for (const g of data?.glyphs ?? []) m.set(g.ch, [...(m.get(g.ch) ?? []), g]);
+    for (const g of data?.glyphs ?? []) if (!g.origin) m.set(g.ch, [...(m.get(g.ch) ?? []), g]);
     return m;
+  }, [data]);
+  const kept = useMemo(() => {
+    const inWords = (data?.glyphs ?? []).filter((g) => g.origin);
+    return { letters: inWords.length, words: new Set(inWords.map((g) => g.origin!.w)).size };
   }, [data]);
 
   if (error) return <LoadError error={error} reload={reload} />;
@@ -186,6 +190,26 @@ export function Bank() {
           ))}
         </div>
       </section>
+
+      {kept.words > 0 && (
+        <>
+          <hr className="rule" />
+          <section className="narrow" style={{ marginTop: 0 }}>
+            <h2>Words from old letters</h2>
+            <p className="muted">
+              {kept.words} words ({kept.letters} letters) are kept whole, as they are written in your old letters, with
+              their own joins. A card uses them, or runs of letters from them, wherever its words come up, and joins the
+              letters above between them.
+            </p>
+            <button className="btn ghost" disabled={busy} onClick={async () => {
+              if (!window.confirm('Remove the words kept from old letters? Letters chosen one by one, and approved cards, stay intact.')) return;
+              setBusy(true);
+              try { await removeWordLetters(db, me); await reload(); setMessage('Words from old letters removed.'); }
+              catch (e) { setMessage(explain(e)); } finally { setBusy(false); }
+            }}>Remove these words</button>
+          </section>
+        </>
+      )}
 
       <hr className="rule" />
       <section className="narrow" style={{ marginTop: 0 }}>

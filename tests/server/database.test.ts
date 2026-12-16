@@ -1,7 +1,10 @@
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { afterAll, beforeAll, beforeEach, afterEach, expect, it } from 'vitest';
 import { Bank, compactLayout, layoutCard, linesFromTyped, makeGlyph, normalizeCapture } from '../../src/core';
+import { liftLetters } from '../../src/core/lift';
+import { wordLetters } from '../../src/lib/lifting';
 import { sampleBank } from '../../src/lib/samples';
 
 // PostgreSQL in memory. Only the identity provider is stubbed.
@@ -127,4 +130,44 @@ it('checks real sample paths, accented letters and the draft text together',asyn
   await expect(approve(refused,bad)).rejects.toThrow(/composed/);
   await db.exec('rollback to refused');
   expect(await rows('select render from card_content where card_id=$1',[refused])).toEqual([{render:null}]);
+});
+
+it('keeps where a lifted letter stood in its old word, and approves a card written in whole words', async () => {
+  const raw = gunzipSync(readFileSync('tests/fixtures/tuskegee-1897-two-lines.gray.gz'));
+  const width = raw[0] | (raw[1] << 8);
+  const height = raw[2] | (raw[3] << 8);
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < width * height; i += 1) {
+    data.fill(raw[4 + i], i * 4, i * 4 + 3);
+    data[i * 4 + 3] = 255;
+  }
+  const words = wordLetters(liftLetters({ width, height, data }, ['but as long as we can', 'we shall press on.']), 1);
+  // A relative sends the letters; the owner accepts them, and each enters the bank with its place.
+  await asUser('family');
+  const ids: number[] = [];
+  for (const w of words) {
+    const [{ id }] = await rows(
+      'insert into traces(owner_id,page_id,ch,strokes,width,top,bottom,ink_length,origin) values ($1,1,$2,$3,$4,$5,$6,$7,$8) returning id',
+      ['owner', w.letter.ch, JSON.stringify(w.n.strokes), w.n.width, w.n.top, w.n.bottom, w.n.inkLength, w.origin],
+    );
+    ids.push(id);
+  }
+  await asUser('owner');
+  await rows("update traces set status='accepted' where id = any($1)", [ids]);
+  const banked = await rows("select id, ch, strokes, width, top, bottom, ink_length, origin from glyphs where source='traced' order by id");
+  expect(banked).toHaveLength(words.length);
+  const key = (o: { w: string; i: number }) => `${o.w}:${o.i}`;
+  expect(banked.map((g) => g.origin).sort((a, b) => key(a).localeCompare(key(b)))).toEqual(words.map((w) => w.origin).sort((a, b) => key(a).localeCompare(key(b))));
+  const bank = new Bank(banked.map((g) => ({ ...makeGlyph(String(g.id), g.ch, { strokes: g.strokes, width: g.width, top: g.top, bottom: g.bottom, inkLength: g.ink_length }, 'traced'), origin: g.origin })));
+  const text = 'as we can';
+  const ink = compactLayout(layoutCard(linesFromTyped(text), bank, { joined: true }));
+  expect(ink.missing).toEqual([]);
+  expect(ink.runs?.length).toBeGreaterThan(1);
+  const card = await approve(await draft(text), ink);
+  expect(card.status).toBe('approved');
+  expect(card.ink_mm.traced).toBeGreaterThan(0);
+  // A place that is not an object, or too long, is refused.
+  await db.exec('savepoint bad');
+  await expect(rows("insert into traces(owner_id,ch,strokes,width,top,bottom,ink_length,origin) values ('owner','a','[]',1,0,0,1,'[1]')")).rejects.toThrow(/origin/);
+  await db.exec('rollback to bad');
 });

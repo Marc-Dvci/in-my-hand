@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { IMPAIRED_SAMPLES } from '../lib/samples';
+import { IMPAIRED_SAMPLES, LETTER_SAMPLES } from '../lib/samples';
 import { GuardRules } from './Landing';
 
 export function How() {
@@ -20,6 +20,26 @@ export function How() {
         <p>
           With permission, family members can upload photos of old letters. The owner or uploader can ask Amazon Bedrock to read them.
           A relative can trace a missing character over a photo. The owner decides which traces to accept.
+        </p>
+      </section>
+
+      <section>
+        <h2 id="lift">Letters and words from old letters</h2>
+        <p>
+          Once a photo is read, the app finds each line and word of the reading in the ink. It cuts each word where the
+          pen joins one letter to the next, and follows the middle of each stroke to recover its pen path. Nothing is
+          redrawn: every path lies on ink in the photo. This runs in the browser, in a few seconds for a full page.
+        </p>
+        <p>
+          The family picks the best copy of each letter from a grid. The words that came out cleanly are also kept whole,
+          with the writer’s own joins, along with where each letter stood in its word. A word is kept whole only if its cut
+          fits its letters and its width matches the width this hand gives those letters elsewhere.
+        </p>
+        <p>
+          A new card is then planned word by word, in as few pieces as possible. Where the letter has the word, the card
+          uses it whole. Where it has part of a word, the card uses that run of letters, joined as the writer joined them.
+          Single letters fill the gaps, with short joins. Every piece can be traced back to its place in the photo:
+          the <Link to="/">home page</Link> shows this on a letter from 1897.
         </p>
       </section>
 
@@ -107,6 +127,16 @@ export function Credits() {
         <h2>Handwriting samples</h2>
         <ul>
           {IMPAIRED_SAMPLES.map((s) => (
+            <li key={s.id}>
+              {s.title}: {s.credit}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>Old letter</h2>
+        <ul>
+          {LETTER_SAMPLES.map((s) => (
             <li key={s.id}>
               {s.title}: {s.credit}
             </li>

@@ -13,14 +13,19 @@ async function demoFamily(page: Page) {
   await expect(page.getByRole('heading', { name: 'Hello, Jean' })).toBeVisible();
 }
 
-test('the landing page shows a card written from real strokes', async ({ page }) => {
+test('the landing page finds the words of an 1897 letter and writes a new card from them', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'In My Hand', level: 1 })).toBeVisible();
-  await expect(page.locator('svg.card-sheet .guide')).toHaveCount(6);
-  await page.getByRole('button', { name: /another writer/ }).click();
-  await expect(page.getByRole('status')).toContainText('UJI-W02');
-  await page.getByRole('button', { name: 'Reset' }).click();
-  await expect(page.getByRole('status')).toContainText('UJI-W11');
+  await page.getByRole('button', { name: 'Find the letters' }).click();
+  const status = page.getByText(/Found in the 1897 letter/);
+  await expect(status).toBeVisible({ timeout: 60_000 });
+  await expect(status).toContainText(/words are the writer’s own, whole/);
+  await expect(page.locator('svg.card-sheet path')).not.toHaveCount(0);
+  await page.getByLabel(/Show where each piece comes from/).check();
+  // The outlines on the letter appear once the trail over its ink has been drawn.
+  await expect(page.locator('svg.sources rect').nth(8)).toBeAttached({ timeout: 20_000 });
+  await page.getByLabel('Write something new').fill('We hope you are well');
+  await expect(page.locator('svg.card-sheet')).toHaveAttribute('aria-label', 'We hope you are well');
   await noSeriousA11yIssues(page);
 });
 

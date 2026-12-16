@@ -11,6 +11,7 @@ import type {
   LayoutOptions,
   InkLengths,
   PlacedGlyph,
+  PlacedRun,
   Point,
   Stroke,
 } from './types';
@@ -32,6 +33,9 @@ export const DEFAULT_OPTIONS: LayoutOptions = {
   wrapBelowMm: 0,
 };
 
+/** Distance between the end of one letter's joining stroke and the start of the next, in x-heights. */
+const ABUT_GAP = 0.06;
+
 /** Space above the first baseline and below the last one, in x-height units. */
 const ASCENT = 1.9;
 const DESCENT = 0.9;
@@ -39,13 +43,26 @@ const DESCENT = 0.9;
 /** The bank, grouped by character, in a stable order. */
 export class Bank {
   private readonly byChar = new Map<string, Glyph[]>();
+  /** Letters kept inside words of old letters, by word, at their place in it. */
+  private readonly words = new Map<string, Glyph[]>();
+  /** The same letters by character, where a run may start. */
+  private readonly starts = new Map<string, Glyph[]>();
 
   constructor(glyphs: Glyph[]) {
     for (const g of glyphs) {
+      if (g.origin) {
+        const word = this.words.get(g.origin.w) ?? [];
+        word[g.origin.i] = g;
+        this.words.set(g.origin.w, word);
+        continue;
+      }
       const list = this.byChar.get(g.ch) ?? [];
       list.push(g);
       this.byChar.set(g.ch, list);
     }
+    for (const word of this.words.values())
+      for (const g of word) if (g) this.starts.set(g.ch, [...(this.starts.get(g.ch) ?? []), g]);
+    for (const list of this.starts.values()) list.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
     const priority = { written: 0, traced: 1, sample: 2 };
     for (const [ch, variants] of this.byChar) {
       const best = variants.reduce((p, g) => Math.min(p, priority[g.source]), 2);
@@ -59,13 +76,40 @@ export class Bank {
     return this.byChar.get(ch) ?? [];
   }
 
-  /** Whether the layout can write ch, directly or from a base letter and a mark. */
+  /** Letters kept inside old words that are this character, where a run can start. */
+  runStarts(ch: string): Glyph[] {
+    return this.starts.get(ch) ?? [];
+  }
+
+  /** The letter after g in its old word, if it was kept. */
+  next(g: Glyph): Glyph | undefined {
+    return g.origin ? this.words.get(g.origin.w)?.[g.origin.i + 1] : undefined;
+  }
+
+  /** Number of old words kept, and the letters in them. */
+  get wordCount(): { words: number; letters: number } {
+    let letters = 0;
+    for (const w of this.words.values()) for (const g of w) if (g) letters += 1;
+    return { words: this.words.size, letters };
+  }
+
+  /** Whether the layout can write ch, directly, from a base letter and a mark, or from an old word. */
   canWrite(ch: string): boolean {
+    return this.canWriteAlone(ch) || this.runStarts(ch).length > 0;
+  }
+
+  /** Whether ch can be written as a letter of its own (not from inside an old word). */
+  canWriteAlone(ch: string): boolean {
     if (ch === ' ' || this.variants(ch).length > 0) return true;
     const c = COMPOSE[ch];
     if (c) return this.variants(c[0]).length > 0 && this.variants(c[1]).length > 0;
-    if (ch === 'œ') return this.canWrite('o') && this.canWrite('e');
+    if (ch === 'œ') return this.canWriteAlone('o') && this.canWriteAlone('e');
     return false;
+  }
+
+  /** Whether the bank holds letters kept inside old words. */
+  get hasWords(): boolean {
+    return this.words.size > 0;
   }
 
   get size(): number {
@@ -154,6 +198,75 @@ function resolve(ch: string, bank: Bank, pick: Picker, fallback?: (ch: string) =
   return null;
 }
 
+/** A piece of a word: one letter of its own, letters as they stand in an old word, or a letter the bank lacks. */
+interface Segment {
+  from: number;
+  to: number;
+  run?: Glyph[];
+  missing?: boolean;
+}
+
+/** What a run of letters from an old word costs where it goes in a word of n letters, from k up to m. */
+function runCost(run: Glyph[], k: number, m: number, n: number): number {
+  const a = run[0].origin!;
+  const b = run[run.length - 1].origin!;
+  const startsWord = a.i === 0;
+  const endsWord = b.i === b.n - 1;
+  let c = 1;
+  // At the start of a word, a run that starts its own word begins as the writer began; a run cut from the
+  // middle of a word carries the stroke that joined it to the letter before.
+  c += k === 0 ? (startsWord ? 0 : 0.45 + 0.4 * (1 - a.q)) : startsWord ? 0.6 : 0.5 * (1 - a.q);
+  c += m === n ? (endsWord ? 0 : 0.35 + 0.4 * (1 - b.q)) : endsWord ? 0.35 : 0.5 * (1 - b.q);
+  // A lone letter cut out of a word: the letters the family chose are better, unless it was a word on its own.
+  if (run.length === 1 && !(startsWord && endsWord)) c += 0.5;
+  // Of two copies of a word, the one whose letters were cut more cleanly.
+  c += 0.4 * (1 - run.reduce((t, g) => t + g.origin!.q, 0) / run.length);
+  return c;
+}
+
+/**
+ * Splits a word into the fewest pieces the bank can write: whole words and runs of letters as they stand in old
+ * letters, and single letters between them. Each piece costs one, plus how well its ends fit. A small random
+ * share varies which copy of a word is used, and an old word already used on the card costs a little more.
+ */
+function planWord(cs: string[], bank: Bank, rng: () => number, used: Map<string, number>): Segment[] {
+  const n = cs.length;
+  const best = new Float64Array(n + 1).fill(Infinity);
+  const how: Segment[] = [];
+  best[0] = 0;
+  for (let k = 0; k < n; k += 1) {
+    if (best[k] === Infinity) continue;
+    const consider = (seg: Segment, cost: number) => {
+      const v = best[k] + cost;
+      if (v < best[seg.to]) {
+        best[seg.to] = v;
+        how[seg.to] = seg;
+      }
+    };
+    consider({ from: k, to: k + 1, missing: true }, 100);
+    // A letter of its own; a sample writer's letter only when the writer's own ink has none that fits.
+    if (bank.canWriteAlone(cs[k])) consider({ from: k, to: k + 1 }, (bank.variants(cs[k])[0]?.source === 'sample' ? 2.25 : 1.25) + rng() * 0.15);
+    for (const g0 of bank.runStarts(cs[k])) {
+      const reuse = 0.3 * (used.get(g0.origin!.w) ?? 0);
+      const run = [g0];
+      for (;;) {
+        const m = k + run.length;
+        consider({ from: k, to: m, run: run.slice() }, runCost(run, k, m, n) + reuse + rng() * 0.15);
+        if (m >= n) break;
+        const last = run[run.length - 1];
+        const nx = bank.next(last);
+        // Reading order: each letter starts to the right of the one before it, as the database checks.
+        if (!nx || nx.ch !== cs[m] || nx.origin!.x <= last.origin!.x + 0.02) break;
+        run.push(nx);
+      }
+    }
+  }
+  const out: Segment[] = [];
+  for (let m = n; m > 0; m = how[m].from) out.unshift(how[m]);
+  for (const s of out) if (s.run) used.set(s.run[0].origin!.w, (used.get(s.run[0].origin!.w) ?? 0) + 1);
+  return out;
+}
+
 /** The point where the pen leaves a letter to the right, if it leaves from the writing zone. */
 function exitOf(g: Glyph): { p: Point; t: Point } | null {
   let best: Stroke | null = null;
@@ -180,10 +293,32 @@ function entryOf(g: Glyph): { p: Point; t: Point } | null {
   return { p, t: endTangent(best, false) };
 }
 
+/**
+ * Where a letter taken from joined writing is entered or left: the leftmost (or rightmost) end of any
+ * of its strokes in the writing zone, with the direction the pen moves there.
+ */
+function looseEnd(g: Glyph, side: 'entry' | 'exit'): { p: Point; t: Point } | null {
+  let best: { p: Point; t: Point } | null = null;
+  for (const s of g.strokes) {
+    if (s.length < 2 || strokeLength(s) < 0.2) continue;
+    for (const atStart of [true, false]) {
+      const p = atStart ? s[0] : s[s.length - 1];
+      if (p[1] < -1.25 || p[1] > 0.3) continue;
+      // Direction of travel when entering from the left, or leaving to the right.
+      let t = endTangent(s, !atStart);
+      if (side === 'entry' && !atStart) t = [-t[0], -t[1]];
+      if (side === 'exit' && atStart) t = [-t[0], -t[1]];
+      if (!best || (side === 'exit' ? p[0] > best.p[0] : p[0] < best.p[0])) best = { p, t };
+    }
+  }
+  return best;
+}
+
 /** A short connecting stroke between two placed letters, in line units, or null. */
 function joinPath(a: Part, ax: number, b: Part, bx: number): Stroke | null {
-  const ex = exitOf(a.g);
-  const en = entryOf(b.g);
+  const lifted = a.g.source === 'traced' && b.g.source === 'traced';
+  const ex = lifted ? looseEnd(a.g, 'exit') : exitOf(a.g);
+  const en = lifted ? looseEnd(b.g, 'entry') : entryOf(b.g);
   if (!ex || !en) return null;
   const p0: Point = [ax + a.dx + ex.p[0], a.dy + ex.p[1]];
   const p1: Point = [bx + b.dx + en.p[0], b.dy + en.p[1]];
@@ -199,6 +334,8 @@ interface UnitItem {
   ch: string;
   dy: number;
   word: number;
+  /** The run from an old word this letter belongs to. */
+  run?: number;
 }
 
 interface UnitPath {
@@ -334,6 +471,10 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
   const missing = new Set<string>();
   const fallbacks = new Set<string>();
   const onFallback = o.accentFallback ? (ch: string) => fallbacks.add(ch) : undefined;
+  // Runs from old words: their own random draws, so a bank without them lays out exactly as before.
+  const runRng = mulberry32(o.seed ^ 0x5bd1e995);
+  const used = new Map<string, number>();
+  const runs: { w: string; from: number; to: number }[] = [];
 
   const built: UnitLine[] = lines.map((line) => {
     const items: UnitItem[] = [];
@@ -345,29 +486,78 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
       const wordStart = x;
       const wordDy = (rng() - 0.5) * 2 * o.driftAmp;
       let prev: { piece: Piece; x: number } | null = null;
-      for (const raw of chars(word.text)) {
-        const ch = handChar(raw);
-        if (ch === ' ') {
-          x += o.wordGap;
-          prev = null;
-          continue;
-        }
-        const piece = resolve(ch, bank, pick, onFallback);
-        if (!piece) {
-          missing.add(ch);
-          x += prev ? o.letterGap + 0.6 : 0.6;
-          prev = null;
-          continue;
-        }
+      const lack = (ch: string) => {
+        missing.add(ch);
+        x += prev ? o.letterGap + 0.6 : 0.6;
+        prev = null;
+      };
+      const put = (piece: Piece, ch: string, run?: number) => {
         const joins = o.joined && prev !== null && isJoinable(prev.piece.ch) && isJoinable(ch);
         if (prev) x += joins ? o.letterGap * 0.5 : o.letterGap;
-        for (const part of piece.parts) items.push({ part, x, ch, dy: wordDy, word: wi });
+        // Letters taken from old joined writing keep their own joining strokes: the next letter starts
+        // where the last one leaves off, as the pen went, instead of after its widest point.
+        if (joins && prev && prev.piece.base.g.source === 'traced' && piece.base.g.source === 'traced') {
+          const ex = looseEnd(prev.piece.base.g, 'exit');
+          const en = looseEnd(piece.base.g, 'entry');
+          if (ex && en) {
+            const at = prev.x + prev.piece.base.dx + ex.p[0] + ABUT_GAP - (piece.base.dx + en.p[0]);
+            x = Math.max(prev.x + Math.min(prev.piece.width, 0.25), at);
+          }
+        }
+        for (const part of piece.parts) items.push({ part, x, ch, dy: wordDy, word: wi, run });
         if (joins && prev) {
           const j = joinPath(prev.piece.base, prev.x, piece.base, x);
           if (j) paths.push({ kind: 'join', points: j.map((p) => [p[0], p[1] + wordDy]), word: wi });
         }
         prev = { piece, x };
         x += piece.width;
+      };
+      const text = chars(word.text).map(handChar);
+      if (!bank.hasWords) {
+        for (const ch of text) {
+          if (ch === ' ') {
+            x += o.wordGap;
+            prev = null;
+            continue;
+          }
+          const piece = resolve(ch, bank, pick, onFallback);
+          if (piece) put(piece, ch);
+          else lack(ch);
+        }
+      } else {
+        text.join('').split(' ').forEach((chunk, ci) => {
+          if (ci > 0) {
+            x += o.wordGap;
+            prev = null;
+          }
+          const cs = chars(chunk);
+          for (const seg of planWord(cs, bank, runRng, used)) {
+            const ch = cs[seg.from];
+            if (seg.missing) {
+              lack(ch);
+            } else if (!seg.run) {
+              const piece = resolve(ch, bank, pick, onFallback);
+              if (piece) put(piece, ch);
+              else lack(ch);
+            } else {
+              // As the letters stand in the old word: each one where it was, beside the one before.
+              const id = runs.length;
+              const a = seg.run[0].origin!;
+              runs.push({ w: a.w, from: a.i, to: a.i + seg.run.length });
+              put(single(ch, seg.run[0]), ch, id);
+              const x0 = prev!.x;
+              let right = x;
+              for (const g of seg.run.slice(1)) {
+                const gx = x0 + g.origin!.x - a.x;
+                const piece = single(g.ch, g);
+                items.push({ part: piece.base, x: gx, ch: g.ch, dy: wordDy, word: wi, run: id });
+                prev = { piece, x: gx };
+                right = Math.max(right, gx + g.width);
+              }
+              x = right;
+            }
+          }
+        });
       }
       const wordEnd = x;
       if (word.crossed && wordEnd > wordStart) {
@@ -425,6 +615,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
   const overflow = s < o.minXHeightMm;
 
   const placed: PlacedGlyph[] = [];
+  const placedRuns = new Map<number, PlacedRun>();
   const paths: InkPath[] = [];
   const inkMm: InkLengths = { written: 0, traced: 0, sample: 0, added: 0 };
   let realLength = 0;
@@ -439,6 +630,11 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
     const slope = (rng() - 0.5) * 0.012;
     const place = (ux: number, uy: number): number[] => [left + ux * s, baseline + (uy + slope * ux) * s];
     for (const it of l.items) {
+      if (it.run !== undefined) {
+        const r = runs[it.run];
+        if (!placedRuns.has(it.run)) placedRuns.set(it.run, { ...r, first: placed.length, count: 0 });
+        placedRuns.get(it.run)!.count += 1;
+      }
       const gx = it.x + it.part.dx;
       const gy = it.part.dy + it.dy;
       const shiftY = slope * gx;
@@ -470,6 +666,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
     penMm: o.penMm,
     placed,
     paths,
+    ...(placedRuns.size > 0 ? { runs: [...placedRuns.values()] } : {}),
     missing: [...missing],
     fallbacks: [...fallbacks],
     overflow,

@@ -1,5 +1,5 @@
 import { bounds, dedupe, inkLength, roundStroke } from './geometry';
-import type { Glyph, GlyphSource, Stroke } from './types';
+import type { Glyph, GlyphOrigin, GlyphSource, Stroke } from './types';
 
 /** Guide lines of the box a letter was written in, in the box's own pixel coordinates. */
 export interface CaptureGuides {
@@ -63,6 +63,7 @@ export interface GlyphRow {
   ink_length: number;
   source: GlyphSource;
   source_note?: string | null;
+  origin?: GlyphOrigin | null;
 }
 
 export function glyphFromRow(r: GlyphRow): Glyph {
@@ -76,6 +77,7 @@ export function glyphFromRow(r: GlyphRow): Glyph {
     inkLength: r.ink_length,
     source: r.source,
     sampleWriter: r.source === 'sample' ? /writer (UJI-W02|UJI-W11|UPV-W18|UPV-W21) /.exec(r.source_note ?? '')?.[1] : undefined,
+    ...(r.origin ? { origin: r.origin } : {}),
   };
 }
 

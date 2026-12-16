@@ -11,6 +11,7 @@ import {
   closureVotes,
   createInvite,
   decideTrace,
+  decideTraces,
   deletePage,
   familyOf,
   getHand,
@@ -22,7 +23,8 @@ import {
   voteClosure,
   type Trace,
 } from '../lib/data';
-import { fileToJpeg } from '../lib/ink';
+import { fileToJpeg, urlToDataUrl } from '../lib/ink';
+import { LETTER_SAMPLES } from '../lib/samples';
 import { useSession } from '../lib/session';
 import { useLoad } from '../lib/useLoad';
 
@@ -47,6 +49,7 @@ export function Family() {
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState('');
   const [confirmClose, setConfirmClose] = useState(false);
+  const navigate = useNavigate();
 
   const { data, error, reload, loading } = useLoad(async () => {
     const memberships = await myMemberships(db, me);
@@ -86,6 +89,8 @@ export function Family() {
   const closed = votes.length >= 2;
   const missing = ALL.filter((c) => !(coverage[c] > 0));
   const pending = traces.filter((t) => t.status === 'pending');
+  const pendingWords = pending.filter((t) => t.origin);
+  const pendingLetters = pending.filter((t) => !t.origin);
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     setNote('');
@@ -170,9 +175,13 @@ export function Family() {
 
         {myRole === 'carer' ? <p>You can <Link to={`/write?for=${ownerId}`}>draft a card</Link>. Once approved, it leaves your list.</p> : <div>
           <h2>Rebuild the hand from old letters</h2>
-          <p className="muted">
+          <p>
+            Photograph a letter or a postcard {name} wrote. Amazon Bedrock reads it, then the app finds each letter in
+            the ink and keeps the pen path of the ones you choose. {isOwner ? 'They go straight into your hand.' : `${name} accepts them before they enter the hand.`}
+          </p>
+          <p className="muted small">
             Only upload photos you have permission to share. The owner and family can see the photo and transcript.
-            Choosing “Read this letter” sends the photo to Amazon Bedrock. Family members can suggest traces for {name} to review.
+            Choosing “Read this letter” sends the photo to Amazon Bedrock.
           </p>
           <p>
             <strong>{ALL.length - missing.length}</strong> of {ALL.length} characters banked.{' '}
@@ -193,13 +202,33 @@ export function Family() {
                   const file = e.target.files?.[0];
                   if (!file) return;
                   void run(async () => {
-                    const img = await fileToJpeg(file);
-                    await addPage(db, { owner_id: ownerId, title: file.name.replace(/\.[^.]+$/, ''), image: img.dataUrl, width: img.width, height: img.height });
+                    // Old letters keep more detail than notes: the letter finder follows each stroke.
+                    let img = await fileToJpeg(file, 2400, 0.85);
+                    if (img.dataUrl.length > 1_900_000) img = await fileToJpeg(file, 2000, 0.78);
+                    const page = await addPage(db, { owner_id: ownerId, title: file.name.replace(/\.[^.]+$/, ''), image: img.dataUrl, width: img.width, height: img.height });
+                    navigate(`/letters/${page.id}`);
                   });
                 }}
               />
             </label>
           )}
+          {(isOwner || myRole === 'family') && !closed && LETTER_SAMPLES.map((sample) => (
+            <button
+              key={sample.id}
+              className="btn ghost"
+              style={{ marginLeft: 8 }}
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  const image = await urlToDataUrl(sample.src);
+                  const page = await addPage(db, { owner_id: ownerId, title: sample.title, image, width: 2339, height: 2400 });
+                  navigate(`/letters/${page.id}`);
+                })
+              }
+            >
+              Try a letter from 1897
+            </button>
+          ))}
           <ul className="lines-list" style={{ marginTop: 16 }}>
             {pages.map((p) => (
               <li key={p.id}>
@@ -218,14 +247,32 @@ export function Family() {
 
       {isOwner && pending.length > 0 && (
         <section>
-          <h2>Letters your family traced</h2>
+          <h2>Letters your family found or traced</h2>
           <p className="muted">They enter your hand only if you accept them.</p>
+          {pending.length > 1 && (
+            <button className="btn" disabled={busy} onClick={() => run(() => decideTraces(db, pending.map((t) => t.id), 'accepted'))}>
+              Accept all {pending.length}
+            </button>
+          )}
           <ul className="lines-list">
-            {pending.map((t) => (
+            {pendingWords.length > 0 && (
+              <li>
+                <div className="grow">
+                  {new Set(pendingWords.map((t) => t.origin!.w)).size} whole words from old letters ({pendingWords.length} letters), kept with their own joins
+                </div>
+                <button className="btn" disabled={busy} onClick={() => run(() => decideTraces(db, pendingWords.map((t) => t.id), 'accepted'))}>
+                  Accept into my hand
+                </button>
+                <button className="btn quiet" disabled={busy} onClick={() => run(() => decideTraces(db, pendingWords.map((t) => t.id), 'declined'))}>
+                  Decline
+                </button>
+              </li>
+            )}
+            {pendingLetters.map((t) => (
               <li key={t.id}>
                 <TracePreview t={t} />
                 <div className="grow">
-                  “{t.ch}” traced {dateText(t.created_at)}
+                  “{t.ch}” {t.page_id ? 'from an old letter' : 'traced'}, {dateText(t.created_at)}
                 </div>
                 <button className="btn" disabled={busy} onClick={() => run(() => decideTrace(db, t.id, 'accepted'))}>
                   Accept into my hand

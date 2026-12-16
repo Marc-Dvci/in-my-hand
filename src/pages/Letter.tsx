@@ -2,12 +2,14 @@ import { LoadError } from '../components/LoadError';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
+import { LiftPanel } from '../components/LiftPanel';
 import { BANK_SECTIONS, chars, normalizeCapture } from '../core';
 import { readHandwriting } from '../lib/api';
 import { explain } from '../lib/backend';
 import { addTrace, bankCoverage, closureVotes, getHand, getPage, myMemberships, savePageTranscript, type LetterLine, type LetterPage } from '../lib/data';
 import { lineBoxes, loadImage } from '../lib/ink';
 import { modelNames } from '../lib/names';
+import { LETTER_SAMPLES } from '../lib/samples';
 import { useSession } from '../lib/session';
 import { useLoad } from '../lib/useLoad';
 
@@ -153,13 +155,14 @@ export function Letter() {
   const [note, setNote] = useState('');
   const [task, setTask] = useState<TraceTask | null>(null);
   const [query, setQuery] = useState('');
+  const [editing, setEditing] = useState<string | null>(null);
 
   const { data, loading, error, reload } = useLoad(async () => {
     const page = await getPage(db, Number(id));
     if (!page) return null;
     const [coverage, votes, hand, memberships] = await Promise.all([bankCoverage(db, page.owner_id), closureVotes(db, page.owner_id), getHand(db, page.owner_id), myMemberships(db, me)]);
     const role = page.owner_id === me ? 'owner' : memberships.find((m) => m.owner_id === page.owner_id)?.role ?? null;
-    return { page, coverage, closed: votes.length >= 2, name: hand?.display_name ?? 'the owner', role };
+    return { page, coverage, closed: votes.length >= 2, name: hand?.display_name ?? 'the owner', joined: hand?.joined ?? false, role };
   }, [db, id, me]);
 
   const tasks = useMemo(() => {
@@ -170,7 +173,20 @@ export function Letter() {
 
   if (error) return <LoadError error={error} reload={reload} />;
   if (!data) return <div className="shell">{loading ? 'Loading…' : error || 'This letter does not exist, or it is not yours to see.'}</div>;
-  const { page, name, closed, role } = data;
+  const { page, name, closed, role, joined } = data;
+  const sample = LETTER_SAMPLES.find((x) => x.title === page.title);
+  const canEdit = role === 'owner' || page.added_by === active!.userId;
+
+  /** Saves typed lines as the reading: one entry per written line. */
+  async function saveLines(text: string, model?: string) {
+    const typed = text.split(/\r?\n/).map((t) => t.trim()).filter(Boolean);
+    const old = page.transcript?.lines ?? [];
+    await savePageTranscript(db, page.id, {
+      lines: typed.map((t, i) => ({ text: t, words: t.split(/\s+/).map((w) => ({ text: w })), confidence: 1, box: old.length === typed.length ? old[i]?.box : undefined })),
+      model: model ?? page.transcript?.model,
+    });
+    await reload();
+  }
   const lines = page.transcript?.lines ?? [];
   const q = query.trim().toLowerCase();
 
@@ -203,12 +219,46 @@ export function Letter() {
           <img src={page.image} alt={`Photo of an old letter written by ${name}`} style={{ borderRadius: 8, border: '1px solid var(--rule)' }} />
         </div>
         <div>
-          {lines.length === 0 ? (
+          {editing !== null ? (
+            <form
+              className="stack"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setBusy(true);
+                void saveLines(editing)
+                  .then(() => setEditing(null))
+                  .catch((err) => setNote(explain(err)))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              <label htmlFor="lines">One line of the letter per line, as written</label>
+              <textarea id="lines" rows={Math.min(30, Math.max(6, editing.split('\n').length + 1))} value={editing} onChange={(e) => setEditing(e.target.value)} />
+              <div className="row">
+                <button className="btn" disabled={busy}>Save the reading</button>
+                <button type="button" className="btn ghost" onClick={() => setEditing(null)}>Cancel</button>
+              </div>
+            </form>
+          ) : lines.length === 0 ? (
             <>
-              <p>Reading sends the photo to Amazon Bedrock and saves a searchable transcript for the family.</p>
-              {role === 'owner' || page.added_by === active!.userId ? <button className="btn" onClick={read} disabled={busy}>
-                {busy ? 'Reading…' : 'Read this letter'}
-              </button> : <p>The owner or uploader can request a reading.</p>}
+              <p>Reading sends the photo to Amazon Bedrock and saves a searchable transcript for the family. You can correct every line after.</p>
+              {canEdit ? (
+                <div className="row">
+                  <button className="btn" onClick={read} disabled={busy}>
+                    {busy ? 'Reading…' : 'Read this letter'}
+                  </button>
+                  {sample ? (
+                    <button className="btn ghost" disabled={busy} onClick={() => void saveLines(sample.lines.join('\n'), 'published transcription')}>
+                      Use the published transcription
+                    </button>
+                  ) : (
+                    <button className="btn ghost" disabled={busy} onClick={() => setEditing('')}>
+                      Type the lines
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p>The owner or uploader can request a reading.</p>
+              )}
             </>
           ) : (
             <>
@@ -221,16 +271,27 @@ export function Letter() {
                   </li>
                 ))}
               </ol>
-              {page.transcript?.model && <p className="small muted">Read on Amazon Bedrock by {modelNames(page.transcript.model)}.</p>}
+              {page.transcript?.model && page.transcript.model !== 'published transcription' && <p className="small muted">Read on Amazon Bedrock by {modelNames(page.transcript.model)}.</p>}
+              {page.transcript?.model === 'published transcription' && <p className="small muted">From the archive’s published transcription.</p>}
+              {canEdit && (
+                <button className="btn quiet" onClick={() => setEditing(lines.map((l) => l.text).join('\n'))}>
+                  Correct the reading
+                </button>
+              )}
             </>
           )}
           {note && <p className="say warn">{note}</p>}
         </div>
       </section>
 
+      {lines.length > 0 && editing === null && !closed && (role === 'owner' || role === 'family') && (
+        <LiftPanel key={page.transcript ? JSON.stringify(lines.map((l) => l.text)) : 'none'} page={page} ownerName={name} isOwner={role === 'owner'} joined={joined} onSaved={() => void reload()} />
+      )}
+
       {lines.length > 0 && !closed && (role === 'owner' || role === 'family') && (
         <section>
-          <h2>Letters to trace</h2>
+          <h2>Trace a letter by hand</h2>
+          <p className="muted">For a character the letter writes too rarely to find, go over it with your finger.</p>
           {tasks.length === 0 ? (
             <p className="muted">This letter has no character the hand is missing.</p>
           ) : (

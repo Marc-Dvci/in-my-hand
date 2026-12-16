@@ -31,7 +31,7 @@ export function CardView({ layout, showOther, label, className }: Props) {
   );
 }
 
-const sources = { written: 'Captured', traced: 'Traced', sample: 'Sample', added: 'Joins and marks' };
+const sources = { written: 'Captured', traced: 'From old letters', sample: 'Sample', added: 'Joins and marks' };
 
 export function ShareMeter({ share, lengths }: { share: number | null; lengths?: InkLengths | null }) {
   const values = (Object.keys(sources) as (keyof typeof sources)[]).filter((key) => (lengths?.[key] ?? 0) > 0);

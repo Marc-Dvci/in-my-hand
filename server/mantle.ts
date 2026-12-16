@@ -34,7 +34,8 @@ export function chatReader(o: ChatReaderOptions): Reader {
           body: JSON.stringify({
             model: o.model,
             temperature: 0,
-            max_tokens: 2000,
+            // A letter page can hold thirty lines: room for all of them.
+            max_tokens: mode === 'letter' ? 6000 : 2000,
             messages: [
               {
                 role: 'user',

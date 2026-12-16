@@ -1,4 +1,4 @@
-import { Bank, glyphFromRow, type CardLayout, type CardLine, type Glyph, type GlyphRow, type InkLengths, type NormalizedGlyph } from '../core';
+import { Bank, glyphFromRow, type CardLayout, type CardLine, type Glyph, type GlyphOrigin, type GlyphRow, type InkLengths, type NormalizedGlyph } from '../core';
 import { backend, type Backend } from './backend';
 
 export interface Hand {
@@ -93,6 +93,8 @@ export interface Trace {
   ink_length: number;
   status: 'pending' | 'accepted' | 'declined';
   created_at: string;
+  /** For a letter kept inside a word of an old letter: where it stood (see GlyphOrigin). */
+  origin?: GlyphOrigin | null;
 }
 
 export interface WritingSession {
@@ -141,7 +143,7 @@ export async function loadBankRows(db: Backend, ownerId: string): Promise<GlyphR
   const out: GlyphRow[] = [];
   for (let from = 0; ; from += 1000) {
     const rows = must(
-      await db.from('glyphs').select('id, ch, strokes, width, top, bottom, ink_length, source, source_note').eq('owner_id', ownerId).order('id').range(from, from + 999),
+      await db.from('glyphs').select('id, ch, strokes, width, top, bottom, ink_length, source, source_note, origin').eq('owner_id', ownerId).order('id').range(from, from + 999),
     ) as GlyphRow[];
     out.push(...rows);
     if (rows.length < 1000) break;
@@ -171,6 +173,11 @@ export async function addGlyphs(
     }));
     must(await db.from('glyphs').insert(batch));
   }
+}
+
+/** Removes the letters kept inside words of old letters (single letters chosen from them stay). */
+export async function removeWordLetters(db: Backend, ownerId: string): Promise<void> {
+  must(await db.from('glyphs').delete().eq('owner_id', ownerId).not('origin', 'is', null));
 }
 
 export async function removeSamples(db: Backend, ownerId: string): Promise<void> {
@@ -303,6 +310,39 @@ export async function addTrace(db: Backend, t: { owner_id: string; page_id: numb
       ink_length: t.n.inkLength,
     }),
   );
+}
+
+/**
+ * Several letters at once (letters lifted from a photo), pending the owner's decision, in batches. A letter kept
+ * inside an old word carries its place in it. Returns their ids.
+ */
+export async function addTraces(
+  db: Backend,
+  ownerId: string,
+  pageId: number | null,
+  letters: { ch: string; n: NormalizedGlyph; origin?: GlyphOrigin }[],
+): Promise<number[]> {
+  const ids: number[] = [];
+  for (let i = 0; i < letters.length; i += 100) {
+    const rows = letters.slice(i, i + 100).map((t) => ({
+      owner_id: ownerId,
+      page_id: pageId,
+      ch: t.ch,
+      strokes: t.n.strokes,
+      width: t.n.width,
+      top: t.n.top,
+      bottom: t.n.bottom,
+      ink_length: t.n.inkLength,
+      origin: t.origin ?? null,
+    }));
+    ids.push(...(must(await db.from('traces').insert(rows).select('id')) as { id: number }[]).map((r) => r.id));
+  }
+  return ids;
+}
+
+/** The owner's decision on several letters at once, in batches. */
+export async function decideTraces(db: Backend, ids: number[], status: 'accepted' | 'declined'): Promise<void> {
+  for (let i = 0; i < ids.length; i += 100) must(await db.from('traces').update({ status }).in('id', ids.slice(i, i + 100)).select('id'));
 }
 
 export async function decideTrace(db: Backend, id: number, status: 'accepted' | 'declined'): Promise<void> {

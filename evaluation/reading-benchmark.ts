@@ -8,7 +8,7 @@
  *   AWS_PROFILE=<profile> [DASHSCOPE_API_KEY=<key>] [REPEATS=3] npx tsx evaluation/reading-benchmark.ts
  *
  * Bedrock models run on Amazon Bedrock's OpenAI-compatible endpoint with a short-term token
- * minted from the AWS credentials. With a key, Alibaba Model Studio models give a reference point.
+ * minted from the AWS credentials. With a key, qwen3.8-flash, qwen3-vl-plus and qwen-vl-ocr give a reference point.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
