@@ -1,6 +1,6 @@
-# What the readers catch and what the letter bank preserves
+# What the readers catch, and how well a rebuilt hand reads
 
-Run `npm run replay` from the repository root to verify both saved reading runs without credentials. The [shape experiment](#letter-shapes) uses a separate public dataset.
+Run `npm run replay` from the repository root to verify both saved reading runs without credentials. The [read-back test](#read-back) measures cards written in the hand of the 1897 letter. The [shape experiment](#letter-shapes) uses a separate public dataset.
 
 In My Hand reads what a person writes with the hand they have today, then they confirm each line. This folder
 measures which vision model reads that writing best, using the app’s reading code
@@ -65,6 +65,22 @@ Version 2 removes standalone punctuation on both sides, folds case, normalizes a
 The pair highlighted 83 fewer words than the 0.80 rule at the same error count. Just 21 of the 39 highlighted words were actually wrong. This supports offering alternatives and allowing free edits. No time savings or accuracy on new writers were measured. Kimi remains first because it returned fewer wrong words and no deletions here.
 
 The first paired run on Metzger illustrates why manual review stays available. It proposed “Montagu” and “Montgomer”. The reference says “Metzger”. All three paired runs disagreed on 1859 versus 1869. A [later live run](../docs/screens/confirm-live.png) agreed on 1869 and disagreed elsewhere. Individual results vary.
+
+## Read back
+
+Can a card written in a hand rebuilt from an old letter be read? [`read-back.ts`](read-back.ts) finds the letters of the 1897 letter with the app's own letter finder, writes 12 card messages in that hand as the app does, and has both Amazon Bedrock readers read a picture of each card without being told what it says. It uses the app's own reader and waits (`card` mode in [`server/mantle.ts`](../server/mantle.ts)). A word counts as read when either reader saw it, as in the app. Words read as something else are written once more with other ink, as **Write it with other letters** does, and read again.
+
+| Letters found with | Words read on the first pass | After one rewrite | Cards with every word read | Reads with both readers |
+|---|---:|---:|---:|---:|
+| The checked transcription | **157 of 166** (94.6%) | 158 | 6 of 12, then 8 | 18 of 18 |
+| Bedrock's reading, uncorrected | 155 of 166 (93.4%) | 161 | 5 of 12, then 8 | 19 of 19 |
+
+Results: [checked](results/read-back-2026-12-16-checked.json), [uncorrected](results/read-back-2026-12-16-bedrock.json). The uncorrected reading is the one Bedrock returned in the production app on 16 December ([`samples/tuskegee-1897-bedrock-reading.json`](samples/tuskegee-1897-bedrock-reading.json)): it reads "gift" for "gifts", "pass on to others" for "pass on others" and "lesson" for "lessons", so a few letters carry the wrong label. The median reading time was 4.0 s for Kimi K2.5 and 8.3 s for Qwen3-VL. Four of the nine misses of the first run were names (Rose, Nora, Tom, Wes), which the letter never writes. Readings vary from run to run; one run per condition is shown.
+
+```bash
+AWS_PROFILE=<profile> npx tsx evaluation/read-back.ts            # checked transcription
+AWS_PROFILE=<profile> npx tsx evaluation/read-back.ts --reading bedrock
+```
 
 ## Letter shapes
 

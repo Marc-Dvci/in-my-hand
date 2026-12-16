@@ -45,14 +45,18 @@ export function How() {
       </section>
 
       <section>
-        <h2 id="samples">One message, two sets of letters</h2>
-        <p>Each writer in UJI Pen Characters drew the alphabet twice. Compare the capital L and the shape of the D in these three layouts.</p>
-        <figure style={{margin:0}}>
-          <a href="/shape-study.svg"><img src="/shape-study.svg" alt="Love, Dad. Two cards use separate sets of letters from UJI-W11. The third uses UJI-W02." /></a>
-          <figcaption className="small muted">Cards assembled from individual letters. <Link to="/credits">UJI Pen Characters · CC BY 4.0</Link></figcaption>
-        </figure>
-        <p>For 59 of 60 writers, the shapes in the first set were closer to that writer’s second set than to the median of the other writers.
-          The comparison used the eight distinct characters in “Love, Dad”. It measures how steady a writer’s letters are.</p>
+        <h2 id="read-back">Read back before approval</h2>
+        <p>
+          A card written with letters from an old photo is read back before the owner approves it. Both readers on Amazon
+          Bedrock read a picture of the finished card without being told what it says. A word counts as read when either
+          reader saw it. Any other word is marked, with “Write it with other letters”, which writes that word again from other
+          ink, and “Go back to the version before”.
+        </p>
+        <p>
+          On 12 test cards in the hand of the 1897 letter, the readers read 157 of 166 words on the first pass. Four of the
+          nine misses were names. With the letter’s reading left uncorrected, they read 155 of 166 words, and 161 after one
+          rewrite.
+        </p>
       </section>
       <section>
         <h2>The card</h2>

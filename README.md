@@ -2,85 +2,84 @@
 
 *Write with the hand you have. Your family reads the hand you had.*
 
-When holding a pen gets harder, the familiar “Love, Dad” at the end of a card can be the hardest part to give up. In My Hand lets a writer save individual letters, check a new message and approve a printable card. A relative can help with the words. The writer controls the handwriting.
+In My Hand is for anyone whose handwriting has changed with Parkinson's, a stroke or a tremor. Photograph a letter you wrote years ago. The app finds every word and every letter in its ink, and whatever you write today comes out in that hand, with the pen strokes and the pressure of that page.
 
-**[Try one letter](https://in-my-hand.amplify.app/about)** · [Open the demo family](https://in-my-hand.amplify.app/start?demo=1) · [AWS Agent Toolkit evidence](docs/agent-toolkit.md) · [Experiments and data](evaluation/README.md) · [MIT](LICENSE)
+**[Open the live app](https://in-my-hand.amplify.app)** · [Try the demo family](https://in-my-hand.amplify.app/start?demo=1) · [Watch the film](FILM_URL) · [AWS Agent Toolkit evidence](docs/agent-toolkit.md) · [Experiments and data](evaluation/README.md) · [MIT](LICENSE)
 
 AWS Amplify Your Ideas · #personal-expression
 
-![A lowercase e drawn on the pad appears six times on the card. Other letters come from UJI-W11.](docs/screens/landing.png)
+![A letter from 1897 beside a new birthday card in the same hand. Every letter on the card is ink from the photo.](docs/screens/landing.png)
 
-## A two-minute tour
+## For judges: three minutes
 
-1. **Draw one e.** The six highlighted letters change together. Use “Try another writer’s e” for a keyboard alternative. This first experiment runs locally and accepts any shape.
-2. **Try the family.** Jean, Léa and Paul are fictional people with separate, real Amplify sessions. Use fictional messages only. The first visit creates the family. Later visits reuse its active sessions. Switch to Léa and open Tom’s draft. Switch back to Jean to review the same draft and approve it.
-3. **Check the result.** Compare “Copy the link to send” with “Open the check page”. The latter gives an approval record without the words. The owner can replace the opening link. Try printing at actual size, downloading the PDF or exporting the plotter SVG.
-4. **[Read the 1869 scan](https://in-my-hand.amplify.app/start?demo=1&next=%2Fwrite%3Fsample%3Dcharcot-1879-metzger).** Press “Read my writing”. Compare the suggestions with *Catherine Metzger / 13 Octobre 1869*. A live run can return different readings. The family’s bank starts with UJI-W11, a different writer from the scan.
+1. **[Open the home page](https://in-my-hand.amplify.app)** and press **Find the letters and write your own**. Your browser follows the ink of a public-domain letter from 1897 and finds 655 letters in about five seconds. Type anything in **Write something new**. Tick **Show where each piece comes from** to see where each word and letter of the card sits in the photo. No account is needed and nothing is stored.
+2. **[Open the demo family](https://in-my-hand.amplify.app/start?demo=1)**. Jean owns the hand. Léa, his daughter, and Paul are family members. All three are fictional people with real Amplify accounts. As Léa, open **Family**, choose **Try a letter from 1897**, then **Read this letter** (Amazon Bedrock reads it) and **Use the published transcription**. Press **Find the letters** and send them for Jean. Switch to Jean and accept them. Only the owner can.
+3. As Jean, open **Write**, type a card and press **Write it in my hand**. Amazon Bedrock reads the finished card back and marks any word that came out differently. Approve it, then print it at true size, download the PDF or the pen plotter SVG.
+4. **[Read a shaky sample](https://in-my-hand.amplify.app/start?demo=1&next=%2Fwrite%3Fsample%3Dcharcot-1879-metzger)**: a name and a date written in 1869 by a patient with Parkinson's disease. Two readers on Amazon Bedrock read it, and the writer chooses the words where they disagree.
 
-## What survives when the letters change?
+## From a photo to a hand
 
-![Two sets of letters from UJI-W11 and a third from UJI-W02, assembled into the same message](public/shape-study.svg)
+![The 1897 letter with the pen's path traced in blue over every word, and the letters found, grouped by character](docs/screens/letter-found.jpg)
 
-Each of 60 UJI writers supplied two versions of the alphabet. The engine made 120 layouts of “Love, Dad” using one set at a time. For **59 of 60 writers**, the first set was closer to that writer’s second set than to the median of the other writers, averaged across eight distinct characters. This measures geometric similarity between isolated letters. Family recognition and independent use remain open questions. [Method, code and limits](evaluation/README.md#letter-shapes)
+- **Reading.** Amazon Bedrock reads the photographed page line by line. The family checks the transcription, or uses a published one.
+- **Finding the letters.** The [letter finder](src/core/lift.ts) fits each line's text to its ink, separates lines that touch, learns the shape this writer gave each letter, then cuts every word where the pen joins one letter to the next. For each letter it keeps the path of the pen and the width of the ink at every point. It runs in a Web Worker in the browser: on the 1897 letter it finds 655 letters, and 160 of its 168 words come out clean enough to keep whole.
+- **Writing something new.** The [layout engine](src/core/layout.ts) writes each word in as few pieces as it can: the whole word when the letter has it, runs of letters with their own joins, single letters in the gaps. On the home page card, "hope" is the writer's own word, and "today" is built from "to", the "d" of "and", "a", and the "y" of "ready". Every letter on the card is ink from the photo. The models only read text.
+- **Checking the ink.** On approval, [PostgreSQL checks every stroke](migrations/20261216150000_cards_keep_the_width_of_the_ink.sql) against the owner's saved letters: same shape, same place in the word, same ink width, scaled as one. A card whose ink was edited outside the app is refused.
 
-## What should the writer check first?
+## Read back before approval
 
-![Replay of a saved comparison. The year differs and both proposed surnames are wrong.](docs/screens/confirm.png)
+![Amazon Bedrock read the card back and marked four words. After rewrites, every word matches.](docs/screens/read-back.png)
 
-*Replay of the first paired run from December 8. The readings disagree on 1859 and 1869. Both miss Metzger. The field accepts a third answer.* [Compare the live preview capture](docs/screens/confirm-live.png).
+A card written from an old letter is read back before the owner approves it. Both readers on Amazon Bedrock read a picture of the finished card without being told what it says. Words that came out differently are marked, with **Write it with other letters** and **Go back to the version before**.
 
-Kimi K2.5 and Qwen3-VL read the same image on Amazon Bedrock. The server aligns the words and shows alternatives and possible omissions. The writer decides every flagged choice, can edit any line and can preserve intentional crossings-out. One reader can answer alone. A failed read leaves the original visible for typing or retry. Typing skips model calls entirely.
+On 12 test cards in the hand of the 1897 letter, the readers read **157 of 166 words** on the first pass. Four of the nine misses were names. With the letter's reading left uncorrected, they read 155 of 166, and 161 after one rewrite. [Method and results](evaluation/README.md#read-back)
 
-On 201 returned words, disagreement flagged **39 words and caught 21 of 23 errors**, including 18 false alarms among the 39 flags. A line confidence threshold of 0.80 caught the same number of errors while highlighting 122 words. This is a retrospective comparison on 13 images read three times. It measures review volume. [Reproduce the scores](evaluation/README.md).
+## Writing with the hand you have today
 
-## From words to ink
+![Two readers disagree on one word of a shaky 1869 sample. The writer chooses.](docs/screens/confirm-live.png)
 
-![A preview account approved the corrected date. The ink is explicitly labeled as sample handwriting.](docs/screens/card.png)
+The writer can type, or write by hand however shaky. Kimi K2.5 and Qwen3-VL read the same image on Amazon Bedrock. The server aligns the two readings and marks the words they read differently. The writer chooses each marked word, can edit any line and can keep intentional crossings-out. Typing skips model calls entirely.
 
-*The sample shapes come from UJI-W11. The date comes from Charcot’s published figure. Jean is the approving demo account.*
-
-- Start with a message. The app asks for only the missing characters. An exact accented letter or its stored components must be available. Captures take priority over accepted traces, then samples.
-- The [layout engine](src/core/layout.ts) chooses among variants with a stable seed, keeps the strokes intact and lays out lines in millimetres. Additional paths represent joins, underlines and crossings-out.
-- An [approval transaction](migrations/20261214212000_card_sources_and_sharing.sql) checks the stored shapes, positions, character order and allowed added marks in PostgreSQL. It measures the path lengths by source. Older approvals retain their aggregate with an unavailable breakdown.
-- Source labels record how the bank entry was saved. The check confirms an account’s approval. It cannot certify who physically drew a shape. Configured names and initials are filtered. Keep signatures out of the bank and remember that exported ink can be copied.
-
-[Helper view](docs/screens/helper-draft.png) · [Check record](docs/screens/check.png) · [Sealed card](docs/screens/sealed.png) · [Family overview](docs/screens/home.png)
+On 13 images of handwriting by people with Parkinson's disease or essential tremor, each read three times, the disagreements marked **21 of 23 reading errors**, with 18 correct words also marked among 39. [Reproduce the scores](evaluation/README.md)
 
 ## Who can see what?
 
 | Role | Access |
 |---|---|
-| Owner | Own letter bank, practices, drafts, family archive and released cards. Only the owner approves or replaces a message link. |
-| Family | Drafts, released cards, old photos, transcripts and missing character counts. Can suggest traces. Two family confirmations close the hand to new approvals. |
+| Owner | Own letter bank, practices, drafts, family archive and released cards. Only the owner accepts letters into the hand, approves a card or replaces a message link. |
+| Family | Drafts, released cards, old photos, transcripts and missing character counts. Can add old letters and send letters found in them for the owner to accept. Two family confirmations close the hand to new approvals. |
 | Carer | Can prepare and view their own active drafts for the hand. Approval changes the opening code. Leaving ends draft access. |
 | Anyone with an opening link | The released message and export actions. A sealed card waits until its opening time. |
 | Anyone with a check link | Owner display name, status, dates and source totals. No recipient or message. |
 
-Use photos only with permission. Uploading stores the photo in the family archive. Reading sends it to Bedrock. The owner or uploader can delete that photo and transcript. Existing traces and cards remain. Anyone with access to the demo browser can switch between signed-in accounts. Sign out on shared devices. A future seal illustrates a release condition, with no hosting guarantee. Keep copies of released cards.
+[Helper view](docs/screens/helper-draft.png) · [Check record](docs/screens/check.png) · [Sealed card](docs/screens/sealed.png) · [Family overview](docs/screens/home.png)
+
+Use photos only with permission. Uploading stores the photo in the family archive, and reading sends it to Amazon Bedrock. The owner or uploader can delete a photo and its transcript. Letters already accepted and cards already approved remain. Sign out on shared devices.
 
 ## How AWS is used
 
-![Browser, Amplify sign-in, PostgreSQL, the Data API, Amplify compute and Bedrock](docs/architecture.png)
+![Browser, Amplify sign-in, PostgreSQL, the Data API, Amplify compute and Amazon Bedrock](docs/architecture.png)
 
-The React app uses Amplify Gen 3 hosting and sign-in. Browser requests use the caller’s token and PostgreSQL row-level security. The Node.js [reading route](server/app.ts) on Amplify compute records usage, checks limits and calls Bedrock from the server. The [AWS Amplify skill](docs/agent-toolkit.md) guided the migration and prebuilt deployment workflow. The app and service share one deployment.
+The React app uses Amplify Gen 3 hosting and sign-in. Browser requests use the caller's token and PostgreSQL row level security. The Node.js [reading route](server/app.ts) on Amplify compute records usage, checks limits and calls Amazon Bedrock from the server. The [AWS Amplify skill](docs/agent-toolkit.md) of the AWS Agent Toolkit guided the migrations and the prebuilt deployment workflow.
 
-The project uses the Amplify Basic plan. The December 9 project cost record shows **$0.285 of Bedrock usage before credits** for December 3–9, including experiments. Of that, $0.187 was attributed to the two selected models. This is a historical development figure. The API defaults to 40 requests per account and 600 across the service per UTC day. PostgreSQL caps the account at 50 recorded requests. Image and output size affect the bill.
+The project runs on the Amplify Basic plan. Bedrock usage up to December 9 cost **$0.285 before credits**, including all experiments. Each account can make 40 readings a day and the service 600; PostgreSQL also caps each account at 50 recorded requests a day.
 
 ## Verification
 
-December 15, 2026 · **101 local tests, 39 preview database checks and 11 preview browser tests passed.** The separate offline browser suite passed. Production passed the signed-out homepage test and read-only health probes. [Release evidence](docs/agent-toolkit.md)
+December 16, 2026 · **148 unit and server tests**, **39 database guard tests** through the real Data API as five users, and **12 browser tests** on preview and production, with axe accessibility checks and live Bedrock readings. [Release evidence](docs/agent-toolkit.md)
 
 | Check | How to repeat it |
 |---|---|
-| Engine, API and in-memory PostgreSQL with the real migrations | `npm run test:coverage` |
+| Engine, letter finder, API and in-memory PostgreSQL with the real migrations | `npm run test:coverage` |
 | Saved model outputs with no network calls | `npm run replay` |
 | 320, 390 and 1280 pixel views, failed reads, accent capture, clipboard fallback, transient database errors | `npm run test:offline` |
 | Preview Data API as owner, two relatives, carer, stranger and signed-out visitor | `npm run test:guard` with preview credentials |
-| Browser flows, accessibility scans and two live Bedrock readings | `npm run test:e2e` with a preview URL |
+| Browser flows, accessibility scans and live Bedrock readings | `npm run test:e2e` with a preview URL |
+| Read-back of 12 cards in the 1897 hand | `npx tsx evaluation/read-back.ts` with AWS credentials |
 
 ## Run it
 
-Use Node.js 24 and npm. The first four checks below require no AWS account.
+Use Node.js 24 and npm. The first checks below need no AWS account.
 
 ```bash
 git clone https://github.com/Marc-Dvci/in-my-hand && cd in-my-hand
@@ -105,12 +104,9 @@ BASE_URL=https://your-preview-host npm run test:e2e
 
 ## Credits
 
-- The sample hands come from UJI Pen Characters v2 (writers UJI-W02, UJI-W11, UPV-W18 and UPV-W21, recorded at Universitat Jaume I
-  and Universitat Politècnica de València), D. Llorens, F. Prat, A. Marzal, J. M. Vilar, UCI Machine Learning
-  Repository. The app rescales the strokes, aligns baselines and extracts accents. [doi:10.24432/C5FG8S](https://doi.org/10.24432/C5FG8S), CC BY 4.0.
-- Handwriting samples come from J.-M. Charcot, *Leçons sur les maladies du système nerveux* (1884) and *Lectures on the
-  Diseases of the Nervous System* (1879), public domain. Additional benchmark images come from Eklund et al., *J Neural Transm* 2022, Fig. 1,
-  [CC BY 4.0](https://doi.org/10.1007/s00702-022-02517-1).
+- The 1897 letter: unsigned letter from a Tuskegee Institute administrator to Alice Mary Longfellow, 8 January 1897. Longfellow House–Washington's Headquarters National Historic Site (National Park Service), via Wikimedia Commons. Public domain.
+- Handwriting by patients with Parkinson's disease: J.-M. Charcot, *Leçons sur les maladies du système nerveux* (1884) and *Lectures on the Diseases of the Nervous System* (1879), public domain. Benchmark images: Eklund et al., *J Neural Transm* 2022, Fig. 1, [CC BY 4.0](https://doi.org/10.1007/s00702-022-02517-1).
+- Sample hands for accounts without an old letter: UJI Pen Characters v2 (writers UJI-W02, UJI-W11, UPV-W18 and UPV-W21), D. Llorens, F. Prat, A. Marzal, J. M. Vilar, UCI Machine Learning Repository, [doi:10.24432/C5FG8S](https://doi.org/10.24432/C5FG8S), CC BY 4.0. The app rescales the strokes, aligns baselines and extracts accents.
 - Atkinson Hyperlegible Next and Fraunces are distributed under the SIL Open Font License.
 
 The code is available under the [MIT license](LICENSE).
