@@ -219,8 +219,9 @@ function runCost(run: Glyph[], k: number, m: number, n: number): number {
   c += m === n ? (endsWord ? 0 : 0.35 + 0.4 * (1 - b.q)) : endsWord ? 0.35 : 0.5 * (1 - b.q);
   // A lone letter cut out of a word: the letters the family chose are better, unless it was a word on its own.
   if (run.length === 1 && !(startsWord && endsWord)) c += 0.5;
-  // Of two copies of a word, the one whose letters were cut more cleanly.
-  c += 0.4 * (1 - run.reduce((t, g) => t + g.origin!.q, 0) / run.length);
+  // Of two copies of a word, the one whose letters look most like the writer's others, the worst of them above all.
+  const q = run.map((g) => g.origin!.q);
+  c += 0.5 * (1 - q.reduce((t, v) => t + v, 0) / q.length) + 0.5 * (1 - Math.min(...q));
   return c;
 }
 
@@ -315,7 +316,7 @@ function looseEnd(g: Glyph, side: 'entry' | 'exit'): { p: Point; t: Point } | nu
 }
 
 /** A short connecting stroke between two placed letters, in line units, or null. */
-function joinPath(a: Part, ax: number, b: Part, bx: number): Stroke | null {
+function joinPath(a: Part, ax: number, b: Part, bx: number): { points: Stroke; w?: number[] } | null {
   const lifted = a.g.source === 'traced' && b.g.source === 'traced';
   const ex = lifted ? looseEnd(a.g, 'exit') : exitOf(a.g);
   const en = lifted ? looseEnd(b.g, 'entry') : entryOf(b.g);
@@ -325,7 +326,10 @@ function joinPath(a: Part, ax: number, b: Part, bx: number): Stroke | null {
   const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
   if (d < 0.03 || d > 1.3 || p1[0] < p0[0] - 0.05) return null;
   const k = d * 0.4;
-  return cubic(p0, [p0[0] + ex.t[0] * k, p0[1] + ex.t[1] * k], [p1[0] - en.t[0] * k, p1[1] - en.t[1] * k], p1, 8);
+  const points = cubic(p0, [p0[0] + ex.t[0] * k, p0[1] + ex.t[1] * k], [p1[0] - en.t[0] * k, p1[1] - en.t[1] * k], p1, 8);
+  // Between two letters that keep their pen's width, the join goes from one width to the other.
+  if (ex.p.length < 3 || en.p.length < 3) return { points };
+  return { points, w: points.map((_, i) => ex.p[2] + ((en.p[2] - ex.p[2]) * i) / (points.length - 1)) };
 }
 
 interface UnitItem {
@@ -341,6 +345,8 @@ interface UnitItem {
 interface UnitPath {
   kind: InkKind;
   points: Stroke;
+  /** Width of the ink at each point, in x-heights. */
+  w?: number[];
   word: number;
 }
 
@@ -507,7 +513,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
         for (const part of piece.parts) items.push({ part, x, ch, dy: wordDy, word: wi, run });
         if (joins && prev) {
           const j = joinPath(prev.piece.base, prev.x, piece.base, x);
-          if (j) paths.push({ kind: 'join', points: j.map((p) => [p[0], p[1] + wordDy]), word: wi });
+          if (j) paths.push({ kind: 'join', points: j.points.map((p) => [p[0], p[1] + wordDy]), ...(j.w ? { w: j.w } : {}), word: wi });
         }
         prev = { piece, x };
         x += piece.width;
@@ -643,6 +649,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
         paths.push({
           kind: 'glyph',
           points: stroke.map((p) => [left + (gx + p[0]) * s, baseline + (gy + shiftY + p[1]) * s]),
+          ...(stroke.length > 0 && stroke.every((p) => p.length === 3) ? { w: stroke.map((p) => p[2] * s) } : {}),
         });
       }
       const length = it.part.g.inkLength * s;
@@ -653,7 +660,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
     }
     for (const p of l.paths) {
       const pts = p.points.map((q) => place(q[0], q[1]));
-      paths.push({ kind: p.kind, points: pts });
+      paths.push({ kind: p.kind, points: pts, ...(p.w ? { w: p.w.map((v) => v * s) } : {}) });
       otherLength += strokeLength(pts);
     }
   });
@@ -689,6 +696,6 @@ export function compactLayout(layout: CardLayout, decimals = 2): CardLayout {
     totalLength: r(layout.totalLength),
     realShare: Math.round(layout.realShare * 10000) / 10000,
     placed: layout.placed.map((p) => ({ ...p, x: r(p.x), y: r(p.y), s: Math.round(p.s * 1000) / 1000 })),
-    paths: layout.paths.map((p) => ({ kind: p.kind, points: p.points.map((q) => [r(q[0]), r(q[1])]) })),
+    paths: layout.paths.map((p) => ({ kind: p.kind, points: p.points.map((q) => [r(q[0]), r(q[1])]), ...(p.w ? { w: p.w.map(r) } : {}) })),
   };
 }

@@ -5,7 +5,10 @@
  * is y = -1, and y grows downwards as in SVG. A glyph's ink starts at x = 0.
  */
 
-/** One pen point: [x, y]. Captured points may carry time and pressure as [x, y, t, p]. */
+/**
+ * One pen point: [x, y], or [x, y, width of the ink] for a letter found in a photo. On its way from the writing
+ * surface, a captured point carries time and pressure as [x, y, t, p].
+ */
 export type Point = number[];
 /** One pen-down to pen-up movement. */
 export type Stroke = Point[];
@@ -84,7 +87,7 @@ export interface LayoutOptions {
   joined: boolean;
   /** Vertical wander of words around the baseline, in x-height units. */
   driftAmp: number;
-  /** Pen width in millimetres. */
+  /** Pen width in millimetres, for ink whose own width is not known. */
   penMm: number;
   /**
    * When an accented letter cannot be built (no banked accent), write its base letter and
@@ -125,6 +128,8 @@ export type InkKind = 'glyph' | 'join' | 'mark';
 export interface InkPath {
   kind: InkKind;
   points: number[][];
+  /** Width of the ink at each point, in mm, where the bank knows it (letters found in a photo). Else `penMm`. */
+  w?: number[];
 }
 
 export type InkLengths = Record<GlyphSource | 'added', number> & { sampleWriters?: string[] };
@@ -136,6 +141,8 @@ export interface CardLayout {
   heightMm: number;
   xHeightMm: number;
   penMm: number;
+  /** Ink colour, as #rrggbb (blue-black when absent). */
+  ink?: string;
   placed: PlacedGlyph[];
   paths: InkPath[];
   /** Runs of two or more letters, or whole words, written as they stand in an old letter. */

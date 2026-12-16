@@ -1,7 +1,23 @@
-import { smoothPathData } from './geometry';
-import type { CardLayout, InkKind, InkPath } from './types';
+import { brushPathData, smoothPathData } from './geometry';
+import type { CardLayout, InkKind, InkPath, Stroke } from './types';
 
 export const INK = '#1b2f6b';
+
+/** Inks a card can be written in. */
+export const INKS = {
+  blue: { label: 'Blue-black', hex: INK },
+  black: { label: 'Black', hex: '#1d1d20' },
+  sepia: { label: 'Brown, like the ink of an old letter', hex: '#4a3820' },
+} as const;
+export type InkName = keyof typeof INKS;
+
+/** The thinnest line drawn or printed, in mm: a hairline in the old ink still shows on paper. */
+export const THINNEST_MM = 0.16;
+
+/** The widths of a path's ink, kept printable. */
+export function inkWidths(p: InkPath): number[] | null {
+  return p.w ? p.w.map((v) => Math.max(THINNEST_MM, v)) : null;
+}
 
 export interface SvgOptions {
   ink?: string;
@@ -10,18 +26,34 @@ export interface SvgOptions {
   background?: string | null;
 }
 
-/** SVG path data per ink kind, in millimetres. */
+/** SVG path data per ink kind, in millimetres: lines to draw at the layout's pen width. */
 export function pathsByKind(layout: CardLayout): Record<InkKind, string> {
   const out: Record<InkKind, string> = { glyph: '', join: '', mark: '' };
-  for (const p of layout.paths) out[p.kind] += smoothPathData(p.points);
+  for (const p of layout.paths) if (!p.w) out[p.kind] += smoothPathData(p.points);
   return out;
+}
+
+/** SVG path data per ink kind, in millimetres: shapes to fill, for ink that keeps the width the writer gave it. */
+export function shapesByKind(layout: CardLayout): Record<InkKind, string> {
+  const out: Record<InkKind, string> = { glyph: '', join: '', mark: '' };
+  for (const p of layout.paths) {
+    const w = inkWidths(p);
+    if (w) out[p.kind] += brushPathData(p.points, w, 3);
+  }
+  return out;
+}
+
+/** SVG path data to fill for a letter's strokes: at the width of their ink where it is known, else at `pen`. */
+export function strokesShape(strokes: Stroke[], pen: number, decimals = 3): string {
+  return strokes.map((s) => brushPathData(s, s.map((p) => (p.length === 3 ? p[2] : pen)), decimals)).join('');
 }
 
 /** A complete SVG document of the card at true size (width and height in mm). */
 export function layoutToSvg(layout: CardLayout, options: SvgOptions = {}): string {
-  const ink = options.ink ?? INK;
+  const ink = options.ink ?? layout.ink ?? INK;
   const other = options.otherInk ?? ink;
   const d = pathsByKind(layout);
+  const f = shapesByKind(layout);
   const w = layout.widthMm;
   const h = layout.heightMm;
   const bg = options.background === undefined ? '#ffffff' : options.background;
@@ -35,6 +67,8 @@ export function layoutToSvg(layout: CardLayout, options: SvgOptions = {}): strin
     stroke(ink, d.glyph),
     stroke(other, d.join),
     stroke(other, d.mark),
+    f.glyph ? `<path d="${f.glyph}" fill="${ink}"/>` : '',
+    f.join ? `<path d="${f.join}" fill="${other}"/>` : '',
     '</svg>',
   ].join('');
 }
@@ -75,7 +109,7 @@ function nearestNeighbour(paths: InkPath[]): InkPath[] {
     });
     const [p] = left.splice(best, 1);
     const pts = bestRev ? [...p.points].reverse() : p.points;
-    out.push({ kind: p.kind, points: pts });
+    out.push({ ...p, points: pts });
     at = pts[pts.length - 1];
   }
   return out;

@@ -4,7 +4,7 @@ import { LoadError } from '../components/LoadError';
 import { CardReview } from '../components/CardReview';
 import { moveGaps, wordsOf, type EditableWord } from '../core/alignment';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
-import { linePlacement, linesFromTyped, measureWriting, plainText, segmentLines, signatureHit, toCardLines, type CardLayout, type CardLine, type Stroke } from '../core';
+import { INKS, linePlacement, linesFromTyped, measureWriting, plainText, segmentLines, signatureHit, toCardLines, type CardLayout, type CardLine, type InkName, type Stroke } from '../core';
 import { explain } from '../lib/backend';
 import { readHandwriting, type ReadLine } from '../lib/api';
 import { CARD_SIZES, readyForApproval, renderCard, type CardSize } from '../lib/cards';
@@ -24,6 +24,7 @@ interface EditLine {
 }
 
 const GUIDE_SIZES = { small: 22, medium: 34, large: 50 } as const;
+const INK_NAMES = Object.keys(INKS) as InkName[];
 
 function toEdit(r: ReadLine, image?: string): EditLine {
   return { words: r.words, gaps: r.gaps, image };
@@ -67,6 +68,7 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
   const [readInfo, setReadInfo] = useState('');
   const [recipient, setRecipient] = useState(draft?.card.recipient ?? '');
   const [size, setSize] = useState<CardSize>(saved?.size ?? 'a6');
+  const [ink, setInk] = useState<InkName | undefined>(saved?.ink);
   const [layout, setLayout] = useState<CardLayout | null>(null);
   const [sealOn, setSealOn] = useState(false);
   const [sealDate, setSealDate] = useState('');
@@ -192,7 +194,7 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
 
   async function refresh() {
     const { bank } = await loadBank(db, me);
-    setLayout(renderCard(bank, { lines: cardLines, joined: target!.hand?.joined }, size));
+    setLayout(renderCard(bank, { lines: cardLines, joined: target!.hand?.joined, ...(ink ? { ink } : {}) }, size));
   }
   function update(i: number, patch: Partial<EditLine>) {
     setLines((prev) => prev.map((l,k) => {
@@ -239,7 +241,7 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
     setBusy(true);
     setNote('');
     try {
-      const body = { lines: cardLines, joined: target!.hand?.joined, size };
+      const body = { lines: cardLines, joined: target!.hand?.joined, size, ...(ink ? { ink } : {}) };
       if (draftId.current) await editDraft(db, draftId.current, body, plainText(cardLines));
       else {
         const card = await createDraft(db, { ownerId: me, recipient: recipient.trim() || null, body, plainText: plainText(cardLines) });
@@ -439,6 +441,12 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
         <section>
           {photo && <p className="say">Text checked against {photo.title}. Letter shapes come from the bank shown below.</p>}
           <CardReview layout={layout} refresh={refresh} lock={setBusy} />
+          <label className="row" style={{ marginTop: 14 }}>
+            Ink
+            <select className="field" style={{ width: 'auto' }} value={INK_NAMES.find((k) => INKS[k].hex === layout.ink) ?? 'blue'} onChange={(e) => { const name = e.target.value as InkName; setInk(name); setLayout({ ...layout, ink: INKS[name].hex }); }}>
+              {INK_NAMES.map((k) => <option key={k} value={k}>{INKS[k].label}</option>)}
+            </select>
+          </label>
           <div className="stack narrow" style={{ marginTop: 24 }}>
             <label className="row" style={{ fontWeight: 400 }}>
               <input type="checkbox" checked={sealOn} onChange={(e) => setSealOn(e.target.checked)} /> Seal it until a date

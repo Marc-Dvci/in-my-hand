@@ -20,7 +20,7 @@ export interface NormalizedGlyph {
 /**
  * Turns strokes written inside a ruled box into bank units: divides by the box's x-height,
  * puts the baseline at y = 0 and the leftmost ink at x = 0. The strokes keep their shape,
- * order and direction; only scale and position change.
+ * order and direction; only scale and position change. Ink found in a photo keeps its width at each point.
  */
 export function normalizeCapture(strokes: Stroke[], guides: CaptureGuides): NormalizedGlyph {
   if (guides.xHeightPx <= 0) throw new Error('xHeightPx must be positive');
@@ -30,7 +30,11 @@ export function normalizeCapture(strokes: Stroke[], guides: CaptureGuides): Norm
   const scaled = kept.map((s) =>
     roundStroke(
       dedupe(
-        s.map((p) => [(p[0] - box.minX) / guides.xHeightPx, (p[1] - guides.baselineY) / guides.xHeightPx]),
+        s.map((p) => [
+          (p[0] - box.minX) / guides.xHeightPx,
+          (p[1] - guides.baselineY) / guides.xHeightPx,
+          ...(p.length === 3 ? [p[2] / guides.xHeightPx] : []),
+        ]),
         0.01,
       ),
     ),
@@ -90,7 +94,7 @@ export function withoutDot(g: Glyph): Glyph | null {
   });
   if (kept.length === g.strokes.length || kept.length === 0) return null;
   const b = bounds(kept);
-  const shifted = kept.map((s) => s.map((p) => [p[0] - b.minX, p[1]]));
+  const shifted = kept.map((s) => s.map((p) => [p[0] - b.minX, ...p.slice(1)]));
   return {
     ...g,
     id: `${g.id}~`,

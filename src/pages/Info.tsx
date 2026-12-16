@@ -26,20 +26,21 @@ export function How() {
       <section>
         <h2 id="lift">Letters and words from old letters</h2>
         <p>
-          Once a photo is read, the app finds each line and word of the reading in the ink. It cuts each word where the
-          pen joins one letter to the next, and follows the middle of each stroke to recover its pen path. Every path
-          lies on ink in the photo. This runs in the browser, in a few seconds for a full page.
+          Amazon Bedrock reads the photo. The app then fits the text of each line to the ink, letter by letter: an l must
+          reach up, a y must reach down, words stand apart. Where the tail of a y runs into the line below, the pen’s path
+          decides which ink belongs to which line.
         </p>
         <p>
-          The family picks the best copy of each letter from a grid. The words that came out cleanly are also kept whole,
-          with the writer’s own joins, along with where each letter stood in its word. A word is kept whole only if its cut
-          fits its letters and its width matches the width this hand gives those letters elsewhere.
+          Each word is cut where the pen joins one letter to the next. The app learns the shape this hand gives each letter
+          from the whole page, then cuts every word again with those shapes. For each letter it keeps the path of the pen and
+          the width of the ink at every point, so thick and thin strokes stay as the writer pressed them. This runs in the
+          browser, in a few seconds for a full page.
         </p>
         <p>
-          A new card is then planned word by word, in as few pieces as possible. Where the letter has the word, the card
-          uses it whole. Where it has part of a word, the card uses that run of letters, joined as the writer joined them.
-          Single letters fill the gaps, with short joins. Every piece can be traced back to its place in the photo:
-          the <Link to="/">home page</Link> shows this on a letter from 1897.
+          The family picks the best copy of each letter from a grid. Words that came out cleanly are also kept whole, with the
+          writer’s own joins. A new card is planned word by word, in as few pieces as possible: the whole word where the letter
+          has it, a run of letters where it has part of it, single letters in the gaps. Every piece can be traced back to its
+          place in the photo. The <Link to="/about">home page</Link> shows this on a letter from 1897.
         </p>
       </section>
 
@@ -51,7 +52,7 @@ export function How() {
           <figcaption className="small muted">Cards assembled from individual letters. <Link to="/credits">UJI Pen Characters · CC BY 4.0</Link></figcaption>
         </figure>
         <p>For 59 of 60 writers, the shapes in the first set were closer to that writer’s second set than to the median of the other writers.
-          The comparison used the eight distinct characters in “Love, Dad”. It measures shape consistency. Recognition by relatives remains untested.</p>
+          The comparison used the eight distinct characters in “Love, Dad”. It measures how steady a writer’s letters are.</p>
       </section>
       <section>
         <h2>The card</h2>
@@ -61,11 +62,11 @@ export function How() {
           The writer can pick a reading or type a correction. With one reader, check every line directly against the original. The layout then places one banked letter after another,
           varies repeated letters when alternatives exist, and lets the baseline wander a little, as a hand
           does. A line too long for the card wraps between words, so the letters keep a natural size. Letters are
-          moved and scaled as whole shapes. The model supplies text only.
+          moved and scaled as whole shapes, and ink from an old letter keeps its width. The model supplies text only.
         </p>
         <p>
           The share from stored letters measures path length. New approvals record separate totals for captured letters, accepted traces, sample letters and added marks or joins. Source labels describe how the entries were saved. On approval, the database compares each letter with a stored shape, checks the text and reading order,
-          limits joins and marks, and measures the finished paths.
+          checks that ink from an old letter keeps its stored width, limits joins and marks, and measures the finished paths.
         </p>
       </section>
 

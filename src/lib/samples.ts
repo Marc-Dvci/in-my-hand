@@ -70,11 +70,11 @@ export const LETTER_SAMPLES = [
     credit:
       'Unsigned letter from a Tuskegee Institute administrator to Alice Mary Longfellow, 8 January 1897. Longfellow House–Washington’s Headquarters National Historic Site (National Park Service), archives 1007.001/002.003-001#047, via Wikimedia Commons. Public domain. Handwritten part shown.',
     lines: [
-      'Dear Miss Longfellow:',
+      'Dear Miss Longfellow.',
       'Accompanying this letter',
       'of mine is one from Robert Williams a',
       'young man who is being benefitted by your',
-      'gift to our work.',
+      'gifts to our work.',
       'You will see by this letter that he is not',
       'ready to leave school but he is doing hard',
       'and earnest work to make him self fit to',

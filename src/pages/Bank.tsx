@@ -2,7 +2,7 @@ import { LoadError } from '../components/LoadError';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
-import { BANK_SECTIONS, bounds, glyphFromRow, normalizeCapture, smoothPathData, type Glyph } from '../core';
+import { BANK_SECTIONS, bounds, glyphFromRow, normalizeCapture, strokesShape, type Glyph } from '../core';
 import { explain } from '../lib/backend';
 import { addGlyphs, closureVotes, deleteGlyph, removeSamples, removeWordLetters, getHand, loadBankRows } from '../lib/data';
 import { sampleHand, sampleHands } from '../lib/samples';
@@ -20,7 +20,7 @@ function GlyphPreview({ g }: { g: Glyph }) {
   return (
     <svg viewBox={vb} width={56} height={64} role="img" aria-label={`A banked ${g.ch}`}>
       <line x1={b.minX - pad} x2={b.maxX + pad} y1={0} y2={0} stroke="#c3d2ea" strokeWidth={0.04} />
-      <path d={g.strokes.map((s) => smoothPathData(s, 3)).join('')} fill="none" stroke="#1b2f6b" strokeWidth={0.09} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={strokesShape(g.strokes, 0.09)} fill="#1b2f6b" />
     </svg>
   );
 }

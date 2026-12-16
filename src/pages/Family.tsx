@@ -1,7 +1,7 @@
 import { LoadError } from '../components/LoadError';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { BANK_SECTIONS, smoothPathData, bounds } from '../core';
+import { BANK_SECTIONS, bounds, strokesShape } from '../core';
 import { explain } from '../lib/backend';
 import { dateText } from '../lib/cards';
 import {
@@ -37,7 +37,7 @@ function TracePreview({ t }: { t: Trace }) {
   return (
     <svg viewBox={vb} width={56} height={64} role="img" aria-label={`A traced ${t.ch}`}>
       <line x1={b.minX - 0.3} x2={b.maxX + 0.3} y1={0} y2={0} stroke="#c3d2ea" strokeWidth={0.04} />
-      <path d={t.strokes.map((s) => smoothPathData(s, 3)).join('')} fill="none" stroke="#1b2f6b" strokeWidth={0.09} strokeLinecap="round" />
+      <path d={strokesShape(t.strokes, 0.09)} fill="#1b2f6b" />
     </svg>
   );
 }

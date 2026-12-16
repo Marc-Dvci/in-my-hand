@@ -40,12 +40,14 @@ const fixture = `
 `;
 const {outputFiles} = await build({
   absWorkingDir:dir,entryPoints:['src/main.tsx'],bundle:true,jsx:'automatic',write:false,
-  outdir:'virtual',define:{'process.env.NODE_ENV':'"production"'},
+  outdir:'virtual',format:'esm',define:{'process.env.NODE_ENV':'"production"'},
   loader:{'.woff2':'dataurl','.woff':'dataurl'},
   plugins:[{name:'fixture',setup(ctx){ctx.onLoad({filter:/[\\/]lib[\\/]backend\.ts$/},()=>({
     contents:fixture,loader:'ts',resolveDir:join(dir,'src','lib')
   }));}}]
 });
+// The letter finder runs in a worker, bundled on its own.
+const worker = (await build({absWorkingDir:dir,entryPoints:['src/lib/liftWorker.ts'],bundle:true,format:'esm',write:false})).outputFiles[0].text;
 const screens = process.argv.includes('--screens');
 const out = 'test-results/offline';
 mkdirSync(out, { recursive:true });
@@ -66,14 +68,15 @@ try {
       localStorage.setItem('imh:identities',JSON.stringify(ids));
     }
   });
-  const media = new Map(['/example.svg','/hands/uji-w02.json','/hands/index.json','/hands/uji-w11.json','/samples/charcot-1884-fig30.png','/samples/charcot-1879-metzger.png']
+  const media = new Map(['/hands/uji-w02.json','/hands/index.json','/hands/uji-w11.json','/samples/charcot-1884-fig30.png','/samples/charcot-1879-metzger.png','/samples/tuskegee-1897.jpg','/samples/tuskegee-card.svg']
     .map(p=>[p,readFileSync(join(dir,'public',p))]));
   await page.route('**/*',async r=>{
     const url=new URL(r.request().url()), p=url.pathname;
     if (url.hostname!=='audit.test') return r.abort();
     if(p==='/main.js'||p==='/main.css')return r.fulfill({contentType:p.endsWith('js')?'application/javascript':'text/css',
       body:outputFiles.find(f=>f.path.endsWith(p.slice(1))).text});
-    if(media.has(p))return r.fulfill({body:media.get(p),contentType:p.endsWith('json')?'application/json':p.endsWith('svg')?'image/svg+xml':'image/png'});
+    if(p==='/liftWorker.ts')return r.fulfill({contentType:'application/javascript',body:worker});
+    if(media.has(p))return r.fulfill({body:media.get(p),contentType:p.endsWith('json')?'application/json':p.endsWith('svg')?'image/svg+xml':p.endsWith('jpg')?'image/jpeg':'image/png'});
     if(p==='/api/read'){
       requests.push(r.request().postDataJSON().image);
       if(page.url().includes('metzger'))return r.fulfill({json:{...replay,checked:true,ms:3508}});
@@ -102,28 +105,24 @@ try {
   for (const w of [320,390,1280]) {
     await page.setViewportSize({width:w,height:844});
     await go('/');
-    await expect(page.locator('.guide')).toHaveCount(6);
+    const example=page.locator('img.card-sheet');
+    await example.scrollIntoViewIfNeeded();
+    assert(await example.evaluate(el=>el.complete && el.naturalWidth>0),'the example card loads');
     assert.equal(await width(),w);
-    const [,y,,h] = await box(page.locator('.card-sheet'));
-    assert(y+h < 844);
-    await btn(/another writer/).click();
-    await expect(page.getByRole('status')).toContainText('UJI-W02');
-    await btn('Reset').click();
-    await draw(page.locator('canvas'));
-    await expect(page.getByRole('status')).toContainText('Six letters came from your pen');
-    await page.getByLabel('Highlight each e').uncheck();
-    await expect(page.locator('.guide')).toHaveCount(0);
-    await page.getByLabel('Highlight each e').check();
-    await page.evaluate(()=>window.scrollTo(0,0));
     await shot('landing-'+w);
-    if(w===1280 && screens) await page.locator('.hero').screenshot({path:'docs/screens/landing.png'});
-    console.log(w,'px, card ends at',y+h);
   }
-  if(screens){
-    await page.setViewportSize({width:1200,height:630});
-    await page.addStyleTag({content:'.top,.foot,section:not(.hero),.try-next,.hero .row,.try-letter p{display:none!important}main{padding-top:45px}.hero{padding:0}.hero h1{font-size:3.6rem}'});
-    await page.screenshot({path:'public/og.png'});
-  }
+  // The whole 1897 letter, found in the browser, and a card typed in its hand.
+  await btn(/Find the letters/).click();
+  const status=page.getByText(/letters in \d+ words found in/);
+  await expect(status).toBeVisible({timeout:60000});
+  const [,foundLetters,foundWords]=/(\d+) letters in (\d+) words/.exec(await status.textContent());
+  assert(+foundLetters>600 && +foundWords>150,`found ${foundLetters} letters, ${foundWords} words`);
+  await page.getByLabel('Write something new').fill('Thank you for your letter');
+  await expect(page.locator('svg.card-sheet')).toHaveAttribute('aria-label','Thank you for your letter');
+  await page.getByLabel(/Show where each piece comes from/).check();
+  await expect(page.locator('svg.sources rect').nth(4)).toBeAttached({timeout:15000});
+  assert.equal(await width(),1280);
+  await shot('landing-found');
   await page.setViewportSize({width:390,height:844});
   await go('/write');
   const sample=btn(/18 November 1877/);

@@ -166,6 +166,20 @@ it('keeps where a lifted letter stood in its old word, and approves a card writt
   const card = await approve(await draft(text), ink);
   expect(card.status).toBe('approved');
   expect(card.ink_mm.traced).toBeGreaterThan(0);
+  // The card keeps the width of the old ink at every point, and the database holds it to the stored width.
+  const glyphs = ink.paths.filter((p) => p.kind === 'glyph');
+  expect(glyphs.every((p) => p.w?.length === p.points.length)).toBe(true);
+  expect(new Set(glyphs.flatMap((p) => p.w!)).size).toBeGreaterThan(5);
+  const refused = async (change: (paths: typeof ink.paths) => void, message: RegExp) => {
+    const tampered = structuredClone(ink);
+    change(tampered.paths);
+    await db.exec('savepoint pen');
+    await expect(approve(await draft(text), tampered)).rejects.toThrow(message);
+    await db.exec('rollback to pen');
+  };
+  await refused((p) => { p.find((x) => x.kind === 'glyph')!.w![0] += 0.2; }, /must match its bank entry/);
+  await refused((p) => { p.find((x) => x.kind === 'glyph')!.w!.pop(); }, /must match its bank entry/);
+  await refused((p) => { p.find((x) => x.kind === 'join')!.w = p.find((x) => x.kind === 'join')!.points.map(() => 40); }, /no wider than a pen stroke/);
   // A place that is not an object, or too long, is refused.
   await db.exec('savepoint bad');
   await expect(rows("insert into traces(owner_id,ch,strokes,width,top,bottom,ink_length,origin) values ('owner','a','[]',1,0,0,1,'[1]')")).rejects.toThrow(/origin/);

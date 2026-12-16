@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { InkTrail } from '../components/LiftPanel';
-import { Bank, layoutCard, linesFromTyped, makeGlyph, smoothPathData, type Glyph } from '../core';
+import { Bank, brushPathData, inkWidths, layoutCard, linesFromTyped, makeGlyph, type Glyph, type InkPath } from '../core';
 import { explain } from '../lib/backend';
 import { chooseLetters, findLetters, normalized, wordLetters, type Found } from '../lib/lifting';
 import { LETTER_SAMPLES, sampleHand } from '../lib/samples';
@@ -17,7 +17,7 @@ export function GuardRules() {
 }
 
 const LETTER = LETTER_SAMPLES[0];
-const START = 'Dear Mary,\nI hope the sea is warm\nand that you are all well.\nOur love to you all,';
+const START = 'Dear Anna,\nYou are ten today.\nI hope the year\nis good to you.\nAll our love,';
 /** Inks that tell the pieces of a card apart, on the card and around their source on the old letter. */
 const PIECE_INK = ['#c2410c', '#0f766e', '#7c3aed', '#be123c', '#1d4ed8', '#a16207'];
 
@@ -46,7 +46,8 @@ function useCard(found: Found | null, fallback: Glyph[], text: string) {
     const all = [...lifted, ...fallback];
     const byId = new Map(all.map((g) => [g.id, g]));
     const letterOf = (id: string) => (id[0] === 'l' ? singles[Number(id.slice(1))] : id[0] === 'w' ? words[Number(id.slice(1))].letter : null);
-    const layout = layoutCard(linesFromTyped(text), new Bank(all), { joined: true, seed: 5, widthMm: 148, heightMm: 105, marginMm: 12, maxXHeightMm: 6.5, penMm: 0.5, wrapBelowMm: 3 });
+    const layout = layoutCard(linesFromTyped(text), new Bank(all), { joined: true, seed: 1, widthMm: 148, heightMm: 105, marginMm: 12, maxXHeightMm: 6.5, penMm: 0.45, wrapBelowMm: 3 });
+    const shape = (p: InkPath) => brushPathData(p.points, inkWidths(p) ?? p.points.map(() => layout.penMm), 3);
     // Each placed letter belongs to a piece: a run from an old word, or a letter of its own.
     const pieceOf: number[] = [];
     const pieces: Piece[] = [];
@@ -78,12 +79,11 @@ function useCard(found: Found | null, fallback: Glyph[], text: string) {
     layout.placed.forEach((item, k) => {
       const g = byId.get(item.glyphId.replace(/~$/, ''));
       for (let s = 0; s < (g?.strokes.length ?? 0) && n < glyphPaths.length; s += 1)
-        marks.push({ d: smoothPathData(glyphPaths[n++].points, 3), sample: g?.source === 'sample', piece: pieceOf[k] });
+        marks.push({ d: shape(glyphPaths[n++]), sample: g?.source === 'sample', piece: pieceOf[k] });
     });
-    const joins = layout.paths.filter((p) => p.kind !== 'glyph').map((p) => smoothPathData(p.points, 3)).join('');
+    const joins = layout.paths.filter((p) => p.kind !== 'glyph').map(shape).join('');
     const sampled = [...new Set(layout.placed.filter((p) => byId.get(p.glyphId.replace(/~$/, ''))?.source === 'sample').map((p) => p.ch))];
-    const cardWords = text.split(/\s+/).filter(Boolean).length;
-    return { layout, marks, joins, sampled, pieces, cardWords, keptWords: new Set(words.map((w) => w.origin.w)).size, letters: singles.length };
+    return { layout, marks, joins, sampled, pieces, keptWords: new Set(words.map((w) => w.origin.w)).size, letters: singles.length };
   }, [found, fallback, text]);
 }
 
@@ -111,16 +111,14 @@ function NewCard({ found, card, text, sources }: { found: Found; card: Card; tex
   return (
     <figure className="new-card">
       <svg className="card-sheet" viewBox={`0 0 ${layout.widthMm} ${layout.heightMm}`} role="img" aria-label={text}>
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={layout.penMm}>
-          {marks.map((m, i) => (
-            <path key={i} d={m.d} stroke={m.sample ? '#9aa6bf' : sources && m.piece >= 0 ? PIECE_INK[m.piece % PIECE_INK.length] : '#1b2f6b'} />
-          ))}
-          <path d={joins} stroke="#1b2f6b" />
-        </g>
+        {marks.map((m, i) => (
+          <path key={i} d={m.d} fill={m.sample ? '#9aa6bf' : sources && m.piece >= 0 ? PIECE_INK[m.piece % PIECE_INK.length] : found.result.ink} />
+        ))}
+        <path d={joins} fill={found.result.ink} />
       </svg>
       <figcaption className="small" role="status">
-        Found in the 1897 letter in {(found.ms / 1000).toFixed(1)} s, in this browser: {card.letters} chosen letters and {card.keptWords} words clean enough to keep whole.
-        {' '}On this card, {whole} {whole === 1 ? 'word is' : 'words are'} the writer’s own, whole, and {runs} {runs === 1 ? 'is' : 'are'} built from runs of their letters, with their joins.
+        {found.result.letters.length} letters in {card.keptWords} words found in {(found.ms / 1000).toFixed(1)} s, in this browser.
+        {' '}On this card, {whole} {whole === 1 ? 'word is' : 'words are'} the writer’s own, whole. {runs} more {runs === 1 ? 'piece is a run' : 'pieces are runs'} of their letters, with their own joins.
         {sampled.length > 0 && <> No clean <span className="mono">{sampled.join(' ')}</span> was found in the letter: those come from sample writer UJI-W11, in grey.</>}
       </figcaption>
     </figure>
@@ -155,7 +153,7 @@ export function Landing() {
       <div className="intro">
         <h1>In My Hand</h1>
         <p className="tagline">Write with the hand you have.<br />Your family reads the hand you had.</p>
-        <p className="desktop-intro">For anyone whose handwriting has changed with Parkinson’s, a stroke or a tremor. Photograph letters written years ago: the app finds every letter and word in the ink, and new cards come out in that hand, built from the writer’s own words and joins. Try it on a letter from 1897.</p>
+        <p className="desktop-intro">For anyone whose handwriting has changed with Parkinson’s, a stroke or a tremor. Photograph a letter written years ago. The app finds every word and every letter in its ink, and whatever you write today comes out in that hand, with the pen strokes and the pressure of that page.</p>
       </div>
       <div className="lift-demo">
         <figure className="old-letter">
@@ -172,10 +170,12 @@ export function Landing() {
         <div className="new-side">
           {state === 'idle' || state === 'finding' ? (
             <div className="stack">
-              <h2>Bring this hand back</h2>
-              <p>The app follows the ink of every word, cuts it where the pen joins one letter to the next and keeps each letter’s pen path. Then it writes whatever you type in that hand: whole words where the letter has them, runs of letters with their own joins where it does not.</p>
-              <button className="btn" onClick={find} disabled={state === 'finding'}>{state === 'finding' ? 'Finding the letters…' : 'Find the letters'}</button>
-              <p className="small muted">Runs in this browser. No account, nothing stored.</p>
+              <figure className="new-card">
+                <img className="card-sheet" src="/samples/tuskegee-card.svg" alt={`A new card in the hand of the 1897 letter: ${START.replace(/\n/g, ' ')}`} />
+                <figcaption className="small">A new card, in the hand of the 1897 letter. Its writer never wrote “Anna”, “ten” or “today”.</figcaption>
+              </figure>
+              <button className="btn" onClick={find} disabled={state === 'finding'}>{state === 'finding' ? 'Finding the letters…' : 'Find the letters and write your own'}</button>
+              <p className="small muted">It runs in this browser, with no account. Nothing is stored.</p>
               {error && <p className="say warn">{error}</p>}
             </div>
           ) : found && card && (

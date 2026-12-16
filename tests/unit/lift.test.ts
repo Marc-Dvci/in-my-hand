@@ -5,8 +5,8 @@ import { Bank, layoutCard, makeGlyph, normalizeCapture, type Stroke } from '../.
 import { inkMask, liftLetters, simplify, skeletonPaths, strokeLean, thin, type RGBAImage } from '../../src/core/lift';
 
 /** Two lines of an 1897 letter (public domain), stored as grey levels. */
-function fixture(): RGBAImage {
-  const raw = gunzipSync(readFileSync(new URL('../fixtures/tuskegee-1897-two-lines.gray.gz', import.meta.url)));
+function fixture(name = 'two-lines'): RGBAImage {
+  const raw = gunzipSync(readFileSync(new URL(`../fixtures/tuskegee-1897-${name}.gray.gz`, import.meta.url)));
   const width = raw[0] | (raw[1] << 8);
   const height = raw[2] | (raw[3] << 8);
   const data = new Uint8ClampedArray(width * height * 4);
@@ -94,6 +94,80 @@ describe('lifting letters from a photo', () => {
     const blank: RGBAImage = { width: 40, height: 30, data: new Uint8ClampedArray(40 * 30 * 4).fill(255) };
     expect(liftLetters(blank, ['nothing here']).letters).toEqual([]);
     expect(liftLetters(img, []).letters.length).toBe(0);
+  });
+});
+
+describe('two lines whose letters touch', () => {
+  // The tail of the g in "young" runs into the t of "gifts" under it, as in much old handwriting.
+  const img = fixture('touching-lines');
+  const lines = ['young man who', 'gifts to our work.'];
+  const res = liftLetters(img, lines);
+  const of = (line: number, word: string) => res.letters.filter((l) => l.line === line && l.word === word);
+  const reach = (line: number, word: string, index: number) => {
+    const l = of(line, word).find((x) => x.index === index)!;
+    return normalizeCapture(l.whole, l.guides);
+  };
+
+  it('gives each line its own words, whole', () => {
+    for (const l of res.lines)
+      for (const w of l.words) {
+        expect(w.fit, w.text).toBeGreaterThan(0.5);
+        expect(w.size, w.text).toBeGreaterThan(0.6);
+        expect(w.size, w.text).toBeLessThan(1.6);
+      }
+    lines.forEach((text, i) => {
+      for (const word of text.split(' ')) expect(of(i + 1, word).map((l) => l.ch).join('')).toBe(word);
+    });
+  });
+
+  it('keeps the words of a line in order, without overlaps', () => {
+    for (const l of res.lines) {
+      const boxes = l.words.map((w) => (w.box[0] + w.box[2]) / 2);
+      expect(boxes).toEqual([...boxes].sort((a, b) => a - b));
+    }
+  });
+
+  it('leaves the tail of a y with the y, and the f its full height', () => {
+    expect(reach(1, 'young', 0).bottom).toBeGreaterThan(1);
+    expect(reach(2, 'gifts', 2).top).toBeLessThan(-1.5);
+  });
+
+  it('keeps how wide the ink is along each stroke', () => {
+    const widths = res.letters.flatMap((l) => l.whole.flatMap((s) => s.map((p) => p[2])));
+    expect(widths.every((w) => w > 0)).toBe(true);
+    const sorted = widths.slice().sort((a, b) => a - b);
+    const [thin, usual, broad] = [0.1, 0.5, 0.9].map((q) => sorted[Math.floor(q * sorted.length)]);
+    expect(usual).toBeGreaterThan(1.5);
+    expect(usual).toBeLessThan(7);
+    expect(broad).toBeGreaterThan(thin * 1.4);
+    expect(res.ink).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe('ink found in a drawn picture', () => {
+  const draw = (w: number, h: number, dark: (x: number, y: number) => number): RGBAImage => {
+    const data = new Uint8ClampedArray(w * h * 4).fill(255);
+    for (let y = 0; y < h; y += 1)
+      for (let x = 0; x < w; x += 1) {
+        const v = 235 - 200 * dark(x, y);
+        data.fill(v, (y * w + x) * 4, (y * w + x) * 4 + 3);
+      }
+    return { width: w, height: h, data };
+  };
+
+  it('measures a broad stroke broad and a thin one thin', () => {
+    // Two upright strokes, 9 and 3 pixels wide, standing like two letters l.
+    const img = draw(160, 90, (x, y) => (y > 12 && y < 70 && ((x >= 40 && x < 49) || (x >= 110 && x < 113)) ? 1 : 0));
+    const res = liftLetters(img, ['l l']);
+    const widthOf = (i: number) => {
+      const l = res.letters.filter((x) => x.wordIndex === i)[0];
+      const w = l.whole.flatMap((s) => s.map((p) => p[2])).sort((a, b) => a - b);
+      return w[w.length >> 1];
+    };
+    expect(widthOf(0)).toBeGreaterThan(7);
+    expect(widthOf(0)).toBeLessThan(11);
+    expect(widthOf(1)).toBeGreaterThan(1.8);
+    expect(widthOf(1)).toBeLessThan(4.5);
   });
 });
 

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { INK, pathsByKind, type CardLayout, type InkLengths } from '../core';
+import { INK, pathsByKind, shapesByKind, type CardLayout, type InkLengths } from '../core';
 
 interface Props {
   layout: CardLayout;
@@ -12,7 +12,9 @@ interface Props {
 /** The card as a sheet of paper, drawn in millimetres so it prints at true size. */
 export function CardView({ layout, showOther, label, className }: Props) {
   const d = useMemo(() => pathsByKind(layout), [layout]);
-  const other = showOther ? '#de5d7c' : INK;
+  const shape = useMemo(() => shapesByKind(layout), [layout]);
+  const ink = layout.ink ?? INK;
+  const other = showOther ? '#de5d7c' : ink;
   return (
     <svg
       className={`card-sheet ${className ?? ''}`}
@@ -23,10 +25,12 @@ export function CardView({ layout, showOther, label, className }: Props) {
     >
       <rect width={layout.widthMm} height={layout.heightMm} fill="#fff" />
       <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={layout.penMm}>
-        <path d={d.glyph} stroke={INK} />
+        {d.glyph && <path d={d.glyph} stroke={ink} />}
         {d.join && <path d={d.join} stroke={other} />}
         {d.mark && <path d={d.mark} stroke={other} />}
       </g>
+      {shape.glyph && <path d={shape.glyph} fill={ink} />}
+      {shape.join && <path d={shape.join} fill={other} />}
     </svg>
   );
 }

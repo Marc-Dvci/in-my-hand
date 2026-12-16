@@ -16,8 +16,9 @@ async function demoFamily(page: Page) {
 test('the landing page finds the words of an 1897 letter and writes a new card from them', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'In My Hand', level: 1 })).toBeVisible();
-  await page.getByRole('button', { name: 'Find the letters' }).click();
-  const status = page.getByText(/Found in the 1897 letter/);
+  await expect(page.getByRole('img', { name: /A new card in the hand of the 1897 letter/ })).toBeVisible();
+  await page.getByRole('button', { name: /Find the letters/ }).click();
+  const status = page.getByText(/letters in \d+ words found in/);
   await expect(status).toBeVisible({ timeout: 60_000 });
   await expect(status).toContainText(/words are the writer’s own, whole/);
   await expect(page.locator('svg.card-sheet path')).not.toHaveCount(0);
@@ -45,6 +46,11 @@ test('the family lifts letters and words from an 1897 letter, and the owner writ
   await page.getByRole('button', { name: 'Use what I typed' }).click();
   await page.getByRole('button', { name: 'Write it in my hand' }).click();
   await expect(page.getByText(/From old letters/)).toBeVisible();
+  // Old ink comes out brown, at the width the writer gave it; the owner can pick another ink.
+  await expect(page.getByLabel('Ink')).toHaveValue('sepia');
+  await expect(page.locator('svg.card-sheet path[fill="#4a3820"]')).not.toHaveCount(0);
+  await page.getByLabel('Ink').selectOption('black');
+  await expect(page.locator('svg.card-sheet path[fill="#1d1d20"]')).not.toHaveCount(0);
   await page.getByRole('button', { name: 'Approve this card' }).click();
   await expect(page.getByText(/Approved by Jean/)).toBeVisible();
 });

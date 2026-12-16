@@ -1,4 +1,4 @@
-import { Bank, glyphFromRow, type CardLayout, type CardLine, type Glyph, type GlyphOrigin, type GlyphRow, type InkLengths, type NormalizedGlyph } from '../core';
+import { Bank, glyphFromRow, type CardLayout, type CardLine, type Glyph, type GlyphOrigin, type GlyphRow, type InkLengths, type InkName, type NormalizedGlyph } from '../core';
 import { backend, type Backend } from './backend';
 
 export interface Hand {
@@ -40,6 +40,7 @@ export interface CardBody {
   lines: CardLine[];
   joined?: boolean;
   size?: 'a6' | 'a5' | 'postcard';
+  ink?: InkName;
 }
 
 export interface CardContent {

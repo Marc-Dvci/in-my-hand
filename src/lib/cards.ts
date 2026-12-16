@@ -1,4 +1,4 @@
-import { compactLayout, layoutCard, plainText, seedFrom, type Bank, type CardLayout, type CardLine } from '../core';
+import { compactLayout, INKS, layoutCard, plainText, seedFrom, type Bank, type CardLayout, type CardLine } from '../core';
 import type { Backend } from './backend';
 import { approveCard, createDraft, type Card, type CardBody } from './data';
 
@@ -17,7 +17,9 @@ export type CardSize = keyof typeof CARD_SIZES;
 /** Lays a card out in the owner's hand. The seed comes from the words, so a card is stable. */
 export function renderCard(bank: Bank, body: CardBody, size: CardSize = body.size ?? 'a6', seed?: string): CardLayout {
   const s = CARD_SIZES[size];
-  return compactLayout(
+  // Ink from an old letter goes on the card brown, as it looks there, unless the owner picks another.
+  const ink = INKS[body.ink ?? (bank.hasWords ? 'sepia' : 'blue')].hex;
+  return { ink, ...compactLayout(
     layoutCard(body.lines, bank, {
       widthMm: s.widthMm,
       heightMm: s.heightMm,
@@ -26,7 +28,7 @@ export function renderCard(bank: Bank, body: CardBody, size: CardSize = body.siz
       wrapBelowMm: 3,
       seed: seedFrom(seed ?? plainText(body.lines)),
     }),
-  );
+  ) };
 }
 
 /** The owner's own path: draft, ink and approval in one go (used by the demo family). */

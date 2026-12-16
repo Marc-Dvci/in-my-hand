@@ -26,47 +26,52 @@ export function InkTrail({ found, letters, onDone, overlay }: { found: Found; le
     c.width = Math.round(cssW * dpr);
     c.height = Math.round(H * k * dpr);
     const ctx = c.getContext('2d')!;
+    // Letters already followed are kept on their own layer, so each frame only draws the pen's present place.
+    const done2 = document.createElement('canvas');
+    done2.width = c.width;
+    done2.height = c.height;
+    const kept = done2.getContext('2d')!;
+    kept.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
     const order = letters.slice().sort((a, b) => a.line - b.line || a.wordIndex - b.wordIndex || a.index - b.index);
     const total = Math.min(7000, Math.max(2600, order.length * 11));
     const each = 420;
     const step = order.length > 1 ? (total - each) / (order.length - 1) : 0;
     const lens = order.map((l) => l.strokes.map((s) => s.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - s[i][0], p[1] - s[i][1]), 0)));
+    const least = 1.6 / k;
+    /** Follows a letter's strokes for `part` of their length, at the width of the ink. */
+    const follow = (on: CanvasRenderingContext2D, i: number, part: number) => {
+      let left = lens[i].reduce((a, b) => a + b, 0) * part;
+      on.strokeStyle = '#1f4fc4';
+      on.lineCap = 'round';
+      for (const s of order[i].strokes) {
+        for (let q = 1; q < s.length && left > 0; q += 1) {
+          const seg = Math.hypot(s[q][0] - s[q - 1][0], s[q][1] - s[q - 1][1]);
+          const f = Math.min(1, left / (seg || 1));
+          on.lineWidth = Math.max(least, ((s[q - 1][2] ?? 0) + (s[q][2] ?? 0)) / 2);
+          on.beginPath();
+          on.moveTo(s[q - 1][0], s[q - 1][1]);
+          on.lineTo(s[q - 1][0] + (s[q][0] - s[q - 1][0]) * f, s[q - 1][1] + (s[q][1] - s[q - 1][1]) * f);
+          on.stroke();
+          left -= seg;
+        }
+        if (left <= 0) return;
+      }
+    };
     let raf = 0;
+    let finished = 0;
     const t0 = performance.now();
     const paint = (now: number) => {
       const t = reduced() ? total + each : now - t0;
+      const at = (i: number) => Math.min(1, Math.max(0, (t - i * step) / each));
+      while (finished < order.length && at(finished) >= 1) {
+        follow(kept, finished, 1);
+        finished += 1;
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.drawImage(done2, 0, 0);
       ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = Math.max(2.2, found.result.penPx * 0.75);
-      order.forEach((l, i) => {
-        const p = Math.min(1, Math.max(0, (t - i * step) / each));
-        if (p <= 0) return;
-        const all = lens[i].reduce((a, b) => a + b, 0);
-        let left = all * p;
-        ctx.strokeStyle = '#1f4fc4';
-        ctx.shadowColor = 'rgba(31, 79, 196, 0.45)';
-        ctx.shadowBlur = p < 1 ? 10 : 0;
-        l.strokes.forEach((s, j) => {
-          if (left <= 0) return;
-          ctx.beginPath();
-          ctx.moveTo(s[0][0], s[0][1]);
-          let used = 0;
-          for (let q = 1; q < s.length; q += 1) {
-            const seg = Math.hypot(s[q][0] - s[q - 1][0], s[q][1] - s[q - 1][1]);
-            if (used + seg > left) {
-              const f = (left - used) / seg;
-              ctx.lineTo(s[q - 1][0] + (s[q][0] - s[q - 1][0]) * f, s[q - 1][1] + (s[q][1] - s[q - 1][1]) * f);
-              break;
-            }
-            ctx.lineTo(s[q][0], s[q][1]);
-            used += seg;
-          }
-          ctx.stroke();
-          left -= lens[i][j];
-        });
-      });
+      for (let i = finished; i < order.length && at(i) > 0; i += 1) follow(ctx, i, at(i));
       if (t < total + each) raf = requestAnimationFrame(paint);
       else done.current();
     };
@@ -159,7 +164,7 @@ export function LiftPanel({ page, ownerName, isOwner, joined, onSaved }: { page:
         <>
           <p>
             The app follows the ink of every word in the reading and cuts it where the pen joins one letter to the
-            next. Each letter it keeps is ink from this photo, followed along the middle of the stroke. You choose which letters go into {isOwner ? 'your' : `${ownerName}'s`} hand.
+            next. Each letter it keeps is ink from this photo: the path of the pen, and how wide the ink is along it. You choose which letters go into {isOwner ? 'your' : `${ownerName}'s`} hand.
           </p>
           <button className="btn" onClick={find} disabled={lines.length === 0}>
             Find the letters

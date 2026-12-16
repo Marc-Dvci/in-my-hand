@@ -1,4 +1,4 @@
-import { BANK_SECTIONS, chars, normalizeCapture, type GlyphOrigin, type NormalizedGlyph } from '../core';
+import { BANK_SECTIONS, brushPathData, chars, normalizeCapture, type GlyphOrigin, type NormalizedGlyph } from '../core';
 import type { LiftedLetter, LiftResult } from '../core/lift';
 import { loadImage } from './ink';
 
@@ -106,6 +106,8 @@ export function wordLetters(result: LiftResult, page: string | number, minFit = 
     for (const l of letters) {
       const g = normalizeCapture(l.whole, l.guides);
       if (g.inkLength <= 0.05 || g.width > 8) continue;
+      // A full stop or comma stands on the line; a mark that floats is something else.
+      if (/[.,]/.test(l.ch) && (g.top < -0.7 || g.bottom < -0.25)) continue;
       out.push({
         letter: l,
         n: g,
@@ -155,19 +157,8 @@ export function drawFound(canvas: HTMLCanvasElement, found: Found, l: LiftedLett
   ctx.globalAlpha = 0.55;
   ctx.drawImage(found.image, (cx - side / 2) / s, (cy - side / 2) / s, side / s, side / s, 0, 0, W, H);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = ink;
-  ctx.lineWidth = Math.max(1.6, W / 42);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  for (const st of l.strokes) {
-    ctx.beginPath();
-    st.forEach((p, i) => {
-      const x = (p[0] - cx + side / 2) * k;
-      const y = (p[1] - cy + side / 2) * k;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-  }
+  ctx.fillStyle = ink;
+  for (const st of l.strokes)
+    ctx.fill(new Path2D(brushPathData(st.map((p) => [(p[0] - cx + side / 2) * k, (p[1] - cy + side / 2) * k]), st.map((p) => Math.max(1.4, (p[2] ?? found.result.penPx) * k * 0.9)))));
   ctx.restore();
 }
