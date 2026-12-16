@@ -4,13 +4,15 @@
 
 In My Hand is for anyone whose handwriting has changed with Parkinson's, a stroke or a tremor. Photograph a letter you wrote years ago. The app finds the words and letters in its ink, and whatever you write today comes out in that hand, with the pen strokes and the pressure of that page.
 
-**[Open the live app](https://in-my-hand.amplify.app)** · [Try the demo family](https://in-my-hand.amplify.app/start?demo=1) · [Watch the film](FILM_URL) · [AWS Agent Toolkit evidence](docs/agent-toolkit.md) · [Experiments and data](evaluation/README.md) · [MIT](LICENSE)
+**[Open the live app](https://in-my-hand.amplify.app)** · [Try the demo family](https://in-my-hand.amplify.app/start?demo=1) · [Watch the film](https://youtu.be/6qTBZkRJ-Zs) · [AWS Agent Toolkit evidence](docs/agent-toolkit.md) · [Experiments and data](evaluation/README.md) · [MIT](LICENSE)
 
 AWS Amplify Your Ideas · #personal-expression
 
-![A letter from 1897 beside a new birthday card in the same hand. Every letter on the card is ink from the photo.](docs/screens/landing.png)
+[![Watch the film (2:38): a letter from 1897 and a new birthday card in the same hand](docs/screens/film.jpg)](https://youtu.be/6qTBZkRJ-Zs)
 
 ## For judges: three minutes
+
+![The home page: the 1897 letter beside a new card in the same hand. Every letter on the card is ink from the photo.](docs/screens/landing.png)
 
 1. **[Open the home page](https://in-my-hand.amplify.app)** and press **Find the letters and write your own**. Your browser follows the ink of a public-domain letter from 1897 and finds 655 letters in about six seconds. Type anything in **Write something new**. Tick **Show where each piece comes from** to see where each word and letter of the card sits in the photo. No account is needed and nothing is stored.
 2. **[Open the demo family](https://in-my-hand.amplify.app/start?demo=1)**. Jean owns the hand. Léa, his daughter, and Paul are family members. All three are fictional people with real Amplify accounts. As Léa, open **Family**, choose **Try a letter from 1897**, then **Read this letter** (Amazon Bedrock reads it) and **Use the published transcription**. Press **Find the letters** and send them for Jean: the best copies of each character (50 letters) and the 160 words that came out whole (639 letters). Switch to Jean and accept them. Only the owner can.
