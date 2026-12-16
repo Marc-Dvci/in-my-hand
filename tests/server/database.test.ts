@@ -179,6 +179,8 @@ it('keeps where a lifted letter stood in its old word, and approves a card writt
   };
   await refused((p) => { p.find((x) => x.kind === 'glyph')!.w![0] += 0.2; }, /must match its bank entry/);
   await refused((p) => { p.find((x) => x.kind === 'glyph')!.w!.pop(); }, /must match its bank entry/);
+  // Old ink drawn without its widths, as a plain pen, is refused too.
+  await refused((p) => { delete p.find((x) => x.kind === 'glyph')!.w; }, /must match its bank entry/);
   await refused((p) => { p.find((x) => x.kind === 'join')!.w = p.find((x) => x.kind === 'join')!.points.map(() => 40); }, /no wider than a pen stroke/);
   // A place that is not an object, or too long, is refused.
   await db.exec('savepoint bad');

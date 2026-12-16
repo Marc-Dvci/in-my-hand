@@ -11,18 +11,19 @@ const names = aws('agent-toolkit','list-installed-skills','--query','skills[].na
 if (!names.includes('aws-amplify')) throw new Error('AWS Amplify skill unavailable');
 const version = JSON.parse(readFileSync(join(skill,'.aws-skill-metadata'),'utf8')).version;
 const lines = ['AWS Agent Toolkit  /  In My Hand',new Date().toISOString(),'',
-  'aws agent-toolkit list-installed-skills --query "skills[].name"', '  aws-amplify  ' + version,
+  'aws agent-toolkit list-installed-skills --query "skills[].name"', ...names.map((n) => '  ' + n),
+  '','The skill on disk: ' + skill.replace(homedir(), '~').replace(/\\/g, '/') + '  (version ' + version + ')',
   '  Gen 3 references used for this release'];
 for (const name of ['backend-migrations-applied','backend-auth-grants-rls','deployment-deploy']) {
   const title = readFileSync(join(skill,'references',name+'.md'),'utf8').split(/\r?\n/)[0];
-  lines.push('    '+name+'.md   '+title.replace(/^#+ /,''));
+  lines.push('    references/'+name+'.md   '+title.replace(/^#+ /,''));
 }
 for (const env of ['preview','production']) {
   const state = aws('amplifygen3','migration','list','--env',env);
   if(state.app !== 'in-my-hand' || state.backendStatus!=='READY' || state.pending.length || state.latestMigration.status!=='SUCCEEDED') throw new Error('Unverified '+env);
   lines.push('','aws amplifygen3 migration list --env '+env,
     '  '+state.app+'   '+state.backendStatus+'   '+state.applied.length+' applied   '+state.pending.length+' pending',
-    ...state.migrations.slice(-2).map(m=>'  '+m.id+'    '+m.applied_by+'    '+m.applied));
+    ...state.migrations.slice(-3).map(m=>'  '+m.id+'    '+m.applied_by+'    '+m.applied));
 }
 const log=lines.join('\n');
 writeFileSync('docs/release-evidence.txt',log+'\n');

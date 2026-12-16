@@ -2,7 +2,7 @@
 
 *Write with the hand you have. Your family reads the hand you had.*
 
-In My Hand is for anyone whose handwriting has changed with Parkinson's, a stroke or a tremor. Photograph a letter you wrote years ago. The app finds every word and every letter in its ink, and whatever you write today comes out in that hand, with the pen strokes and the pressure of that page.
+In My Hand is for anyone whose handwriting has changed with Parkinson's, a stroke or a tremor. Photograph a letter you wrote years ago. The app finds the words and letters in its ink, and whatever you write today comes out in that hand, with the pen strokes and the pressure of that page.
 
 **[Open the live app](https://in-my-hand.amplify.app)** · [Try the demo family](https://in-my-hand.amplify.app/start?demo=1) · [Watch the film](FILM_URL) · [AWS Agent Toolkit evidence](docs/agent-toolkit.md) · [Experiments and data](evaluation/README.md) · [MIT](LICENSE)
 
@@ -12,8 +12,8 @@ AWS Amplify Your Ideas · #personal-expression
 
 ## For judges: three minutes
 
-1. **[Open the home page](https://in-my-hand.amplify.app)** and press **Find the letters and write your own**. Your browser follows the ink of a public-domain letter from 1897 and finds 655 letters in about five seconds. Type anything in **Write something new**. Tick **Show where each piece comes from** to see where each word and letter of the card sits in the photo. No account is needed and nothing is stored.
-2. **[Open the demo family](https://in-my-hand.amplify.app/start?demo=1)**. Jean owns the hand. Léa, his daughter, and Paul are family members. All three are fictional people with real Amplify accounts. As Léa, open **Family**, choose **Try a letter from 1897**, then **Read this letter** (Amazon Bedrock reads it) and **Use the published transcription**. Press **Find the letters** and send them for Jean. Switch to Jean and accept them. Only the owner can.
+1. **[Open the home page](https://in-my-hand.amplify.app)** and press **Find the letters and write your own**. Your browser follows the ink of a public-domain letter from 1897 and finds 655 letters in about six seconds. Type anything in **Write something new**. Tick **Show where each piece comes from** to see where each word and letter of the card sits in the photo. No account is needed and nothing is stored.
+2. **[Open the demo family](https://in-my-hand.amplify.app/start?demo=1)**. Jean owns the hand. Léa, his daughter, and Paul are family members. All three are fictional people with real Amplify accounts. As Léa, open **Family**, choose **Try a letter from 1897**, then **Read this letter** (Amazon Bedrock reads it) and **Use the published transcription**. Press **Find the letters** and send them for Jean: the best copies of each character (50 letters) and the 160 words that came out whole (639 letters). Switch to Jean and accept them. Only the owner can.
 3. As Jean, open **Write**, type a card and press **Write it in my hand**. Amazon Bedrock reads the finished card back and marks any word that came out differently. Approve it, then print it at true size, download the PDF or the pen plotter SVG.
 4. **[Read a shaky sample](https://in-my-hand.amplify.app/start?demo=1&next=%2Fwrite%3Fsample%3Dcharcot-1879-metzger)**: a name and a date written in 1869 by a patient with Parkinson's disease. Two readers on Amazon Bedrock read it, and the writer chooses the words where they disagree.
 
@@ -24,15 +24,15 @@ AWS Amplify Your Ideas · #personal-expression
 - **Reading.** Amazon Bedrock reads the photographed page line by line. The family checks the transcription, or uses a published one.
 - **Finding the letters.** The [letter finder](src/core/lift.ts) fits each line's text to its ink, separates lines that touch, learns the shape this writer gave each letter, then cuts every word where the pen joins one letter to the next. For each letter it keeps the path of the pen and the width of the ink at every point. It runs in a Web Worker in the browser: on the 1897 letter it finds 655 letters, and 160 of its 168 words come out clean enough to keep whole.
 - **Writing something new.** The [layout engine](src/core/layout.ts) writes each word in as few pieces as it can: the whole word when the letter has it, runs of letters with their own joins, single letters in the gaps. On the home page card, "hope" is the writer's own word, and "today" is built from "to", the "d" of "and", "a", and the "y" of "ready". Every letter on the card is ink from the photo. The models only read text.
-- **Checking the ink.** On approval, [PostgreSQL checks every stroke](migrations/20261216150000_cards_keep_the_width_of_the_ink.sql) against the owner's saved letters: same shape, same place in the word, same ink width, scaled as one. A card whose ink was edited outside the app is refused.
+- **Checking the ink.** On approval, [PostgreSQL checks every stroke](migrations/20261216150000_cards_keep_the_width_of_the_ink.sql) against the owner's saved letters: the same shape and the [same ink width](migrations/20261216180000_old_ink_keeps_its_width.sql), moved and scaled as one, in the order of the card's words. A card whose strokes, positions or widths differ from the saved letters is refused.
 
 ## Read back before approval
 
 ![Amazon Bedrock read the card back and marked four words. After rewrites, every word matches.](docs/screens/read-back.png)
 
-A card written from an old letter is read back before the owner approves it. Both readers on Amazon Bedrock read a picture of the finished card without being told what it says. Words that came out differently are marked, with **Write it with other letters** and **Go back to the version before**.
+A card written from an old letter is read back before the owner approves it; any other card can be read back with one button. Both readers on Amazon Bedrock read a picture of the finished card without being told what it says. Words that came out differently are marked, with **Write it with other letters** and **Go back to the version before**.
 
-On 12 test cards in the hand of the 1897 letter, the readers read **157 of 166 words** on the first pass. Four of the nine misses were names. With the letter's reading left uncorrected, they read 155 of 166, and 161 after one rewrite. [Method and results](evaluation/README.md#read-back)
+On 12 test cards in the hand of the 1897 letter, the readers read **157 of 166 words** on the first pass. A word counts as read when either reader saw it; capitals and punctuation are ignored. Four of the nine misses were names. With the letter's reading left uncorrected, they read 155 of 166, and 161 after one rewrite. [Method and results](evaluation/README.md#read-back)
 
 ## Writing with the hand you have today
 
@@ -54,6 +54,8 @@ On 13 images of handwriting by people with Parkinson's disease or essential trem
 
 [Helper view](docs/screens/helper-draft.png) · [Check record](docs/screens/check.png) · [Sealed card](docs/screens/sealed.png) · [Family overview](docs/screens/home.png)
 
+The tasks that need a steady hand, like picking letters from a grid or tracing a missing one, are for the family. The writer types or writes as they can, and approves.
+
 Use photos only with permission. Uploading stores the photo in the family archive, and reading sends it to Amazon Bedrock. The owner or uploader can delete a photo and its transcript. Letters already accepted and cards already approved remain. Sign out on shared devices.
 
 ## How AWS is used
@@ -62,7 +64,7 @@ Use photos only with permission. Uploading stores the photo in the family archiv
 
 The React app uses Amplify Gen 3 hosting and sign-in. Browser requests use the caller's token and PostgreSQL row level security. The Node.js [reading route](server/app.ts) on Amplify compute records usage, checks limits and calls Amazon Bedrock from the server. The [AWS Amplify skill](docs/agent-toolkit.md) of the AWS Agent Toolkit guided the migrations and the prebuilt deployment workflow.
 
-The project runs on the Amplify Basic plan. Bedrock usage up to December 9 cost **$0.285 before credits**, including all experiments. Each account can make 40 readings a day and the service 600; PostgreSQL also caps each account at 50 recorded requests a day.
+The project runs on the Amplify Basic plan, the free tier: hosting, compute, sign-in and the database cost nothing. Amazon Bedrock (us-east-1) is the only charge: development up to December 9, including the nine-model reading comparison, cost **$0.285 before credits**, and a paired reading of one image costs roughly a third of a cent. Each account can make 40 readings a day and the service 600; PostgreSQL also caps each account at 50 recorded requests a day.
 
 ## Verification
 
