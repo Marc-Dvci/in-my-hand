@@ -1,4 +1,5 @@
-import { aligned } from '../src/core/alignment';
+import { aligned, wordKey } from '../src/core/alignment';
+export { wordKey };
 import { z } from 'zod';
 
 /** What the reader returns for one written line. */
@@ -95,16 +96,6 @@ export function decodeImage(dataUrl: unknown, maxBytes: number): { bytes: Uint8A
   const bytes = Uint8Array.from(Buffer.from(m[2], 'base64'));
   if (bytes.length === 0 || bytes.length > maxBytes) return null;
   return { bytes, mediaType: m[1] };
-}
-
-/** A word in a comparable form: composed, lower case, without surrounding punctuation. */
-export function wordKey(w: string): string {
-  if (!/[\p{L}\p{N}]/u.test(w)) return '';
-  return w
-    .normalize('NFC')
-    .toLowerCase()
-    .replace(/[‘’]/g, "'")
-    .replace(/^[\s"'«»([]+|[\s"'«».,;:!?)\]–—-]+$/g, '');
 }
 
 /** Indexes of `a` that a longest common subsequence with `b` keeps (word by word). */

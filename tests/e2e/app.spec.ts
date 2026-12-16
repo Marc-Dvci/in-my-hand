@@ -49,6 +49,8 @@ test('the family lifts letters and words from an 1897 letter, and the owner writ
   // Old ink comes out brown, at the width the writer gave it; the owner can pick another ink.
   await expect(page.getByLabel('Ink')).toHaveValue('sepia');
   await expect(page.locator('svg.card-sheet path[fill="#4a3820"]')).not.toHaveCount(0);
+  // The card is read back on Amazon Bedrock without being asked, and says what it saw.
+  await expect(page.getByText(/Read back on Amazon Bedrock/)).toBeVisible({ timeout: 60_000 });
   await page.getByLabel('Ink').selectOption('black');
   await expect(page.locator('svg.card-sheet path[fill="#1d1d20"]')).not.toHaveCount(0);
   await page.getByRole('button', { name: 'Approve this card' }).click();

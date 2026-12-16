@@ -1,9 +1,9 @@
 import { LoadError } from '../components/LoadError';
 import { CardReview } from '../components/CardReview';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { CardView, ShareMeter } from '../components/CardView';
-import { layoutToPlotterSvg, plainText, type CardLayout } from '../core';
+import { Bank, inkOf, layoutToPlotterSvg, plainText, withoutInk, type CardLayout } from '../core';
 import { explain } from '../lib/backend';
 import { dateText, readyForApproval, renderCard } from '../lib/cards';
 import { approveCard, deleteCard, getCard, getHand, loadBank, replaceLink, myMemberships } from '../lib/data';
@@ -71,6 +71,7 @@ export function CardPage() {
   const navigate = useNavigate();
   const now = useClock();
   const [preview, setPreview] = useState<CardLayout | null>(null);
+  const avoid = useRef(new Set<string>());
   const [showOther, setShowOther] = useState(false);
   const [sealOn, setSealOn] = useState(false);
   const [sealDate, setSealDate] = useState('');
@@ -101,12 +102,13 @@ export function CardPage() {
       setNote('Opening link replaced. The check link stays the same.');
     } catch (e) { setNote(explain(e)); } finally { setBusy(false); }
   }
-  async function ink() {
+  async function ink(rewrite: number[] = []) {
     setBusy(true);
     setNote('');
     try {
-      const { bank } = await loadBank(db, me);
-      setPreview(renderCard(bank, { ...content!.body, joined: hand?.joined ?? content!.body.joined }));
+      const { glyphs } = await loadBank(db, me);
+      if (preview) for (const k of inkOf(preview, glyphs, rewrite)) avoid.current.add(k);
+      setPreview(renderCard(new Bank(withoutInk(glyphs, avoid.current)), { ...content!.body, joined: hand?.joined ?? content!.body.joined }));
     } catch (e) {
       setNote(explain(e));
     } finally {
@@ -208,12 +210,12 @@ export function CardPage() {
             <div>
               <h2>Your ink</h2>
               {!preview ? (
-                <button className="btn" onClick={ink} disabled={busy}>
+                <button className="btn" onClick={() => ink()} disabled={busy}>
                   Write it in my hand
                 </button>
               ) : (
                 <>
-                  <CardReview layout={preview} refresh={ink} lock={setBusy} />
+                  <CardReview layout={preview} refresh={ink} lock={setBusy} busy={busy} />
                   <label className="row" style={{ fontWeight: 400, marginTop: 12 }}>
                     <input type="checkbox" checked={sealOn} onChange={(e) => setSealOn(e.target.checked)} /> Seal it until a date
                   </label>

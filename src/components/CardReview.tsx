@@ -5,6 +5,7 @@ import { addGlyphs } from '../lib/data';
 import { useSession } from '../lib/session';
 import { CardView, ShareMeter } from './CardView';
 import { InkPad, type InkPadHandle } from './InkPad';
+import { ReadBack } from './ReadBack';
 
 function AddLetter({ ch, refresh, lock }: { ch: string; refresh: () => Promise<void>; lock: (busy: boolean) => void }) {
   const { db } = useSession();
@@ -35,7 +36,8 @@ function AddLetter({ ch, refresh, lock }: { ch: string; refresh: () => Promise<v
   </div>;
 }
 
-export function CardReview({ layout, refresh, lock }: { layout: CardLayout; refresh: () => Promise<void>; lock: (busy: boolean) => void }) {
+/** The card before approval. `refresh` writes it again, with other ink for the words given. */
+export function CardReview({ layout, refresh, lock, busy }: { layout: CardLayout; refresh: (rewrite?: number[]) => Promise<void>; lock: (busy: boolean) => void; busy: boolean }) {
   const missing = [...new Set([...layout.missing, ...layout.fallbacks])];
   const unsupported = missing.filter((ch) => !/^[\p{L}\p{N}\p{P}]$/u.test(ch));
   return <div className="card-wrap">
@@ -49,6 +51,7 @@ export function CardReview({ layout, refresh, lock }: { layout: CardLayout; refr
         <p className="say warn" role="status">Missing {missing.length} distinct characters. Add each once to fill the gaps. {missing.join(' ')}</p>
         <AddLetter key={missing[0]} ch={missing[0]} refresh={refresh} lock={lock} />
       </> : !layout.totalLength && <p role="alert">This card has no usable ink yet.</p>}
+    {!missing.length && !layout.overflow && layout.totalLength > 0 && <ReadBack layout={layout} rewrite={refresh} busy={busy} />}
     {layout.overflow && <p className="say warn">The message is too long. Shorten it or choose a larger card.</p>}
   </div>;
 }

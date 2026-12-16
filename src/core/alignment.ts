@@ -1,20 +1,30 @@
+/** A word in a comparable form: composed, lower case, without surrounding punctuation. */
+export function wordKey(w: string): string {
+  if (!/[\p{L}\p{N}]/u.test(w)) return '';
+  return w
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/^[\s"'«»([]+|[\s"'«».,;:!?)\]–—-]+$/g, '');
+}
+
 /** Matching pairs in a longest common subsequence. Anchor equal ends before solving the changed span. */
-export function aligned(a: string[], b: string[]): [number, number][] {
+export function aligned<A, B>(a: A[], b: B[], same: (x: A, y: B) => boolean = (x, y) => (x as unknown) === y): [number, number][] {
   const out: [number, number][] = [];
   let i = 0, j = 0, n = a.length, m = b.length;
-  while (i < n && j < m && a[i] === b[j]) out.push([i++, j++]);
-  while (i < n && j < m && a[n - 1] === b[m - 1]) { n--; m--; }
+  while (i < n && j < m && same(a[i], b[j])) out.push([i++, j++]);
+  while (i < n && j < m && same(a[n - 1], b[m - 1])) { n--; m--; }
   const left = i, right = j;
   const dp = Array.from({ length: n - left + 1 }, () => new Uint16Array(m - right + 1));
   for (let x = n - 1; x >= left; x--) {
     const row = dp[x - left], next = dp[x - left + 1];
     for (let y = m - 1; y >= right; y--) {
       const k = y - right;
-      row[k] = a[x] === b[y] ? next[k + 1] + 1 : Math.max(next[k], row[k + 1]);
+      row[k] = same(a[x], b[y]) ? next[k + 1] + 1 : Math.max(next[k], row[k + 1]);
     }
   }
   while (i < n && j < m) {
-    if (a[i] === b[j]) out.push([i++, j++]);
+    if (same(a[i], b[j])) out.push([i++, j++]);
     else if (dp[i - left + 1][j - right] >= dp[i - left][j - right + 1]) i++;
     else j++;
   }

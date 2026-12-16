@@ -4,6 +4,7 @@ export * from './glyph';
 export * from './layout';
 export * from './lines';
 export * from './measure';
+export * from './readback';
 export * from './render';
 export * from './rng';
 export * from './signature';

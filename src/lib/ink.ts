@@ -1,4 +1,4 @@
-import { bounds, smoothPathData, type Stroke } from '../core';
+import { bounds, pathsByKind, shapesByKind, smoothPathData, type CardLayout, type Stroke } from '../core';
 
 /** Draws strokes (CSS px) into a white PNG cropped to the ink, for reading or display. */
 export function strokesToPng(strokes: Stroke[], opts: { pad?: number; scale?: number; maxSide?: number; width?: number } = {}): string {
@@ -24,6 +24,26 @@ export function strokesToPng(strokes: Stroke[], opts: { pad?: number; scale?: nu
     if (s.length === 0) continue;
     ctx.stroke(new Path2D(smoothPathData(s, 2)));
   }
+  return canvas.toDataURL('image/png');
+}
+
+/** A picture of a card, black on white, to be read back. */
+export function layoutToPng(layout: CardLayout, width = 1400): string {
+  const canvas = document.createElement('canvas');
+  const k = width / layout.widthMm;
+  canvas.width = width;
+  canvas.height = Math.round(layout.heightMm * k);
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = '#111';
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = layout.penMm;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const d of Object.values(pathsByKind(layout))) if (d) ctx.stroke(new Path2D(d));
+  for (const d of Object.values(shapesByKind(layout))) if (d) ctx.fill(new Path2D(d));
   return canvas.toDataURL('image/png');
 }
 

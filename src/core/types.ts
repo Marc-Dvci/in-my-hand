@@ -108,6 +108,8 @@ export interface PlacedGlyph {
   x: number;
   y: number;
   s: number;
+  /** The word it belongs to, counting every word of the card from 0. */
+  word?: number;
 }
 
 /** A run of letters written as they stand in a word of an old letter (`CardLayout.runs`). */

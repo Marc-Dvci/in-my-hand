@@ -4,7 +4,7 @@ import { LoadError } from '../components/LoadError';
 import { CardReview } from '../components/CardReview';
 import { moveGaps, wordsOf, type EditableWord } from '../core/alignment';
 import { InkPad, type InkPadHandle } from '../components/InkPad';
-import { INKS, linePlacement, linesFromTyped, measureWriting, plainText, segmentLines, signatureHit, toCardLines, type CardLayout, type CardLine, type InkName, type Stroke } from '../core';
+import { Bank, inkOf, INKS, linePlacement, linesFromTyped, measureWriting, plainText, segmentLines, signatureHit, toCardLines, withoutInk, type CardLayout, type CardLine, type InkName, type Stroke } from '../core';
 import { explain } from '../lib/backend';
 import { readHandwriting, type ReadLine } from '../lib/api';
 import { CARD_SIZES, readyForApproval, renderCard, type CardSize } from '../lib/cards';
@@ -46,6 +46,7 @@ export function Write() {
 function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
   const saved = draft?.content?.body;
   const draftId = useRef(draft?.card.id);
+  const avoid = useRef(new Set<string>());
   const now = useClock();
   const minDate = new Date(now + 86400000).toISOString().slice(0, 10);
   const photoBox = useRef<HTMLElement>(null);
@@ -192,9 +193,11 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
   const cardLines: CardLine[] = toCardLines(lines, placement);
   const sigHit = target.hand ? signatureHit(plainText(cardLines), target.hand.signature_words) : null;
 
-  async function refresh() {
-    const { bank } = await loadBank(db, me);
-    setLayout(renderCard(bank, { lines: cardLines, joined: target!.hand?.joined, ...(ink ? { ink } : {}) }, size));
+  async function refresh(rewrite: number[] = []) {
+    const { glyphs } = await loadBank(db, me);
+    // Words that read badly are written again with other ink, here and for the rest of this card.
+    if (layout) for (const k of inkOf(layout, glyphs, rewrite)) avoid.current.add(k);
+    setLayout(renderCard(new Bank(withoutInk(glyphs, avoid.current)), { lines: cardLines, joined: target!.hand?.joined, ...(ink ? { ink } : {}) }, size));
   }
   function update(i: number, patch: Partial<EditLine>) {
     setLines((prev) => prev.map((l,k) => {
@@ -218,6 +221,7 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
         if (m) await addWritingSession(db, { x_height_mm: m.xHeightMm, steadiness: m.steadiness, guides: guides !== 'off', stroke_count: m.strokeCount });
       }
       if (isOwner) {
+        avoid.current.clear();
         await refresh();
         setStep('card');
       } else {
@@ -440,7 +444,7 @@ function Composer({ draft }: { draft: Awaited<ReturnType<typeof getCard>> }) {
       {step === 'card' && layout && (
         <section>
           {photo && <p className="say">Text checked against {photo.title}. Letter shapes come from the bank shown below.</p>}
-          <CardReview layout={layout} refresh={refresh} lock={setBusy} />
+          <CardReview layout={layout} refresh={refresh} lock={setBusy} busy={busy} />
           <label className="row" style={{ marginTop: 14 }}>
             Ink
             <select className="field" style={{ width: 'auto' }} value={INK_NAMES.find((k) => INKS[k].hex === layout.ink) ?? 'blue'} onChange={(e) => { const name = e.target.value as InkName; setInk(name); setLayout({ ...layout, ink: INKS[name].hex }); }}>

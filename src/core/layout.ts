@@ -338,6 +338,8 @@ interface UnitItem {
   ch: string;
   dy: number;
   word: number;
+  /** The word's place on the card, counting every word from 0. */
+  nth: number;
   /** The run from an old word this letter belongs to. */
   run?: number;
 }
@@ -482,7 +484,10 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
   const used = new Map<string, number>();
   const runs: { w: string; from: number; to: number }[] = [];
 
+  let wordsBefore = 0;
   const built: UnitLine[] = lines.map((line) => {
+    const firstWord = wordsBefore;
+    wordsBefore += line.words.length;
     const items: UnitItem[] = [];
     const paths: UnitPath[] = [];
     const words: UnitLine['words'] = [];
@@ -510,7 +515,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
             x = Math.max(prev.x + Math.min(prev.piece.width, 0.25), at);
           }
         }
-        for (const part of piece.parts) items.push({ part, x, ch, dy: wordDy, word: wi, run });
+        for (const part of piece.parts) items.push({ part, x, ch, dy: wordDy, word: wi, nth: firstWord + wi, run });
         if (joins && prev) {
           const j = joinPath(prev.piece.base, prev.x, piece.base, x);
           if (j) paths.push({ kind: 'join', points: j.points.map((p) => [p[0], p[1] + wordDy]), ...(j.w ? { w: j.w } : {}), word: wi });
@@ -556,7 +561,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
               for (const g of seg.run.slice(1)) {
                 const gx = x0 + g.origin!.x - a.x;
                 const piece = single(g.ch, g);
-                items.push({ part: piece.base, x: gx, ch: g.ch, dy: wordDy, word: wi, run: id });
+                items.push({ part: piece.base, x: gx, ch: g.ch, dy: wordDy, word: wi, nth: firstWord + wi, run: id });
                 prev = { piece, x: gx };
                 right = Math.max(right, gx + g.width);
               }
@@ -644,7 +649,7 @@ export function layoutCard(lines: CardLine[], bank: Bank, options: Partial<Layou
       const gx = it.x + it.part.dx;
       const gy = it.part.dy + it.dy;
       const shiftY = slope * gx;
-      placed.push({ glyphId: it.part.g.id, ch: it.ch, x: left + gx * s, y: baseline + (gy + shiftY) * s, s });
+      placed.push({ glyphId: it.part.g.id, ch: it.ch, x: left + gx * s, y: baseline + (gy + shiftY) * s, s, word: it.nth });
       for (const stroke of it.part.g.strokes) {
         paths.push({
           kind: 'glyph',
